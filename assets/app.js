@@ -92,12 +92,12 @@
       var x0 = marge + i * bande;
       var bw = Math.min(20, bande / 2.6);
       var cx = x0 + bande / 2;
-      if (d.rev > 0) svg += '<rect x="' + (cx - bw - 2).toFixed(1) + '" y="' + y(d.rev).toFixed(1) + '" width="' + bw + '" height="' + (y(0) - y(d.rev)).toFixed(1) + '" fill="#15803d" opacity="0.85" rx="2"></rect>';
+      if (d.rev > 0) svg += '<rect x="' + (cx - bw - 2).toFixed(1) + '" y="' + y(d.rev).toFixed(1) + '" width="' + bw + '" height="' + (y(0) - y(d.rev)).toFixed(1) + '" fill="#49FFA5" stroke="#0a7d51" stroke-width="1" opacity="0.95" rx="2"></rect>';
       if (d.dep > 0) svg += '<rect x="' + (cx + 2).toFixed(1) + '" y="' + y(d.dep).toFixed(1) + '" width="' + bw + '" height="' + (y(0) - y(d.dep)).toFixed(1) + '" fill="#dc2626" opacity="0.8" rx="2"></rect>';
       svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#64748b">' + d.label + '</text>';
     });
     svg += '</svg>';
-    el.innerHTML = '<div class="legende-courbes"><span><span class="trait" style="background:#15803d"></span>Revenus</span>' +
+    el.innerHTML = '<div class="legende-courbes"><span><span class="trait" style="background:#49FFA5"></span>Revenus</span>' +
       '<span><span class="trait" style="background:#dc2626"></span>Dépenses</span></div>' + svg;
   }
 
@@ -139,7 +139,7 @@
         var signe = m.type === "depense" ? -Number(m.montant || 0) : Number(m.montant || 0);
         return '<tr><td>' + fDate(m.date) + '</td><td>' + esc(m.libelle || (m.type === "virement" ? "Virement" : "")) + '</td>' +
           '<td>' + esc(c ? c.nom : "—") + '</td>' +
-          '<td style="text-align:right;color:' + (signe < 0 ? "#dc2626" : "#15803d") + '"><strong>' + window.financesFormaterMontant(signe) + '</strong></td></tr>';
+          '<td style="text-align:right;color:' + (signe < 0 ? "#dc2626" : "#0a7d51") + '"><strong>' + window.financesFormaterMontant(signe) + '</strong></td></tr>';
       }).join("");
     }
     if (window.financesAfficherDateMaj) window.financesAfficherDateMaj();

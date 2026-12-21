@@ -1,6 +1,8 @@
 :root {
-  --bleu: #1d4ed8;
-  --bleu-fonce: #1e3a8a;
+  --vert: #49FFA5;
+  --vert-clair: #d7ffe9;
+  --vert-fonce: #0a7d51;
+  --vert-tres-fonce: #075e3f;
   --fond: #f1f5f9;
   --carte: #ffffff;
   --texte: #0f172a;
@@ -22,7 +24,8 @@ body {
 
 /* ---------- En-tête ---------- */
 header.site {
-  background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu));
+  background: linear-gradient(135deg, var(--vert-tres-fonce), var(--vert-fonce));
+  border-bottom: 4px solid var(--vert);
   color: #fff;
   padding: 0.7rem 1.5rem 0.8rem;
   text-align: center;
@@ -106,7 +109,7 @@ nav.principal a {
 }
 nav.principal a:hover { background: var(--fond); color: var(--texte); }
 nav.principal a.actif {
-  background: var(--bleu);
+  background: var(--vert);
   color: #fff;
 }
 
@@ -132,7 +135,7 @@ h2.page-titre {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu));
+  background: linear-gradient(135deg, var(--vert-fonce), var(--vert));
   padding: 1rem;
 }
 .verrou[hidden] { display: none; }
@@ -173,7 +176,7 @@ h2.page-titre {
   font-size: 0.85rem;
 }
 .verrou-maj a {
-  color: var(--bleu);
+  color: var(--vert);
   text-decoration: none;
   font-weight: 600;
 }
@@ -307,7 +310,7 @@ body:not(.admin-mode) .aide { display: none; }
   letter-spacing: 0.8px;
   text-transform: uppercase;
   color: #fff;
-  background: var(--couleur-mois, var(--bleu-fonce));
+  background: var(--couleur-mois, var(--vert-fonce));
 }
 h3.clic { cursor: pointer; user-select: none; }
 h3.clic:hover { filter: brightness(1.15); }
@@ -401,7 +404,7 @@ h3.clic:hover { filter: brightness(1.15); }
   color: #94a3b8;
 }
 .jour-ligne.evenement {
-  background: var(--ev, var(--bleu));
+  background: var(--ev, var(--vert));
   color: #fff;
   font-weight: 600;
   /* Même hauteur compacte qu'un jour ordinaire : l'événement ne grossit pas la ligne */
@@ -467,7 +470,7 @@ h3.clic:hover { filter: brightness(1.15); }
 .liste-evenements .evenement {
   background: var(--carte);
   border: 1px solid var(--bordure);
-  border-left: 5px solid var(--couleur-categorie, var(--bleu));
+  border-left: 5px solid var(--couleur-categorie, var(--vert));
   border-radius: var(--rayon);
   box-shadow: var(--ombre);
   padding: 0.9rem 1.1rem;
@@ -483,7 +486,7 @@ h3.clic:hover { filter: brightness(1.15); }
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.1;
-  color: var(--bleu-fonce);
+  color: var(--vert-fonce);
 }
 .liste-evenements .evenement .date-bloc .mois {
   font-size: 0.75rem;
@@ -517,7 +520,7 @@ h3.clic:hover { filter: brightness(1.15); }
   color: #fff;
   padding: 0.12rem 0.55rem;
   border-radius: 999px;
-  background: var(--couleur-categorie, var(--bleu));
+  background: var(--couleur-categorie, var(--vert));
   vertical-align: middle;
 }
 .aucun {
@@ -539,7 +542,7 @@ h3.clic:hover { filter: brightness(1.15); }
   gap: 0.5rem;
 }
 .nav-mois a {
-  color: var(--bleu);
+  color: var(--vert);
   text-decoration: none;
   font-weight: 600;
   font-size: 0.95rem;
@@ -548,7 +551,7 @@ h3.clic:hover { filter: brightness(1.15); }
   border: 1px solid var(--bordure);
   background: var(--carte);
 }
-.nav-mois a:hover { background: #eff6ff; }
+.nav-mois a:hover { background: var(--vert-clair); }
 .nav-mois a.invisible { visibility: hidden; }
 
 /* ---------- Admin ---------- */
@@ -592,7 +595,7 @@ h3.clic:hover { filter: brightness(1.15); }
 .champ input:focus,
 .champ select:focus,
 .champ textarea:focus {
-  outline: 2px solid var(--bleu);
+  outline: 2px solid var(--vert);
   border-color: transparent;
 }
 .champ-ligne {
@@ -618,8 +621,8 @@ button,
   text-decoration: none;
   display: inline-block;
 }
-.btn-primaire { background: var(--bleu); color: #fff; }
-.btn-primaire:hover { background: var(--bleu-fonce); }
+.btn-primaire { background: var(--vert); color: #06301f; }
+.btn-primaire:hover { background: #2be28d; }
 .btn-secondaire { background: #fff; color: var(--texte); border-color: var(--bordure); }
 .btn-secondaire:hover { background: var(--fond); }
 .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
@@ -663,10 +666,10 @@ button,
 .legende .val { color: #475569; }
 .statut { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
 .statut-paye { background: #dcfce7; color: #166534; }
-.statut-facture { background: #dbeafe; color: #1e40af; }
+.statut-facture { background: #ccfbf1; color: #0f766e; }
 .statut-attente { background: #ffedd5; color: #9a3412; }
 .table-evenements tfoot td { font-weight: 700; background: #f8fafc; }
-.table-evenements tr.ligne-auto td { background: #eff6ff; }
+.table-evenements tr.ligne-auto td { background: var(--vert-clair); }
 main > .panneau { margin-bottom: 16px; }
 .table-evenements {
   width: 100%;
@@ -751,7 +754,7 @@ header.site .infos-connexion span {
   margin: 0 0.7rem;
 }
 header.site .infos-connexion a {
-  color: inherit;
+  color: var(--vert);
   font-weight: 600;
   margin-left: 0.4rem;
 }
@@ -793,7 +796,7 @@ body.verrouille header.site .infos-connexion { display: none; }
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #1d4ed8, #60a5fa);
+  background: linear-gradient(90deg, var(--vert-fonce), var(--vert));
 }
 .op-carte.carte-montants::before { background: linear-gradient(90deg, #2e7d32, #81c784); }
 .op-carte.carte-facturation::before { background: linear-gradient(90deg, #e07a3f, #f0b27a); }
@@ -855,7 +858,7 @@ body.verrouille header.site .infos-connexion { display: none; }
 .champ select:focus,
 .champ textarea:focus {
   outline: none;
-  border-color: var(--bleu);
+  border-color: var(--vert);
   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
 }
 .table-evenements thead th { position: sticky; top: 0; z-index: 1; background: #f8fafc; }
@@ -882,7 +885,7 @@ body.verrouille header.site .infos-connexion { display: none; }
 }
 .cellule-edit:focus {
   outline: none;
-  border-color: var(--bleu);
+  border-color: var(--vert);
   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
 }
 
@@ -911,7 +914,7 @@ body.verrouille header.site .infos-connexion { display: none; }
   font-size: 0.92rem;
   white-space: nowrap;
 }
-.menu-deroulant a:hover { background: #f3f4f6; color: #1d4ed8; }
+.menu-deroulant a:hover { background: var(--vert-clair); color: var(--vert-tres-fonce); }
 
 /* ===== Navigation unifiée (toutes les pages) ===== */
 .nav-unifie {
@@ -928,7 +931,7 @@ body.verrouille header.site .infos-connexion { display: none; }
 }
 .nav-marque {
   font-weight: 700;
-  color: var(--bleu-fonce);
+  color: var(--vert-fonce);
   font-size: 0.95rem;
   padding: 0 0.35rem;
 }
@@ -941,10 +944,10 @@ body.verrouille header.site .infos-connexion { display: none; }
   font-size: 0.88rem;
   white-space: nowrap;
 }
-.nav-liens a:hover { background: #f3f4f6; color: #1d4ed8; }
+.nav-liens a:hover { background: var(--vert-clair); color: var(--vert-tres-fonce); }
 .nav-liens a.actif {
-  background: #dbe7ff;
-  color: #1d4ed8;
+  background: var(--vert);
+  color: #06301f;
   font-weight: 600;
 }
 .nav-actions { display: flex; align-items: center; gap: 0.15rem; margin-left: auto; }
@@ -976,14 +979,14 @@ body.verrouille header.site .infos-connexion { display: none; }
 }
 .nav-actions .btn:hover,
 .nav-actions button:hover {
-  background: #f3f4f6;
-  color: #1d4ed8;
+  background: var(--vert-clair);
+  color: var(--vert-tres-fonce);
 }
 .nav-actions button:disabled { opacity: 0.55; }
 
 /* ----- Sélection par glisser sur le planning ----- */
 .jour-ligne.plage-selection {
-  box-shadow: inset 0 0 0 2px #1d4ed8;
+  box-shadow: inset 0 0 0 2px var(--vert-fonce);
   filter: brightness(0.96);
 }
 .jour-ligne.plage-selection:first-child,
