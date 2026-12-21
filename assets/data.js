@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T15:15:47.104Z",
+  "dateMaj": "2026-12-21T15:16:37.702Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -255,6 +255,16 @@ window.FINANCES = {
       "quantite": 32.07,
       "pru": 102,
       "cours": 110.57,
+      "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxf3p1z6jxihz",
+      "isin": "FR00140039M4",
+      "nom": "PER - AMUNDI ACTIONS FRANCE SELECT-PERI",
+      "categorie": "opcvm",
+      "quantite": 19.23,
+      "pru": 108,
+      "cours": 118.18,
       "dateCours": "2026-12-17"
     }
   ],
