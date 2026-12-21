@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:12:56.523Z",
+  "dateMaj": "2026-12-21T14:13:48.482Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -116,6 +116,16 @@ window.FINANCES = {
       "pru": 265.86,
       "cours": 279.05,
       "dateCours": "2026-12-21"
+    },
+    {
+      "id": "fmxxcuwpt851r0h",
+      "isin": "LU2707622713",
+      "nom": "Assurance Vie - DNCA Invest Strategic Res B EUR Acc",
+      "categorie": "opcvm",
+      "quantite": 17.47,
+      "pru": 144.55,
+      "cours": 109.66,
+      "dateCours": "2026-12-17"
     }
   ],
   "suppr": []
