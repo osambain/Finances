@@ -4,11 +4,51 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T10:39:42.457Z",
+  "dateMaj": "2026-12-21T10:52:37.733Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
-  "comptes": [],
-  "mouvements": [],
+  "comptes": [
+    {
+      "id": "fmxx5ambw71oqd2",
+      "nom": "Olivier CA",
+      "type": "courant",
+      "banque": "Crédit Agricole",
+      "soldeInitial": 335.72,
+      "taux": 0
+    },
+    {
+      "id": "fmxx5kvxjhiffy1",
+      "nom": "Compte Commun",
+      "type": "courant",
+      "banque": "Hello Bank",
+      "soldeInitial": 229.59,
+      "taux": 0
+    }
+  ],
+  "mouvements": [
+    {
+      "id": "fmxx5c0tbk1c3no",
+      "date": "2026-12-30",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "depense",
+      "categorie": "Autre",
+      "libelle": "Paiements CB Décembre",
+      "montant": 565.23,
+      "compteCible": ""
+    }
+  ],
   "valeurs": [],
+  "titres": [
+    {
+      "id": "fmxx5o6uudraasm",
+      "isin": "LU1681047236",
+      "nom": "Amundi Core Euro Stoxx 50",
+      "categorie": "etf",
+      "quantite": 37,
+      "pru": 129.37,
+      "cours": 166.28,
+      "dateCours": "2026-12-21"
+    }
+  ],
   "suppr": []
 };
