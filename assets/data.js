@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T15:12:11.655Z",
+  "dateMaj": "2026-12-21T15:13:05.464Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -235,6 +235,16 @@ window.FINANCES = {
       "quantite": 51.51,
       "pru": 135,
       "cours": 162.93,
+      "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxez5at4nxzrr",
+      "isin": "LU2551097079",
+      "nom": "PER - AF-EM EQUITY SELECT-A3",
+      "categorie": "opcvm",
+      "quantite": 10.18,
+      "pru": 45,
+      "cours": 91.27,
       "dateCours": "2026-12-17"
     }
   ],
