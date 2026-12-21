@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:19:36.517Z",
+  "dateMaj": "2026-12-21T14:20:55.667Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -175,6 +175,16 @@ window.FINANCES = {
       "quantite": 6.573,
       "pru": 179.29,
       "cours": 193.94,
+      "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxd42bpuqzvg9",
+      "isin": "FR0010011171",
+      "nom": "Assurance Vie - AXA Or et Matières Premières C",
+      "categorie": "opcvm",
+      "quantite": 8.11,
+      "pru": 91.96,
+      "cours": 116.87,
       "dateCours": "2026-12-17"
     }
   ],
