@@ -1,24 +1,14 @@
 // =====================================================================
-// DONNÉES FINANCES — ÉTAT INITIAL
-// Ce fichier est ensuite généré automatiquement depuis le site web
-// (ne le modifier qu'en toute première installation).
+// DONNÉES FINANCES — GÉNÉRÉ DEPUIS LE SITE (NE PAS MODIFIER À LA MAIN)
 // =====================================================================
 
 window.FINANCES = {
-  version: 1,
-  dateMaj: "",
-  // Empreinte SHA-256 du code responsable (définie à la première utilisation)
-  codeAdminHash: "",
-  // Comptes autorisés : { nom, codeHash } — les codes ne sont JAMAIS en clair
-  visiteurs: [],
-  // Comptes bancaires : { id, nom, banque, type: "courant"|"epargne"|"investissement",
-  //                      soldeInitial, taux (livrets, % annuel) }
-  comptes: [],
-  // Mouvements : { id, date, compte, type: "depense"|"revenu"|"virement",
-  //                categorie, libelle, montant, compteCible (virements) }
-  mouvements: [],
-  // Valorisation des investissements : { id, compte, date, montant }
-  valeurs: [],
-  // Pierres tombales : identifiants supprimés (ne jamais ressusciter)
-  suppr: []
+  "version": 1,
+  "dateMaj": "2026-12-21T10:39:42.457Z",
+  "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
+  "visiteurs": [],
+  "comptes": [],
+  "mouvements": [],
+  "valeurs": [],
+  "suppr": []
 };
