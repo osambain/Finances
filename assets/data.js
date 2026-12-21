@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T10:57:21.210Z",
+  "dateMaj": "2026-12-21T11:02:11.314Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -23,6 +23,14 @@ window.FINANCES = {
       "banque": "Hello Bank",
       "soldeInitial": 229.59,
       "taux": 0
+    },
+    {
+      "id": "fmxx60hfodtbfy4",
+      "nom": "Livret A Olivier",
+      "type": "epargne",
+      "banque": "Crédit Agricole",
+      "soldeInitial": 24417.14,
+      "taux": 1.7
     }
   ],
   "mouvements": [
