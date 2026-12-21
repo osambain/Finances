@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finances — Portefeuille</title>
+  <meta name="description" content="Suivi des investissements financiers : ETF, actions, fonds — codes ISIN, quantités, plus-values.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/styles.css?v=1">
+</head>
+<body>
+  <div id="verrou" class="verrou" hidden>
+    <form id="form-verrou" class="verrou-carte">
+      <h2>Page protégée</h2>
+      <p>Ce site est réservé aux personnes autorisées.<br>Merci de saisir votre nom puis le code qui vous a été communiqué.</p>
+      <input type="text" id="nom-acces" placeholder="Votre nom" autocomplete="username" required>
+      <input type="password" id="code-acces" placeholder="Code d'accès" autocomplete="current-password" required>
+      <button type="submit" class="btn-primaire">Consulter mes finances</button>
+      <p id="verrou-erreur" class="verrou-erreur"></p>
+    </form>
+  </div>
+
+  <header class="site">
+    <h1 id="titre-page">Portefeuille</h1>
+    <p class="infos-connexion">
+      <span id="nom-visiteur" hidden></span>
+      <span id="derniere-maj" hidden></span>
+      <span>Finances — accès réservé ·</span>
+      <a href="#" id="lien-deconnexion">Se déconnecter</a>
+    </p>
+    <button type="button" id="btn-export" class="btn btn-secondaire btn-maj" title="Publier les modifications sur GitHub">⬆ Publier sur GitHub</button>
+  </header>
+
+  <main>
+    <section class="panneau">
+      <h2 id="titre-formulaire">Nouveau titre</h2>
+      <p class="aide">Ajoutez vos placements (ETF, actions, fonds euros, SCPI…) avec leur code ISIN. Mettez à jour le dernier cours régulièrement : la valeur et la plus-value se calculent automatiquement.</p>
+      <form id="form-titre" autocomplete="off">
+        <input type="hidden" id="ti-id">
+        <div class="champ">
+          <label for="ti-isin">Code ISIN</label>
+          <input type="text" id="ti-isin" placeholder="Ex. FR0000120271" maxlength="12" required style="text-transform:uppercase">
+        </div>
+        <div class="champ">
+          <label for="ti-nom">Nom du titre</label>
+          <input type="text" id="ti-nom" placeholder="Ex. TotalEnergies, S&P 500 ETF…" required>
+        </div>
+        <div class="champ">
+          <label for="ti-categorie">Catégorie</label>
+          <select id="ti-categorie">
+            <option value="etf">ETF / Indiciel</option>
+            <option value="action">Action</option>
+            <option value="opcvm">Fonds / OPCVM</option>
+            <option value="fonds-euros">Fonds euros</option>
+            <option value="scpi">SCPI</option>
+            <option value="obligation">Obligation</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
+        <div class="champ">
+          <label for="ti-quantite">Quantité (parts ou titres)</label>
+          <input type="text" id="ti-quantite" inputmode="decimal" placeholder="Ex. 10" required>
+        </div>
+        <div class="champ">
+          <label for="ti-pru">Prix de revient unitaire (€)</label>
+          <input type="text" id="ti-pru" inputmode="decimal" placeholder="Prix d'achat par part" required>
+        </div>
+        <div class="champ">
+          <label for="ti-cours">Dernier cours (€)</label>
+          <input type="text" id="ti-cours" inputmode="decimal" placeholder="Cours actuel par part" required>
+        </div>
+        <div class="champ">
+          <label for="ti-date">Date du dernier cours</label>
+          <input type="date" id="ti-date" required>
+        </div>
+        <div class="champ-ligne">
+          <button type="submit" class="btn-primaire">Enregistrer</button>
+          <button type="button" id="btn-annuler" class="btn btn-secondaire" hidden>Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panneau">
+      <h2>Mes titres</h2>
+      <div class="kpi-grille">
+        <div class="kpi"><div class="libelle">Valeur du portefeuille</div><div class="valeur" id="kpi-valeur">—</div></div>
+        <div class="kpi" id="kpi-pmv-box"><div class="libelle">Plus / moins-value</div><div class="valeur" id="kpi-pmv">—</div></div>
+        <div class="kpi"><div class="libelle">Capital investi</div><div class="valeur" id="kpi-investi">—</div></div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="table-evenements">
+          <thead><tr><th>ISIN / Nom</th><th>Qté</th><th>PRU</th><th>Cours</th><th>Valeur</th><th>+/- value</th><th></th></tr></thead>
+          <tbody id="tbody-titres"></tbody>
+          <tfoot id="tfoot-titres"></tfoot>
+        </table>
+      </div>
+      <p class="aide">La plus-value n'est qu'une estimation : elle ne tient pas compte des frais, des dividendes réinvestis ni de la fiscalité.</p>
+    </section>
+  </main>
+
+  <footer class="site"></footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/securite.js?v=1"></script>
+  <script src="assets/commun.js?v=2"></script>
+  <script src="assets/auto-publie.js?v=1"></script>
+  <script src="assets/nav.js?v=2"></script>
+  <script src="assets/portefeuille.js?v=1"></script>
+</body>
+</html>

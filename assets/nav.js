@@ -6,6 +6,7 @@
     { href: "index.html", label: "Bilan" },
     { href: "comptes.html", label: "Mouvements" },
     { href: "patrimoine.html", label: "Comptes & livrets" },
+    { href: "portefeuille.html", label: "Portefeuille" },
     { href: "gestion.html", label: "MDP" }
   ];
   var BOUTONS_ACTIONS = ["btn-export", "btn-sauvegarde"];
@@ -70,7 +71,7 @@
       try { navigator.serviceWorker.register("/sw.js"); } catch (e) { /* ignore */ }
     }
     try {
-      var VERSION_SITE = "2026.12.20-A";
+      var VERSION_SITE = "2026.12.21-A";
       var pied = document.querySelector("footer") || document.body;
       var span = document.createElement("span");
       span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";

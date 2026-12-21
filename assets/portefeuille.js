@@ -1,0 +1,166 @@
+// ===== Page Portefeuille : titres financiers avec codes ISIN =====
+(function () {
+  "use strict";
+  var fEuro = window.financesFormaterEuro, fDate = window.financesFormaterDate, esc = window.financesEscapeHtml;
+  var CLE = "finances-titres";
+
+  var form = document.getElementById("form-titre");
+  var tbody = document.getElementById("tbody-titres");
+  var tfoot = document.getElementById("tfoot-titres");
+
+  function liste() { return window.financesTitres ? window.financesTitres() : []; }
+  function idEnCours() { return document.getElementById("ti-id").value; }
+
+  var LIBELLES_CATEGORIE = {
+    etf: "ETF / Indiciel", action: "Action", opcvm: "Fonds / OPCVM",
+    "fonds-euros": "Fonds euros", scpi: "SCPI", obligation: "Obligation", autre: "Autre"
+  };
+
+  function estIsinValide(isin) {
+    if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(isin)) return false;
+    // clé de contrôle : algorithme de Luhn étendu (norme ISO 6166)
+    var chiffres = [];
+    for (var i = 0; i < isin.length; i++) {
+      var c = isin.charAt(i);
+      var v = c >= "0" && c <= "9" ? Number(c) : (c.charCodeAt(0) - 55); // A=10…Z=35
+      var s = String(v);
+      for (var j = 0; j < s.length; j++) chiffres.push(Number(s.charAt(j)));
+    }
+    var somme = 0;
+    for (var k = chiffres.length - 1, rang = 0; k >= 0; k--, rang++) {
+      var d = chiffres[k];
+      if (rang % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
+      somme += d;
+    }
+    return somme % 10 === 0;
+  }
+
+  function viderFormulaire() {
+    document.getElementById("titre-formulaire").textContent = "Nouveau titre";
+    form.reset();
+    document.getElementById("ti-id").value = "";
+    document.getElementById("ti-date").value = window.financesAujourdhui();
+    document.getElementById("btn-annuler").hidden = true;
+  }
+
+  function remplirFormulaire(t) {
+    document.getElementById("titre-formulaire").textContent = "Modifier le titre — " + t.nom;
+    document.getElementById("ti-id").value = t.id;
+    document.getElementById("ti-isin").value = t.isin || "";
+    document.getElementById("ti-nom").value = t.nom || "";
+    document.getElementById("ti-categorie").value = t.categorie || "autre";
+    document.getElementById("ti-quantite").value = String(t.quantite).replace(".", ",");
+    document.getElementById("ti-pru").value = String(t.pru).replace(".", ",");
+    document.getElementById("ti-cours").value = String(t.cours).replace(".", ",");
+    document.getElementById("ti-date").value = t.dateCours || window.financesAujourdhui();
+    document.getElementById("btn-annuler").hidden = false;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var isin = document.getElementById("ti-isin").value.trim().toUpperCase();
+    var nom = document.getElementById("ti-nom").value.trim();
+    var categorie = document.getElementById("ti-categorie").value;
+    var quantite = window.financesParserMontant(document.getElementById("ti-quantite").value);
+    var pru = window.financesParserMontant(document.getElementById("ti-pru").value);
+    var cours = window.financesParserMontant(document.getElementById("ti-cours").value);
+    var dateCours = document.getElementById("ti-date").value;
+    if (!nom || quantite == null || quantite <= 0 || pru == null || pru < 0 || cours == null || cours < 0) {
+      alert("Nom, quantité (positive), prix de revient et cours sont obligatoires.");
+      return;
+    }
+    if (!dateCours) { alert("Indiquez la date du dernier cours."); return; }
+    if (!estIsinValide(isin)) {
+      alert("Le code ISIN « " + isin + " » semble incorrect.\n\nUn code ISIN comporte 12 caractères : 2 lettres du pays + 10 caractères, avec une clé de contrôle valide.\nExemples : FR0000120271 (TotalEnergies), IE00B4L5Y983 (iShares MSCI World).\n\nOK = corriger le code.");
+      return;
+    }
+    var t = {
+      id: idEnCours() || window.financesNouvelId(),
+      isin: isin, nom: nom, categorie: categorie,
+      quantite: quantite, pru: pru, cours: cours, dateCours: dateCours
+    };
+    var listeLoc = [];
+    var bruts = window.financesTitres ? liste() : [];
+    listeLoc = bruts.slice();
+    var remplace = false;
+    for (var i = 0; i < listeLoc.length; i++) {
+      if (listeLoc[i].id === t.id) { listeLoc[i] = t; remplace = true; break; }
+    }
+    if (!remplace) listeLoc.push(t);
+    window.financesEnregistrer(CLE, listeLoc);
+    viderFormulaire();
+    rendreTable();
+  });
+
+  document.getElementById("btn-annuler").addEventListener("click", viderFormulaire);
+
+  tbody.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    var id = btn.getAttribute("data-id");
+    var t = null;
+    liste().forEach(function (x) { if (x.id === id) t = x; });
+    if (!t) return;
+    if (btn.getAttribute("data-action") === "modifier") remplirFormulaire(t);
+    else if (btn.getAttribute("data-action") === "supprimer") {
+      if (!confirm("Supprimer « " + t.nom + " » (" + t.isin + ") du portefeuille ?")) return;
+      window.marquerSupprime(t.id);
+      viderFormulaire();
+      rendreTable();
+    }
+  });
+
+  function rendreTable() {
+    var listeTriee = liste().slice().sort(function (a, b) {
+      return (a.categorie || "").localeCompare(b.categorie || "") || (a.nom || "").localeCompare(b.nom || "");
+    });
+    var totalValeur = 0, totalInvesti = 0;
+    tbody.innerHTML = listeTriee.map(function (t) {
+      var q = Number(t.quantite || 0), v = Number(t.cours || 0), p = Number(t.pru || 0);
+      var valeur = q * v, investi = q * p, pmv = valeur - investi;
+      totalValeur += valeur; totalInvesti += investi;
+      var pmvPct = investi > 0 ? (pmv / investi) * 100 : 0;
+      var couleurPmv = pmv > 0 ? "#15803d" : (pmv < 0 ? "#dc2626" : "#64748b");
+      var signePct = pmvPct > 0 ? "+" : "";
+      var cat = LIBELLES_CATEGORIE[t.categorie] || t.categorie || "";
+      return '<tr>' +
+        '<td><strong>' + esc(t.isin) + '</strong><br><span style="color:#475569">' + esc(t.nom) + '</span><br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
+        '<td style="text-align:right">' + String(q).replace(".", ",") + '</td>' +
+        '<td style="text-align:right">' + fEuro(p) + '</td>' +
+        '<td style="text-align:right">' + fEuro(v) + '<br><span style="font-size:.68rem;color:#64748b">' + fDate(t.dateCours || "") + '</span></td>' +
+        '<td style="text-align:right"><strong>' + fEuro(valeur) + '</strong></td>' +
+        '<td style="text-align:right;color:' + couleurPmv + '"><strong>' + window.financesFormaterMontant(pmv) + '</strong><br><span style="font-size:.68rem">' + signePct + pmvPct.toFixed(2).replace(".", ",") + ' %</span></td>' +
+        '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(t.id) + '">✎</button> ' +
+        '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(t.id) + '">🗑</button></td>' +
+        '</tr>';
+    }).join("") || '<tr><td colspan="7" class="vide">Aucun titre — ajoutez votre premier placement avec son code ISIN.</td></tr>';
+
+    var pmvTotale = totalValeur - totalInvesti;
+    var pmvPctTotale = totalInvesti > 0 ? (pmvTotale / totalInvesti) * 100 : 0;
+    tfoot.innerHTML = listeTriee.length
+      ? '<tr style="font-weight:700;background:#f8fafc"><td>TOTAL (' + listeTriee.length + ' titre' + (listeTriee.length > 1 ? "s" : "") + ')</td><td></td><td></td><td></td>' +
+        '<td style="text-align:right">' + fEuro(totalValeur) + '</td>' +
+        '<td style="text-align:right;color:' + (pmvTotale >= 0 ? "#15803d" : "#dc2626") + '">' + window.financesFormaterMontant(pmvTotale) + '<br><span style="font-size:.68rem">' + (pmvPctTotale > 0 ? "+" : "") + pmvPctTotale.toFixed(2).replace(".", ",") + ' %</span></td>' +
+        '<td></td></tr>'
+      : "";
+    var elValeur = document.getElementById("kpi-valeur");
+    var elPmv = document.getElementById("kpi-pmv");
+    var elInvesti = document.getElementById("kpi-investi");
+    if (elValeur) elValeur.textContent = fEuro(totalValeur);
+    if (elInvesti) elInvesti.textContent = fEuro(totalInvesti);
+    if (elPmv) {
+      elPmv.textContent = window.financesFormaterMontant(pmvTotale) + " (" + (pmvPctTotale > 0 ? "+" : "") + pmvPctTotale.toFixed(2).replace(".", ",") + " %)";
+      elPmv.style.color = pmvTotale > 0 ? "#15803d" : (pmvTotale < 0 ? "#dc2626" : "");
+      var box = document.getElementById("kpi-pmv-box");
+      if (box) box.className = "kpi " + (pmvTotale > 0 ? "kpi-vert" : (pmvTotale < 0 ? "kpi-attente" : ""));
+    }
+  }
+
+  window.demarrerApresConnexion = function () {
+    var nom = document.getElementById("nom-visiteur");
+    if (nom && window.financesNomConnecte && window.financesNomConnecte()) { nom.textContent = window.financesNomConnecte() + " · "; nom.hidden = false; }
+    viderFormulaire();
+    rendreTable();
+  };
+  if (window.financesAdminOk && window.financesAdminOk()) window.demarrerApresConnexion();
+})();
