@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:18:50.908Z",
+  "dateMaj": "2026-12-21T14:19:36.517Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -165,6 +165,16 @@ window.FINANCES = {
       "quantite": 51.855,
       "pru": 29.22,
       "cours": 32.5,
+      "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxd2d92xl78jt",
+      "isin": "LU0280435461",
+      "nom": "Assurance vie - Pictet-Clean Energy Transition R EUR",
+      "categorie": "opcvm",
+      "quantite": 6.573,
+      "pru": 179.29,
+      "cours": 193.94,
       "dateCours": "2026-12-17"
     }
   ],
