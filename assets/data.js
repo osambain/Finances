@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:22:51.727Z",
+  "dateMaj": "2026-12-21T14:59:36.831Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -216,6 +216,16 @@ window.FINANCES = {
       "pru": 3706.33,
       "cours": 4151.44,
       "dateCours": "2026-12-16"
+    },
+    {
+      "id": "fmxxehrl7kvicpx",
+      "isin": "BTC",
+      "nom": "Bitcoin",
+      "categorie": "crypto",
+      "quantite": 0.0783037,
+      "pru": 76874.45,
+      "cours": 41971.18,
+      "dateCours": "2026-12-21"
     }
   ],
   "suppr": []
