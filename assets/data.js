@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:21:34.048Z",
+  "dateMaj": "2026-12-21T14:22:08.214Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -196,6 +196,16 @@ window.FINANCES = {
       "pru": 75.68,
       "cours": 90.94,
       "dateCours": "2026-12-16"
+    },
+    {
+      "id": "fmxxd5mb1jtgzsv",
+      "isin": "LU2145461757",
+      "nom": "Assurance Vie - Robeco Smart Energy D-EUR Cap",
+      "categorie": "etf",
+      "quantite": 9.053,
+      "pru": 92.98,
+      "cours": 88.66,
+      "dateCours": "2026-12-17"
     }
   ],
   "suppr": []
