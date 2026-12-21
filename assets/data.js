@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:10:43.938Z",
+  "dateMaj": "2026-12-21T14:11:45.960Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -105,6 +105,16 @@ window.FINANCES = {
       "quantite": 19.196,
       "pru": 224.79,
       "cours": 131.56,
+      "dateCours": "2026-12-21"
+    },
+    {
+      "id": "fmxxcsa6f6zse9s",
+      "isin": "LU0048588080",
+      "nom": "Fidelity Nordic A-Dis-SEK",
+      "categorie": "opcvm",
+      "quantite": 9.001,
+      "pru": 265.86,
+      "cours": 279.05,
       "dateCours": "2026-12-21"
     }
   ],
