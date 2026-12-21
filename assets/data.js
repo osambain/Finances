@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:16:17.549Z",
+  "dateMaj": "2026-12-21T14:17:03.872Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -135,6 +135,16 @@ window.FINANCES = {
       "quantite": 1.271,
       "pru": 1192.41,
       "cours": 1474.96,
+      "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxcz3h9c0k692",
+      "isin": "LU1897556517",
+      "nom": "Assurance Vie - Groupama Global Disruption NC",
+      "categorie": "opcvm",
+      "quantite": 5.113,
+      "pru": 329.28,
+      "cours": 362.97,
       "dateCours": "2026-12-17"
     }
   ],
