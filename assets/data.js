@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T11:02:11.314Z",
+  "dateMaj": "2026-12-21T11:07:28.217Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -75,6 +75,16 @@ window.FINANCES = {
       "quantite": 136.5075,
       "pru": 110.2,
       "cours": 120.69,
+      "dateCours": "2026-12-21"
+    },
+    {
+      "id": "fmxx679yl2jv4r6",
+      "isin": "LU2181906426",
+      "nom": "Sycomore Fund Sustainable Tech RC EUR",
+      "categorie": "etf",
+      "quantite": 13.829,
+      "pru": 219.13,
+      "cours": 222.7,
       "dateCours": "2026-12-21"
     }
   ],
