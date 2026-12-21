@@ -92,6 +92,14 @@
       isin: isin, nom: nom, categorie: categorie,
       quantite: quantite, pru: pru, cours: cours, dateCours: dateCours
     };
+    if (idEnCours()) {
+      // préserver l'historique des achats et le symbole Yahoo du titre modifié
+      liste().forEach(function (x) {
+        if (x.id !== t.id) return;
+        if (x.achats) t.achats = x.achats;
+        if (x.symboleYahoo) t.symboleYahoo = x.symboleYahoo;
+      });
+    }
     var listeLoc = [];
     var bruts = window.financesTitres ? liste() : [];
     listeLoc = bruts.slice();
@@ -114,14 +122,47 @@
     var t = null;
     liste().forEach(function (x) { if (x.id === id) t = x; });
     if (!t) return;
-    if (btn.getAttribute("data-action") === "modifier") remplirFormulaire(t);
-    else if (btn.getAttribute("data-action") === "supprimer") {
+    var action = btn.getAttribute("data-action");
+    if (action === "modifier") remplirFormulaire(t);
+    else if (action === "achat") enregistrerAchat(t);
+    else if (action === "supprimer") {
       if (!confirm("Supprimer « " + t.nom + " » (" + t.isin + ") du portefeuille ?")) return;
       window.marquerSupprime(t.id);
       viderFormulaire();
       rendreTable();
     }
   });
+
+  function enregistrerAchat(t) {
+    var dateS = prompt("ACHAT — « " + t.nom + " »\n\nDate de l'achat (AAAA-MM-JJ) :", window.financesAujourdhui());
+    if (dateS == null) return;
+    dateS = dateS.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateS)) { alert("Date invalide (format attendu : 2026-12-25)."); return; }
+    var qS = prompt("Quantité achetée :", "");
+    if (qS == null) return;
+    var qAchat = window.financesParserMontant(qS);
+    if (qAchat == null || qAchat <= 0) { alert("Quantité invalide."); return; }
+    var pS = prompt("Prix d'achat unitaire (€) :", "");
+    if (pS == null) return;
+    var prixAchat = window.financesParserMontant(pS);
+    if (prixAchat == null || prixAchat <= 0) { alert("Prix unitaire invalide."); return; }
+    var q = Number(t.quantite || 0), pru = Number(t.pru || 0);
+    var nouveauPru = Math.round(((q * pru + qAchat * prixAchat) / (q + qAchat)) * 100) / 100;
+    var total = Math.round(qAchat * prixAchat * 100) / 100;
+    if (!confirm("Achat de " + String(qAchat).replace(".", ",") + " × " + fEuro(prixAchat) + " = " + fEuro(total) + "\n\nQuantité : " + String(q).replace(".", ",") + " → " + String(Math.round((q + qAchat) * 10000) / 10000).replace(".", ",") + "\nPrix de revient : " + fEuro(pru) + " → " + fEuro(nouveauPru) + "\n\nOK = confirmer · Annuler = abandonner")) return;
+    var nouvelleListe = liste();
+    for (var i = 0; i < nouvelleListe.length; i++) {
+      if (nouvelleListe[i].id !== t.id) continue;
+      nouvelleListe[i].quantite = Math.round((q + qAchat) * 10000) / 10000;
+      nouvelleListe[i].pru = nouveauPru;
+      if (!nouvelleListe[i].achats) nouvelleListe[i].achats = [];
+      nouvelleListe[i].achats.push({ date: dateS, quantite: qAchat, prix: prixAchat });
+      break;
+    }
+    window.financesEnregistrer(CLE, nouvelleListe);
+    viderFormulaire();
+    rendreTable();
+  }
 
   function rendreTable() {
     var listeTriee = liste().slice().sort(function (a, b) {
@@ -136,15 +177,17 @@
       var couleurPmv = pmv > 0 ? "#15803d" : (pmv < 0 ? "#dc2626" : "#64748b");
       var signePct = pmvPct > 0 ? "+" : "";
       var cat = LIBELLES_CATEGORIE[t.categorie] || t.categorie || "";
+      var nbAchats = (t.achats && t.achats.length) ? '<br><span style="font-size:.68rem;color:#64748b">' + t.achats.length + ' achat' + (t.achats.length > 1 ? "s" : "") + ' enregistré' + (t.achats.length > 1 ? "s" : "") + '</span>' : '';
       return '<tr>' +
-        '<td><strong>' + esc(t.isin) + '</strong><br><span style="color:#475569">' + esc(t.nom) + '</span><br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
+        '<td><strong>' + esc(t.isin) + '</strong><br><span style="color:#475569">' + esc(t.nom) + '</span>' + nbAchats + '<br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
         '<td style="text-align:right">' + String(q).replace(".", ",") + '</td>' +
         '<td style="text-align:right">' + fEuro(p) + '</td>' +
         '<td style="text-align:right">' + fEuro(v) + '<br><span style="font-size:.68rem;color:#64748b">' + fDate(t.dateCours || "") + '</span></td>' +
         '<td style="text-align:right"><strong>' + fEuro(valeur) + '</strong></td>' +
         '<td style="text-align:right;color:' + couleurPmv + '"><strong>' + window.financesFormaterMontant(pmv) + '</strong><br><span style="font-size:.68rem">' + signePct + pmvPct.toFixed(2).replace(".", ",") + ' %</span></td>' +
-        '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(t.id) + '">✎</button> ' +
-        '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(t.id) + '">🗑</button></td>' +
+        '<td class="actions"><button type="button" class="btn-secondaire" data-action="achat" data-id="' + esc(t.id) + '" title="Enregistrer un achat (quantité et prix de revient recalculés)">+ Achat</button> ' +
+        '<button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(t.id) + '" title="Modifier le titre">✎</button> ' +
+        '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(t.id) + '" title="Supprimer le titre">🗑</button></td>' +
         '</tr>';
     }).join("") || '<tr><td colspan="7" class="vide">Aucun titre — ajoutez votre premier placement avec son code ISIN.</td></tr>';
 
