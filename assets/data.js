@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:20:55.667Z",
+  "dateMaj": "2026-12-21T14:21:34.048Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -186,6 +186,16 @@ window.FINANCES = {
       "pru": 91.96,
       "cours": 116.87,
       "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxd4vxw1d76v1",
+      "isin": "FR0007390174",
+      "nom": "Assurance vie - CM-AM Global Gold RC",
+      "categorie": "opcvm",
+      "quantite": 9.854,
+      "pru": 75.68,
+      "cours": 90.94,
+      "dateCours": "2026-12-16"
     }
   ],
   "suppr": []
