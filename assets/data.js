@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:17:56.380Z",
+  "dateMaj": "2026-12-21T14:18:50.908Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -155,6 +155,16 @@ window.FINANCES = {
       "quantite": 10.543,
       "pru": 207.59,
       "cours": 168.19,
+      "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxd1e2gonpsh6",
+      "isin": "LU0171301533",
+      "nom": "Assurance Vie - BGF World Energy A2",
+      "categorie": "opcvm",
+      "quantite": 51.855,
+      "pru": 29.22,
+      "cours": 32.5,
       "dateCours": "2026-12-17"
     }
   ],
