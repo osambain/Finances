@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finances — Comptes &amp; livrets</title>
+  <meta name="description" content="Gestion des comptes bancaires, livrets d'épargne et investissements.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/styles.css?v=1">
+</head>
+<body>
+  <div id="verrou" class="verrou" hidden>
+    <form id="form-verrou" class="verrou-carte">
+      <h2>Page protégée</h2>
+      <p>Ce site est réservé aux personnes autorisées.<br>Merci de saisir votre nom puis le code qui vous a été communiqué.</p>
+      <input type="text" id="nom-acces" placeholder="Votre nom" autocomplete="username" required>
+      <input type="password" id="code-acces" placeholder="Code d'accès" autocomplete="current-password" required>
+      <button type="submit" class="btn-primaire">Consulter mes finances</button>
+      <p id="verrou-erreur" class="verrou-erreur"></p>
+    </form>
+  </div>
+
+  <header class="site">
+    <h1 id="titre-page">Comptes &amp; livrets</h1>
+    <p class="infos-connexion">
+      <span id="nom-visiteur" hidden></span>
+      <span id="derniere-maj" hidden></span>
+      <span>Finances — accès réservé ·</span>
+      <a href="#" id="lien-deconnexion">Se déconnecter</a>
+    </p>
+    <button type="button" id="btn-export" class="btn btn-secondaire btn-maj" title="Publier les modifications sur GitHub">⬆ Publier sur GitHub</button>
+  </header>
+
+  <main>
+    <section class="panneau">
+      <h2 id="titre-formulaire">Nouveau compte</h2>
+      <form id="form-compte" autocomplete="off">
+        <input type="hidden" id="cp-id">
+        <div class="champ">
+          <label for="cp-nom">Nom</label>
+          <input type="text" id="cp-nom" placeholder="Ex. Compte courant, LIVRET A…" required>
+        </div>
+        <div class="champ">
+          <label for="cp-type">Type</label>
+          <select id="cp-type">
+            <option value="courant">Compte courant</option>
+            <option value="epargne">Livret d'épargne</option>
+            <option value="investissement">Investissement bancaire</option>
+          </select>
+        </div>
+        <div class="champ">
+          <label for="cp-banque">Banque</label>
+          <input type="text" id="cp-banque" placeholder="Ex. Crédit Agricole">
+        </div>
+        <div class="champ" id="ligne-solde">
+          <label for="cp-solde">Solde initial (€)</label>
+          <input type="text" id="cp-solde" inputmode="decimal" placeholder="0,00">
+        </div>
+        <div class="champ" id="ligne-taux" hidden>
+          <label for="cp-taux">Taux annuel (%)</label>
+          <input type="text" id="cp-taux" inputmode="decimal" placeholder="Ex. 3,00">
+        </div>
+        <div class="champ-ligne">
+          <button type="submit" class="btn-primaire">Enregistrer</button>
+          <button type="button" id="btn-annuler" class="btn btn-secondaire" hidden>Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panneau">
+      <h2>Mes comptes, livrets et placements</h2>
+      <div style="overflow-x:auto">
+        <table class="table-evenements">
+          <thead><tr><th>Nom</th><th>Banque</th><th>Type</th><th>Taux</th><th>Solde / Valeur</th><th>Intérêts / an</th></tr></thead>
+          <tbody id="tbody-comptes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panneau">
+      <h2>Valorisation des investissements</h2>
+      <p class="aide">Enregistrez régulièrement la valeur de vos placements : la dernière valeur saisie fait foi pour le bilan.</p>
+      <form id="form-valeur" autocomplete="off">
+        <div class="champ">
+          <label for="val-compte">Compte d'investissement</label>
+          <select id="val-compte" required></select>
+        </div>
+        <div class="champ">
+          <label for="val-date">Date</label>
+          <input type="date" id="val-date" required>
+        </div>
+        <div class="champ">
+          <label for="val-montant">Valeur (€)</label>
+          <input type="text" id="val-montant" inputmode="decimal" placeholder="0,00" required>
+        </div>
+        <div class="champ-ligne">
+          <button type="submit" class="btn-primaire">Enregistrer la valorisation</button>
+        </div>
+      </form>
+      <div style="overflow-x:auto">
+        <table class="table-evenements">
+          <thead><tr><th>Date</th><th>Compte</th><th>Valeur</th><th></th></tr></thead>
+          <tbody id="tbody-valeurs"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site"></footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/securite.js?v=1"></script>
+  <script src="assets/commun.js?v=1"></script>
+  <script src="assets/auto-publie.js?v=1"></script>
+  <script src="assets/nav.js?v=1"></script>
+  <script src="assets/patrimoine.js?v=1"></script>
+</body>
+</html>

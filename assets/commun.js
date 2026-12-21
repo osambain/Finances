@@ -1,0 +1,561 @@
+// ===== Module commun : session, publication, fusion, helpers =====
+// S'inspire du fonctionnement de l'agenda (codes hachés SHA-256, publication
+// GitHub, garde anti-écrasement, pierres tombales) mais est TOTALEMENT
+// indépendant : clés localStorage préfixées « finances- », dépôt et data.js
+// séparés.
+(function () {
+  "use strict";
+
+  var REPO = "osambain/finances"; // dépôt GitHub dédié (aucun lien avec l'agenda)
+  var CLE_TOKEN = "finances-token";
+  var CLE_ACCES = "finances-acces";     // code saisi (repli de session)
+  var CLE_ADMIN = "finances-admin";     // empreinte du code responsable
+  var CLE_NOM = "finances-nom";         // nom du visiteur connecté
+  var CLE_COMPTES = "finances-comptes";
+  var CLE_MOUVEMENTS = "finances-mouvements";
+  var CLE_VALEURS = "finances-valeurs";
+  var CLE_VISITEURS = "finances-visiteurs";
+  var CLE_SUPPR = "finances-suppr";
+  var CLE_SUPPR_QUAND = "finances-suppr-quand";
+  var CLE_SUPPR_RETRAITS = "finances-suppr-retraits";
+  var CLE_DATEMAJ = "finances-datemaj";
+  var CLE_ECRIT = "finances-ecrit-le";
+
+  // ----- Stockage local -----
+  function lire(cle) { try { return localStorage.getItem(cle); } catch (e) { return null; } }
+  function ecrire(cle, val) { try { localStorage.setItem(cle, val); } catch (e) { /* ignore */ } }
+  function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) { /* ignore */ } }
+  function lireJson(cle, defaut) {
+    try { var v = localStorage.getItem(cle); return v === null ? defaut : JSON.parse(v); }
+    catch (e) { return defaut; }
+  }
+  function ecrireJson(cle, val) { ecrire(cle, JSON.stringify(val)); }
+
+  // ----- Données publiées -----
+  function donnees() { return window.FINANCES || {}; }
+  function codeAdminValeur() { return donnees().codeAdminHash || ""; }
+
+  // ----- Helpers -----
+  function slugVisiteur(nom) {
+    return String(nom || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function formaterEuro(n) {
+    return Number(n || 0).toFixed(2).replace(".", ",") + " \u20ac";
+  }
+  function formaterMontant(n) { // avec signe, pour les mouvements
+    var v = Number(n || 0);
+    return (v > 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + " \u20ac";
+  }
+  function formaterDate(d) {
+    var p = String(d || "").split("-");
+    return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : (d || "");
+  }
+  function parserMontant(v) {
+    if (v == null) return null;
+    var s = String(v).replace(/[\s\u20ac]/g, "").replace(",", ".");
+    if (!s) return null;
+    var n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+  function escapeHtml(t) {
+    return String(t == null ? "" : t)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function nouvelId() {
+    return "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function aujourdhui() {
+    var d = new Date();
+    function n(x) { return (x < 10 ? "0" : "") + x; }
+    return d.getFullYear() + "-" + n(d.getMonth() + 1) + "-" + n(d.getDate());
+  }
+
+  // ----- Collections (local d'abord, repli sur les données publiées) -----
+  function comptesBruts() {
+    var loc = lireJson(CLE_COMPTES, null);
+    return (loc && loc.length !== undefined) ? loc : (donnees().comptes || []);
+  }
+  function mouvementsBruts() {
+    var loc = lireJson(CLE_MOUVEMENTS, null);
+    return (loc && loc.length !== undefined) ? loc : (donnees().mouvements || []);
+  }
+  function valeursBruts() {
+    var loc = lireJson(CLE_VALEURS, null);
+    return (loc && loc.length !== undefined) ? loc : (donnees().valeurs || []);
+  }
+  function visiteursBruts() {
+    var loc = lireJson(CLE_VISITEURS, null);
+    var pub = donnees().visiteurs || [];
+    if (!(loc && loc.length !== undefined)) return pub;
+    // fusion : la copie locale gagne en cas de doublon de nom
+    var res = loc.slice(), vus = {};
+    loc.forEach(function (v) { if (v && v.nom) vus[slugVisiteur(v.nom)] = true; });
+    pub.forEach(function (v) {
+      if (v && v.nom && !vus[slugVisiteur(v.nom)]) res.push(v);
+    });
+    return res;
+  }
+
+  // ----- Pierres tombales (suppressions qui restent acquises) -----
+  function tombeSuppr() {
+    var pub = {};
+    (donnees().suppr || []).forEach(function (k) { pub[k] = true; });
+    (lireJson(CLE_SUPPR, []) || []).forEach(function (k) { pub[k] = true; });
+    (lireJson(CLE_SUPPR_RETRAITS, []) || []).forEach(function (k) { delete pub[k]; });
+    return pub;
+  }
+  function marquerSupprime(cle) {
+    var liste = lireJson(CLE_SUPPR, []) || [];
+    if (liste.indexOf(cle) === -1) liste.push(cle);
+    ecrireJson(CLE_SUPPR, liste);
+    var quand = lireJson(CLE_SUPPR_QUAND, {}) || {};
+    quand[cle] = aujourdhui();
+    ecrireJson(CLE_SUPPR_QUAND, quand);
+    var retraits = lireJson(CLE_SUPPR_RETRAITS, []) || [];
+    var i = retraits.indexOf(cle);
+    if (i >= 0) { retraits.splice(i, 1); ecrireJson(CLE_SUPPR_RETRAITS, retraits); }
+    ecrire(CLE_ECRIT, new Date().toISOString());
+    if (window.autoPublieNotifier) window.autoPublieNotifier();
+  }
+  function retirerSupprime(cle) {
+    var retraits = lireJson(CLE_SUPPR_RETRAITS, []) || [];
+    if (retraits.indexOf(cle) === -1) { retraits.push(cle); ecrireJson(CLE_SUPPR_RETRAITS, retraits); }
+  }
+  window.cleTombee = function (cle) { return !!tombeSuppr()[cle]; };
+  window.marquerSupprime = marquerSupprime;
+  window.retirerSupprime = retirerSupprime;
+
+  // Liste filtrée des tombstones
+  function sansTombes(liste) {
+    var tombes = tombeSuppr();
+    return (liste || []).filter(function (x) { return x && x.id && !tombes[x.id]; });
+  }
+  function comptesListe() { return sansTombes(comptesBruts()); }
+  function mouvementsListe() { return sansTombes(mouvementsBruts()); }
+  function valeursListe() { return sansTombes(valeursBruts()); }
+  function visiteursListe() {
+    var tombes = tombeSuppr();
+    return visiteursBruts().filter(function (v) { return v && v.nom && !tombes["v:" + v.nom]; });
+  }
+
+  function enregistrerCollection(cle, liste) {
+    ecrireJson(cle, liste);
+    ecrire(CLE_ECRIT, new Date().toISOString());
+    if (window.autoPublieNotifier) window.autoPublieNotifier();
+  }
+  window.financesEnregistrer = enregistrerCollection;
+
+  // ----- Rôles -----
+  function adminOk() {
+    var h = codeAdminValeur();
+    var flag = lire(CLE_ADMIN) || "";
+    if (h) return flag === h;
+    return !!flag; // repli : session déjà validée sur cet appareil
+  }
+  function nomConnecte() { return lire(CLE_NOM) || ""; }
+
+  // ----- Verrou / connexion -----
+  var verrouEl = null;
+  function montrerVerrou() {
+    verrouEl = document.getElementById("verrou");
+    if (!verrouEl) return;
+    document.body.classList.add("verrouille");
+    verrouEl.hidden = false;
+  }
+  function cacherVerrou() {
+    if (verrouEl) verrouEl.hidden = true;
+    document.body.classList.remove("verrouille");
+    majClasseAdmin();
+  }
+  function majClasseAdmin() {
+    if (adminOk()) document.body.classList.add("admin-mode");
+    else document.body.classList.remove("admin-mode");
+  }
+
+  function visiteurParNom(nom) {
+    var s = slugVisiteur(nom);
+    var res = null;
+    visiteursListe().forEach(function (v) {
+      if (slugVisiteur(v.nom) === s) res = v;
+    });
+    return res;
+  }
+  function visiteurDeCode(code) {
+    var h = window.hacherCode ? window.hacherCode(code) : "";
+    var res = null;
+    visiteursListe().forEach(function (v) {
+      if (h && v.codeHash === h) res = v;
+    });
+    return res;
+  }
+  function aUneLettrePres(a, b) {
+    if (!a || !b || a === b || Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, diff = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++diff > 1) return false;
+      if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+    }
+    return true;
+  }
+  function suggereNom(nomSaisi) {
+    var s = slugVisiteur(nomSaisi), res = null;
+    visiteursListe().some(function (v) {
+      if (aUneLettrePres(s, slugVisiteur(v.nom))) { res = v.nom; return true; }
+      return false;
+    });
+    return res;
+  }
+
+  function traiterConnexion(nomSaisi, codeSaisi) {
+    var hashSaisi = window.hacherCode ? window.hacherCode(codeSaisi) : "";
+    var premier = !codeAdminValeur(); // première utilisation : création du compte responsable
+    var v = nomSaisi ? visiteurParNom(nomSaisi) : null;
+    if (!v && nomSaisi) {
+      var parCode = visiteurDeCode(codeSaisi);
+      if (parCode && aUneLettrePres(slugVisiteur(nomSaisi), slugVisiteur(parCode.nom))) v = parCode;
+    }
+    if (v && v.codeHash && v.codeHash === hashSaisi) {
+      ecrire(CLE_ACCES, codeSaisi);
+      ecrire(CLE_NOM, v.nom || "");
+      cacherVerrou();
+      demarrerApresConnexion();
+      return true;
+    }
+    var adminValide = (codeAdminValeur() && hashSaisi === codeAdminValeur()) ||
+      (lire(CLE_ADMIN) && hashSaisi && hashSaisi === lire(CLE_ADMIN));
+    if (adminValide) {
+      // Le code responsable suffit (le nom saisi n'est pas vérifié).
+      ecrire(CLE_ACCES, codeSaisi);
+      ecrire(CLE_ADMIN, hashSaisi || codeSaisi);
+      effacer(CLE_NOM);
+      cacherVerrou();
+      demarrerApresConnexion();
+      return true;
+    }
+    return false;
+  }
+
+  function erreurConnexion(nomSaisi) {
+    var el = document.getElementById("verrou-erreur");
+    if (!el) return;
+    if (nomSaisi && visiteurParNom(nomSaisi)) el.textContent = "Code incorrect pour ce nom.";
+    else if (nomSaisi) {
+      var s = suggereNom(nomSaisi);
+      el.textContent = s ? "Nom inconnu. Voulez-vous dire « " + s + " » ?" : "Nom inconnu ou code incorrect.";
+    } else el.textContent = "Code incorrect.";
+  }
+
+  function deconnecter() {
+    effacer(CLE_ACCES); effacer(CLE_NOM); effacer(CLE_ADMIN);
+    location.reload();
+  }
+  window.financesMarquerAdmin = majClasseAdmin;
+
+  // Repli de session : reconnexion silencieuse au rechargement de la page
+  function restaurerSession() {
+    var code = lire(CLE_ACCES) || "";
+    if (!code) return false;
+    var hash = window.hacherCode ? window.hacherCode(code) : "";
+    if (codeAdminValeur() && hash === codeAdminValeur()) return true;
+    if (lire(CLE_ADMIN) && hash === lire(CLE_ADMIN)) return true;
+    var v = visiteurDeCode(code);
+    if (v) return true;
+    return false; // session périmée : écran de connexion
+  }
+
+  // ----- Déconnexion après inactivité (15 min, préavis 2 min) -----
+  var TEMPO_INACTIVITE_MS = 15 * 60 * 1000;
+  var PREVIENT_AVANT_MS = 2 * 60 * 1000;
+  var derniereActivite = Date.now();
+  function activite() { derniereActivite = Date.now(); }
+  function installerInactivite() {
+    ["click", "keydown", "touchstart", "scroll"].forEach(function (ev) {
+      document.addEventListener(ev, activite, { passive: true });
+    });
+    setInterval(function () {
+      if (document.getElementById("verrou") && !document.getElementById("verrou").hidden) return;
+      var inactif = Date.now() - derniereActivite;
+      var bandeau = document.getElementById("avertissement-inactivite");
+      if (inactif >= TEMPO_INACTIVITE_MS) {
+        if (bandeau) bandeau.remove();
+        deconnecter();
+        return;
+      }
+      if (inactif >= TEMPO_INACTIVITE_MS - PREVIENT_AVANT_MS) {
+        var s = Math.ceil((TEMPO_INACTIVITE_MS - inactif) / 1000);
+        if (!bandeau) {
+          bandeau = document.createElement("div");
+          bandeau.id = "avertissement-inactivite";
+          bandeau.style.cssText = "position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#7c2d12;color:#fff;padding:10px 16px;border-radius:10px;font-size:.85rem;z-index:999;box-shadow:0 4px 14px rgba(0,0,0,.25);";
+          document.body.appendChild(bandeau);
+        }
+        bandeau.textContent = "\u23f8 Session inactive : déconnexion dans " + s + " s — touchez l'écran pour rester.";
+      } else if (bandeau) bandeau.remove();
+    }, 15000);
+  }
+
+  // ----- Construction du data.js -----
+  function construireContenuData() {
+    var exportData = {
+      version: 1,
+      dateMaj: new Date().toISOString(),
+      codeAdminHash: codeAdminValeur() || (lire(CLE_ADMIN) || ""),
+      visiteurs: visiteursListe().map(function (v) { return { nom: v.nom, codeHash: v.codeHash }; }),
+      comptes: comptesListe(),
+      mouvements: mouvementsListe(),
+      valeurs: valeursListe(),
+      suppr: (function () {
+        var union = {};
+        (donnees().suppr || []).forEach(function (k) { union[k] = true; });
+        (lireJson(CLE_SUPPR, []) || []).forEach(function (k) { union[k] = true; });
+        (lireJson(CLE_SUPPR_RETRAITS, []) || []).forEach(function (k) { delete union[k]; });
+        return Object.keys(union);
+      })()
+    };
+    return "// =====================================================================\n" +
+      "// DONNÉES FINANCES — GÉNÉRÉ DEPUIS LE SITE (NE PAS MODIFIER À LA MAIN)\n" +
+      "// =====================================================================\n\n" +
+      "window.FINANCES = " + JSON.stringify(exportData, null, 2) + ";\n";
+  }
+
+  // ----- Fusion depuis GitHub (avant publication) -----
+  function fusionnerDepuisGitHub() {
+    return fetch("https://api.github.com/repos/" + REPO + "/contents/assets/data.js", { headers: { "Accept": "application/vnd.github+json" } })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); })
+      .then(function (rep) {
+        if (!rep.ok || !rep.json || !rep.json.content) return; // première publication
+        var texte;
+        try { texte = decodeURIComponent(escape(atob(String(rep.json.content).replace(/\s/g, "")))); }
+        catch (e) { return; }
+        var live = null;
+        try { live = JSON.parse(texte.slice(texte.indexOf("{"), texte.lastIndexOf("}") + 1)); } catch (e2) { return; }
+        if (!live) return;
+        ecrire(CLE_DATEMAJ, live.dateMaj || "");
+        // éléments présents en ligne mais absents localement (autre appareil)
+        var tombes = tombeSuppr();
+        function absorber(cleLocale, listeLive) {
+          (listeLive || []).forEach(function (x) {
+            if (!x || !x.id || tombes[x.id]) return;
+            var loc = lireJson(cleLocale, null);
+            if (!(loc && loc.length !== undefined)) loc = (donnees()[cleLocale.slice("finances-".length)] || []);
+            var present = loc.some(function (y) { return y && y.id === x.id; });
+            if (!present) { loc.push(x); ecrireJson(cleLocale, loc); }
+          });
+        }
+        absorber(CLE_COMPTES, live.comptes);
+        absorber(CLE_MOUVEMENTS, live.mouvements);
+        absorber(CLE_VALEURS, live.valeurs);
+        // visiteurs : noms présents en ligne mais pas localement
+        (live.visiteurs || []).forEach(function (v) {
+          if (!v || !v.nom || tombes["v:" + v.nom]) return;
+          var loc = lireJson(CLE_VISITEURS, null);
+          if (!(loc && loc.length !== undefined)) loc = (donnees().visiteurs || []);
+          var present = loc.some(function (y) { return y && slugVisiteur(y.nom) === slugVisiteur(v.nom); });
+          if (!present) { loc.push(v); ecrireJson(CLE_VISITEURS, loc); }
+        });
+        // mouvements locaux qui n'existaient qu'ici : rien à faire (déjà en local)
+      })
+      .catch(function () { /* hors ligne : on publiera la copie locale */ });
+  }
+
+  // ----- Garde anti-écrasement -----
+  window.gardeAntiEcrasement = function (contenuLocal, repLive) {
+    return new Promise(function (resoudre) {
+      try {
+        if (!repLive || !repLive.ok || !repLive.json || !repLive.json.content) { resoudre(contenuLocal); return; }
+        var texteLive = decodeURIComponent(escape(atob(String(repLive.json.content).replace(/\s/g, ""))));
+        function parser(t) {
+          try { return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch (e) { return null; }
+        }
+        var live = parser(texteLive), local = parser(contenuLocal);
+        if (!live || !local) { resoudre(contenuLocal); return; }
+        // 1. l'empreinte du code responsable ne doit jamais disparaître
+        if (live.codeAdminHash && !local.codeAdminHash) {
+          local.codeAdminHash = live.codeAdminHash;
+        }
+        // 2. rien ne doit être perdu par rapport à la version en ligne
+        ["comptes", "mouvements", "valeurs"].forEach(function (cle) {
+          var idsLocal = {};
+          (local[cle] || []).forEach(function (x) { if (x && x.id) idsLocal[x.id] = true; });
+          (live[cle] || []).forEach(function (x) {
+            if (x && x.id && !idsLocal[x.id]) { (local[cle] = local[cle] || []).push(x); idsLocal[x.id] = true; }
+          });
+        });
+        var nomsLocal = {};
+        (local.visiteurs || []).forEach(function (v) { if (v && v.nom) nomsLocal[slugVisiteur(v.nom)] = true; });
+        (live.visiteurs || []).forEach(function (v) {
+          if (v && v.nom && !nomsLocal[slugVisiteur(v.nom)]) { (local.visiteurs = local.visiteurs || []).push(v); nomsLocal[slugVisiteur(v.nom)] = true; }
+        });
+        // 3. pierres tombales : union (une suppression reste acquise)
+        var tombes = {};
+        (live.suppr || []).forEach(function (k) { tombes[k] = true; });
+        (local.suppr || []).forEach(function (k) { tombes[k] = true; });
+        local.suppr = Object.keys(tombes);
+        // on retire du contenu tout élément tombé
+        ["comptes", "mouvements", "valeurs"].forEach(function (cle) {
+          local[cle] = (local[cle] || []).filter(function (x) { return x && x.id && !tombes[x.id]; });
+        });
+        local.visiteurs = (local.visiteurs || []).filter(function (v) { return v && v.nom && !tombes["v:" + v.nom]; });
+        resoudre("// =====================================================================\n" +
+          "// DONNÉES FINANCES — GÉNÉRÉ DEPUIS LE SITE (NE PAS MODIFIER À LA MAIN)\n" +
+          "// =====================================================================\n\n" +
+          "window.FINANCES = " + JSON.stringify(local, null, 2) + ";\n");
+      } catch (e) { resoudre(contenuLocal); }
+    });
+  };
+
+  // ----- Publication -----
+  function obtenirToken(silencieux) {
+    var token = lire(CLE_TOKEN) || "";
+    if (token) return token;
+    if (silencieux) return null;
+    var saisie = prompt("Publication directe sur GitHub\n\n" +
+      "Collez votre jeton d'accès personnel (il commence par github_pat_...).\n" +
+      "Il sera stocké uniquement sur cet appareil.\n\n" +
+      "Création du jeton (une seule fois) :\n" +
+      "1. github.com/settings/personal-access-tokens/new\n" +
+      "2. Repository access : Only select repositories \u2192 " + REPO + "\n" +
+      "3. Permissions : Contents \u2192 Read and write\n" +
+      "4. Generate \u2192 copier le jeton");
+    if (saisie == null) return null;
+    token = saisie.trim();
+    if (!token) return null;
+    ecrire(CLE_TOKEN, token);
+    return token;
+  }
+
+  function publierSurGitHub(silencieux) {
+    if (!adminOk()) {
+      if (silencieux && window.autoPublieTermine) window.autoPublieTermine("ignore");
+      return;
+    }
+    var token = obtenirToken(!!silencieux);
+    if (!token) {
+      if (silencieux && window.autoPublieTermine) window.autoPublieTermine("ignore");
+      return;
+    }
+    var contenu = construireContenuData();
+    var bouton = document.getElementById("btn-export");
+    if (bouton) { bouton.disabled = true; bouton.textContent = "Publication\u2026"; }
+    var entetes = {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    };
+    var url = "https://api.github.com/repos/" + REPO + "/contents/assets/data.js";
+    fetch(url, { headers: entetes })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); })
+      .then(function (rep) {
+        if (!rep.ok && rep.json.message !== "Not Found") throw new Error(rep.json.message || "Accès refusé (jeton ?)");
+        var passe = window.gardeAntiEcrasement ? window.gardeAntiEcrasement(contenu, rep) : Promise.resolve(contenu);
+        return passe.then(function (contenuFinal) {
+          var corps = {
+            message: "Mise à jour des finances depuis la page web",
+            content: btoa(unescape(encodeURIComponent(contenuFinal)))
+          };
+          if (rep.ok && rep.json.sha) corps.sha = rep.json.sha;
+          return fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify(corps) })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); });
+        });
+      })
+      .then(function (rep) {
+        if (!rep.ok) throw new Error(rep.json.message || "Échec de la publication");
+        if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("ok"); }
+        else alert("\u2705 Publié sur GitHub !");
+      })
+      .catch(function (err) {
+        if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("erreur", err && err.message); }
+        else alert("Publication impossible : " + (err && err.message));
+        if (!(err && err.message && err.message.indexOf("périmée") !== -1)) effacer(CLE_TOKEN);
+      })
+      .then(function () {
+        if (bouton) { bouton.disabled = false; bouton.textContent = "\u2b06 Publier sur GitHub"; }
+      });
+  }
+  window.publierPageSilencieux = function () { publierSurGitHub(true); };
+  window.publierFinances = function () { publierSurGitHub(false); };
+
+  // ----- Dernière mise à jour connue -----
+  function afficherDateMaj() {
+    var el = document.getElementById("derniere-maj");
+    if (!el) return;
+    var d = lire(CLE_DATEMAJ) || (donnees().dateMaj || "");
+    if (!d) { el.hidden = true; return; }
+    var p = new Date(d);
+    function n(x) { return (x < 10 ? "0" : "") + x; }
+    el.textContent = "MAJ " + n(p.getDate()) + "/" + n(p.getMonth() + 1) + "/" + p.getFullYear() + " " + n(p.getHours()) + ":" + n(p.getMinutes()) + " \u00b7 ";
+    el.hidden = false;
+  }
+
+  // ----- Démarrage -----
+  function installerVerrou() {
+    var form = document.getElementById("form-verrou");
+    if (!form) return;
+    var premier = !codeAdminValeur();
+    var titre = form.querySelector("h2");
+    var texte = form.querySelector("p");
+    if (premier && titre && texte) {
+      titre.textContent = "Première utilisation";
+      texte.innerHTML = "Choisissez votre nom puis votre <strong>code secret</strong> :<br>ce code deviendra le code responsable du site (il n'est jamais publié en clair).";
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var nom = document.getElementById("nom-acces").value.trim();
+      var code = document.getElementById("code-acces").value;
+      if (traiterConnexion(nom, code)) return;
+      if (!codeAdminValeur() && !lire(CLE_ADMIN)) {
+        // première utilisation acceptée : on crée le compte responsable
+        var hash = window.hacherCode ? window.hacherCode(code) : "";
+        ecrire(CLE_ADMIN, hash || code);
+        ecrire(CLE_ACCES, code);
+        effacer(CLE_NOM);
+        cacherVerrou();
+        demarrerApresConnexion();
+        if (window.publierFinances) window.publierFinances(); // publie l'empreinte
+        return;
+      }
+      erreurConnexion(nom);
+    });
+  }
+
+  window.financesAdminOk = adminOk;
+  window.financesNomConnecte = nomConnecte;
+  window.financesDeconnecter = deconnecter;
+  window.financesComptes = comptesListe;
+  window.financesMouvements = mouvementsListe;
+  window.financesValeurs = valeursListe;
+  window.financesVisiteurs = visiteursListe;
+  window.financesFormaterEuro = formaterEuro;
+  window.financesFormaterMontant = formaterMontant;
+  window.financesFormaterDate = formaterDate;
+  window.financesParserMontant = parserMontant;
+  window.financesEscapeHtml = escapeHtml;
+  window.financesNouvelId = nouvelId;
+  window.financesAujourdhui = aujourdhui;
+  window.financesSlug = slugVisiteur;
+  window.financesConstruireContenuData = construireContenuData;
+  window.financesFusionnerDepuisGitHub = fusionnerDepuisGitHub;
+  window.financesAfficherDateMaj = afficherDateMaj;
+  window.financesEcrireDateMajLocale = function (d) { ecrire(CLE_DATEMAJ, d); };
+
+  window.demarrerApresConnexion = window.demarrerApresConnexion || function () {};
+
+  function auDemarrage() {
+    var connecte = restaurerSession();
+    if (!connecte) montrerVerrou();
+    else cacherVerrou();
+    majClasseAdmin();
+    installerVerrou();
+    installerInactivite();
+    afficherDateMaj();
+    // bouton déconnexion
+    var lien = document.getElementById("lien-deconnexion");
+    if (lien) lien.addEventListener("click", function (e) { e.preventDefault(); deconnecter(); });
+    if (connecte && window.demarrerApresConnexion) window.demarrerApresConnexion();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);
+  else auDemarrage();
+})();

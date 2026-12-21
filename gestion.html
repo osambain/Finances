@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finances — MDP</title>
+  <meta name="description" content="Gestion des accès au site Finances (réservé au responsable).">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/styles.css?v=1">
+</head>
+<body>
+  <div id="verrou" class="verrou" hidden>
+    <form id="form-verrou" class="verrou-carte">
+      <h2>Page protégée</h2>
+      <p>Ce site est réservé aux personnes autorisées.<br>Merci de saisir votre nom puis le code qui vous a été communiqué.</p>
+      <input type="text" id="nom-acces" placeholder="Votre nom" autocomplete="username" required>
+      <input type="password" id="code-acces" placeholder="Code d'accès" autocomplete="current-password" required>
+      <button type="submit" class="btn-primaire">Consulter mes finances</button>
+      <p id="verrou-erreur" class="verrou-erreur"></p>
+    </form>
+  </div>
+
+  <header class="site">
+    <h1 id="titre-page">MDP — Accès</h1>
+    <p class="infos-connexion">
+      <span id="nom-visiteur" hidden></span>
+      <span id="derniere-maj" hidden></span>
+      <span>Finances — accès réservé ·</span>
+      <a href="#" id="lien-deconnexion">Se déconnecter</a>
+    </p>
+    <button type="button" id="btn-export" class="btn btn-secondaire btn-maj" title="Publier les modifications sur GitHub">⬆ Publier sur GitHub</button>
+    <button type="button" id="btn-sauvegarde" class="btn btn-secondaire btn-maj" title="Télécharger une copie de toutes les données">💾 Sauvegarde</button>
+  </header>
+
+  <main>
+    <section class="panneau">
+      <h2 id="titre-formulaire">Nouvel accès</h2>
+      <p class="aide">Créez un accès nominatif pour chaque personne autorisée. Le code est chiffré (SHA-256) avant publication : il n'apparaît jamais en clair sur le site.</p>
+      <form id="form-bo" autocomplete="off">
+        <input type="hidden" id="bo-id">
+        <div class="champ">
+          <label for="bo-nom">Nom</label>
+          <input type="text" id="bo-nom" placeholder="Ex. Appcraft" required>
+        </div>
+        <div class="champ">
+          <label for="bo-code">Code d'accès</label>
+          <div class="champ-ligne">
+            <input type="text" id="bo-code" placeholder="Choisissez ou générez un code" required>
+            <button type="button" id="btn-generer" class="btn btn-secondaire" title="Générer un code aléatoire de 8 caractères">🎲 Générer</button>
+          </div>
+        </div>
+        <div class="champ-ligne">
+          <button type="submit" class="btn-primaire">Enregistrer</button>
+          <button type="button" id="btn-annuler" class="btn btn-secondaire" hidden>Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panneau">
+      <h2>Accès créés</h2>
+      <div style="overflow-x:auto">
+        <table class="table-evenements">
+          <thead><tr><th>Nom</th><th></th></tr></thead>
+          <tbody id="tbody-visiteurs"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site"></footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/securite.js?v=1"></script>
+  <script src="assets/commun.js?v=1"></script>
+  <script src="assets/auto-publie.js?v=1"></script>
+  <script src="assets/nav.js?v=1"></script>
+  <script src="assets/gestion.js?v=1"></script>
+</body>
+</html>
