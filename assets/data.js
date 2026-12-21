@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T15:16:37.702Z",
+  "dateMaj": "2026-12-21T15:18:20.454Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -265,6 +265,16 @@ window.FINANCES = {
       "quantite": 19.23,
       "pru": 108,
       "cours": 118.18,
+      "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxf5wcl8zov36",
+      "isin": "IE0001GSQ2O9",
+      "nom": "PER - AMEI-AM MSCI WORLD ESG BD TRANS ETF",
+      "categorie": "opcvm",
+      "quantite": 5.56,
+      "pru": 626,
+      "cours": 632.46,
       "dateCours": "2026-12-17"
     }
   ],
