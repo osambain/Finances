@@ -9,7 +9,7 @@ const path = require("path");
 
 const DATA_PATH = path.join(__dirname, "..", "assets", "data.js");
 const UA = { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" };
-const CATEGORIES_COTEES = ["etf", "action", "opcvm", "obligation"];
+const CATEGORIES_COTEES = ["etf", "action", "opcvm", "obligation", "crypto"];
 const DELAI_MS = 1500; // pause entre requêtes (courtoisie)
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -77,6 +77,10 @@ async function coursDuSymbole(symbole) {
   for (const t of cibles) {
     try {
       let symbole = t.symboleYahoo;
+      if (!symbole && t.categorie === "crypto") {
+        // pas d'ISIN pour les cryptos : le code saisi (ex. BTC) donne BTC-EUR sur Yahoo
+        symbole = t.isin + "-EUR";
+      }
       if (!symbole) {
         symbole = await chercherSymbole(t.isin);
         await sleep(DELAI_MS);

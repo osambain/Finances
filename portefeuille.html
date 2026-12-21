@@ -34,11 +34,11 @@
   <main>
     <section class="panneau">
       <h2 id="titre-formulaire">Nouveau titre</h2>
-      <p class="aide">Ajoutez vos placements (ETF, actions, fonds euros, SCPI…) avec leur code ISIN. Mettez à jour le dernier cours régulièrement : la valeur et la plus-value se calculent automatiquement.</p>
+      <p class="aide">Ajoutez vos placements (ETF, actions, fonds euros, SCPI…) avec leur code ISIN, ou vos cryptos avec leur code (ex. BTC pour Bitcoin, ETH pour Ethereum). Les cours des titres cotés et des cryptos sont actualisés automatiquement chaque soir de jour ouvré.</p>
       <form id="form-titre" autocomplete="off">
         <input type="hidden" id="ti-id">
         <div class="champ">
-          <label for="ti-isin">Code ISIN</label>
+          <label for="ti-isin" id="libelle-isin">Code ISIN</label>
           <input type="text" id="ti-isin" placeholder="Ex. FR0000120271" maxlength="12" required style="text-transform:uppercase">
         </div>
         <div class="champ">
@@ -54,6 +54,7 @@
             <option value="fonds-euros">Fonds euros</option>
             <option value="scpi">SCPI</option>
             <option value="obligation">Obligation</option>
+            <option value="crypto">Crypto (Bitcoin, Ethereum…)</option>
             <option value="autre">Autre</option>
           </select>
         </div>
@@ -105,6 +106,6 @@
   <script src="assets/commun.js?v=2"></script>
   <script src="assets/auto-publie.js?v=1"></script>
   <script src="assets/nav.js?v=2"></script>
-  <script src="assets/portefeuille.js?v=1"></script>
+  <script src="assets/portefeuille.js?v=2"></script>
 </body>
 </html>

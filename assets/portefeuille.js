@@ -13,15 +13,17 @@
 
   var LIBELLES_CATEGORIE = {
     etf: "ETF / Indiciel", action: "Action", opcvm: "Fonds / OPCVM",
-    "fonds-euros": "Fonds euros", scpi: "SCPI", obligation: "Obligation", autre: "Autre"
+    "fonds-euros": "Fonds euros", scpi: "SCPI", obligation: "Obligation",
+    crypto: "Crypto", autre: "Autre"
   };
 
-  function estIsinValide(isin) {
-    if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(isin)) return false;
+  function validerCode(categorie, code) {
+    if (categorie === "crypto") return /^[A-Z0-9]{2,10}$/.test(code); // ex. BTC, ETH, SOL
+    if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(code)) return false;
     // clé de contrôle : algorithme de Luhn étendu (norme ISO 6166)
     var chiffres = [];
-    for (var i = 0; i < isin.length; i++) {
-      var c = isin.charAt(i);
+    for (var i = 0; i < code.length; i++) {
+      var c = code.charAt(i);
       var v = c >= "0" && c <= "9" ? Number(c) : (c.charCodeAt(0) - 55); // A=10…Z=35
       var s = String(v);
       for (var j = 0; j < s.length; j++) chiffres.push(Number(s.charAt(j)));
@@ -56,6 +58,15 @@
     document.getElementById("btn-annuler").hidden = false;
   }
 
+  function majChampCode() {
+    var crypto = document.getElementById("ti-categorie").value === "crypto";
+    var libelle = document.getElementById("libelle-isin");
+    var champ = document.getElementById("ti-isin");
+    if (libelle) libelle.textContent = crypto ? "Code crypto" : "Code ISIN";
+    if (champ) champ.placeholder = crypto ? "Ex. BTC (Bitcoin)" : "Ex. FR0000120271";
+  }
+  document.getElementById("ti-categorie").addEventListener("change", majChampCode);
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var isin = document.getElementById("ti-isin").value.trim().toUpperCase();
@@ -70,8 +81,10 @@
       return;
     }
     if (!dateCours) { alert("Indiquez la date du dernier cours."); return; }
-    if (!estIsinValide(isin)) {
-      alert("Le code ISIN « " + isin + " » semble incorrect.\n\nUn code ISIN comporte 12 caractères : 2 lettres du pays + 10 caractères, avec une clé de contrôle valide.\nExemples : FR0000120271 (TotalEnergies), IE00B4L5Y983 (iShares MSCI World).\n\nOK = corriger le code.");
+    if (!validerCode(categorie, isin)) {
+      alert(categorie === "crypto"
+        ? "Le code crypto « " + isin + " » semble incorrect.\n\nSaisissez le symbole de la crypto (2 à 10 caractères).\nExemples : BTC (Bitcoin), ETH (Ethereum), SOL (Solana), XRP (Ripple).\n\nOK = corriger le code."
+        : "Le code ISIN « " + isin + " » semble incorrect.\n\nUn code ISIN comporte 12 caractères : 2 lettres du pays + 10 caractères, avec une clé de contrôle valide.\nExemples : FR0000120271 (TotalEnergies), IE00B4L5Y983 (iShares MSCI World).\n\nOK = corriger le code.");
       return;
     }
     var t = {
