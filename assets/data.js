@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T15:13:05.464Z",
+  "dateMaj": "2026-12-21T15:14:23.210Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -245,6 +245,16 @@ window.FINANCES = {
       "quantite": 10.18,
       "pru": 45,
       "cours": 91.27,
+      "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxf0tahqa3130",
+      "isin": "FR001400DLT0",
+      "nom": "PER - AM-KBI ACT MONDE ENVIRONNEMENT-PERI",
+      "categorie": "opcvm",
+      "quantite": 32.07,
+      "pru": 90,
+      "cours": 110.57,
       "dateCours": "2026-12-17"
     }
   ],
