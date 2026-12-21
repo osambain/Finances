@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:17:03.872Z",
+  "dateMaj": "2026-12-21T14:17:56.380Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -145,6 +145,16 @@ window.FINANCES = {
       "quantite": 5.113,
       "pru": 329.28,
       "cours": 362.97,
+      "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxd07ziwvohns",
+      "isin": "LU2466448532",
+      "nom": "Assurance Vie - Echiquier Space B",
+      "categorie": "opcvm",
+      "quantite": 10.543,
+      "pru": 207.59,
+      "cours": 168.19,
       "dateCours": "2026-12-17"
     }
   ],
