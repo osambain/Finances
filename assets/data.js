@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T11:09:21.201Z",
+  "dateMaj": "2026-12-21T14:10:43.938Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -95,6 +95,16 @@ window.FINANCES = {
       "quantite": 9.631,
       "pru": 232.76,
       "cours": 266.91,
+      "dateCours": "2026-12-21"
+    },
+    {
+      "id": "fmxxcqyb6nlu4w6",
+      "isin": "FR0014008M99",
+      "nom": "R-co Thematic Blockchain Global Eq C EUR",
+      "categorie": "opcvm",
+      "quantite": 19.196,
+      "pru": 224.79,
+      "cours": 131.56,
       "dateCours": "2026-12-21"
     }
   ],
