@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T15:18:20.454Z",
+  "dateMaj": "2026-12-21T15:19:11.635Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -275,6 +275,16 @@ window.FINANCES = {
       "quantite": 5.56,
       "pru": 626,
       "cours": 632.46,
+      "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxf6zu7wn65r9",
+      "isin": "FR0013436128",
+      "nom": "PER - AM VIE-PERI",
+      "categorie": "opcvm",
+      "quantite": 21.03,
+      "pru": 107,
+      "cours": 108.53,
       "dateCours": "2026-12-17"
     }
   ],
