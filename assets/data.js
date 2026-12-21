@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:15:01.942Z",
+  "dateMaj": "2026-12-21T14:16:17.549Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -125,6 +125,16 @@ window.FINANCES = {
       "quantite": 17.47,
       "pru": 144.55,
       "cours": 109.66,
+      "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxcy3qfekpyso",
+      "isin": "LU0255977455",
+      "nom": "Assurance Vie - Pictet - Biotech P EUR",
+      "categorie": "opcvm",
+      "quantite": 1.271,
+      "pru": 1192.41,
+      "cours": 1474.96,
       "dateCours": "2026-12-17"
     }
   ],
