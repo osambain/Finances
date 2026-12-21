@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  var REPO = "osambain/finances"; // dépôt GitHub dédié (aucun lien avec l'agenda)
+  var REPO = "osambain/Finances"; // dépôt GitHub dédié (aucun lien avec l'agenda)
   var CLE_TOKEN = "finances-token";
   var CLE_ACCES = "finances-acces";     // code saisi (repli de session)
   var CLE_ADMIN = "finances-admin";     // empreinte du code responsable
