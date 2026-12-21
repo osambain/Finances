@@ -1,0 +1,115 @@
+// ===== Mise à jour automatique des cours (exécutée par GitHub Actions) =====
+// Lit assets/data.js, interroge Yahoo Finance pour chaque titre coté
+// (ETF, action, fonds, obligation — pas les fonds euros ni les SCPI,
+// qui n'ont pas de cours de marché) et met à jour « cours » et « dateCours ».
+// Aucune clé d'API nécessaire. Les titres non retrouvés restent inchangés.
+
+const fs = require("fs");
+const path = require("path");
+
+const DATA_PATH = path.join(__dirname, "..", "assets", "data.js");
+const UA = { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" };
+const CATEGORIES_COTEES = ["etf", "action", "opcvm", "obligation"];
+const DELAI_MS = 1500; // pause entre requêtes (courtoisie)
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function lireDonnees() {
+  const src = fs.readFileSync(DATA_PATH, "utf8");
+  const json = src.slice(src.indexOf("{"), src.lastIndexOf("}") + 1);
+  return JSON.parse(json);
+}
+
+function ecrireDonnees(data) {
+  const contenu = "// =====================================================================\n" +
+    "// DONNÉES FINANCES — GÉNÉRÉ DEPUIS LE SITE (NE PAS MODIFIER À LA MAIN)\n" +
+    "// =====================================================================\n\n" +
+    "window.FINANCES = " + JSON.stringify(data, null, 2) + ";\n";
+  fs.writeFileSync(DATA_PATH, contenu);
+}
+
+async function avecReessai(url) {
+  let r = await fetch(url, { headers: UA });
+  if (r.status === 429) { // limitation de débit : pause puis 1 réessai
+    await sleep(6000);
+    r = await fetch(url, { headers: UA });
+  }
+  return r;
+}
+
+async function chercherSymbole(isin) {
+  const url = "https://query2.finance.yahoo.com/v1/finance/search?q=" + encodeURIComponent(isin) + "&lang=fr&quotesCount=6";
+  const r = await avecReessai(url);
+  if (!r.ok) { console.log("  recherche " + isin + " : HTTP " + r.status); return null; }
+  const j = await r.json();
+  const quotes = (j && j.quotes) || [];
+  // privilégier les places européennes (EUR), sinon premier résultat exploitable
+  const cotations = quotes.filter(q => q.symbol);
+  const eur = cotations.find(q => /(\.PA|\.L|\.AS|\.BR|\.MI|\.MC|\.DE|\.F|\.VI|\.SW)$/.test(q.symbol));
+  const choix = eur || cotations[0];
+  return choix ? choix.symbol : null;
+}
+
+async function coursDuSymbole(symbole) {
+  const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbole) + "?range=5d&interval=1d";
+  const r = await avecReessai(url);
+  if (!r.ok) { console.log("  cours " + symbole + " : HTTP " + r.status); return null; }
+  const j = await r.json();
+  const res = j && j.chart && j.chart.result && j.chart.result[0];
+  if (!res || !res.meta) return null;
+  const meta = res.meta || {};
+  let prix = meta.regularMarketPrice;
+  const devise = meta.currency || "";
+  if (prix == null) return null;
+  if (devise === "GBp") prix = prix / 100; // pence → livre
+  const date = meta.regularMarketTime
+    ? new Date(meta.regularMarketTime * 1000).toISOString().slice(0, 10)
+    : new Date().toISOString().slice(0, 10);
+  return { prix: Math.round(prix * 100) / 100, devise, date };
+}
+
+(async () => {
+  const data = lireDonnees();
+  const titres = data.titres || [];
+  const cibles = titres.filter(t => t && t.isin && CATEGORIES_COTEES.indexOf(t.categorie) !== -1);
+  console.log("Titres cotés à actualiser : " + cibles.length + " / " + titres.length);
+
+  let maj = 0, tauxChange = 0, echecs = 0;
+  for (const t of cibles) {
+    try {
+      let symbole = t.symboleYahoo;
+      if (!symbole) {
+        symbole = await chercherSymbole(t.isin);
+        await sleep(DELAI_MS);
+        if (symbole) { t.symboleYahoo = symbole; console.log("  " + t.isin + " → symbole Yahoo : " + symbole); }
+      }
+      if (!symbole) { console.log("  ✗ " + t.nom + " (" + t.isin + ") : symbole introuvable — valeur manuelle conservée"); echecs++; continue; }
+      const c = await coursDuSymbole(symbole);
+      await sleep(DELAI_MS);
+      if (!c) { console.log("  ✗ " + t.nom + " : cours indisponible — valeur manuelle conservée"); echecs++; continue; }
+      if (c.devise !== "EUR" && c.devise !== "GBp") {
+        console.log("  ~ " + t.nom + " : coté en " + c.devise + " (pas en €) — valeur manuelle conservée pour éviter une erreur de conversion");
+        tauxChange++; continue;
+      }
+      if (c.prix === Number(t.cours) && c.date === t.dateCours) {
+        console.log("  = " + t.nom + " : déjà à jour (" + c.prix + " €)");
+        continue;
+      }
+      console.log("  ✓ " + t.nom + " (" + symbole + ") : " + t.cours + " → " + c.prix + " € (" + c.date + ")");
+      t.cours = c.prix;
+      t.dateCours = c.date;
+      maj++;
+    } catch (e) {
+      console.log("  ✗ " + t.nom + " : " + (e && e.message ? e.message : e));
+      echecs++;
+    }
+  }
+
+  if (maj > 0 || cibles.some(t => t.symboleYahoo)) {
+    ecrireDonnees(data);
+    console.log("data.js mis à jour (" + maj + " cours, " + tauxChange + " hors € ignorés, " + echecs + " échecs)");
+  } else {
+    console.log("Aucun changement — data.js inchangé");
+  }
+  // toujours code de sortie 0 : un échec ponctuel de cotation ne doit pas marquer le workflow en erreur
+  process.exit(0);
+})();

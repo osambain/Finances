@@ -1,0 +1,47 @@
+# Mise à jour automatique des cours du portefeuille
+# Exécution : chaque jour ouvré à 17h30 UTC (18h30 heure de Paris, après la clôture),
+# ou manuellement depuis l'onglet Actions (« Run workflow »).
+# Met à jour assets/data.js (cours et date des titres cotés : ETF, actions, fonds,
+# obligations). Les fonds euros et SCPI (non cotés) restent saisis à la main.
+
+name: Cours du portefeuille
+
+permissions:
+  contents: write
+
+on:
+  schedule:
+    - cron: "30 17 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  cours:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Actualiser les cours (Yahoo Finance)
+        run: node scripts/maj-cours.js
+
+      - name: Publier si changement
+        run: |
+          git config user.name "Mise à jour automatique"
+          git config user.email "noreply@users.noreply.github.com"
+          git add assets/data.js
+          if git diff --cached --quiet; then
+            echo "Aucun cours à mettre à jour."
+          else
+            git commit -m "Cours du portefeuille actualisés automatiquement ($(date -u +'%d/%m/%Y'))"
+            for i in 1 2 3; do
+              if git push; then break; fi
+              echo "Poussée refusée (publication simultanée ?) — nouvelle tentative $i"
+              sleep 10
+              git pull --rebase || exit 1
+            done
+          fi
