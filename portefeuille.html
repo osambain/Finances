@@ -33,6 +33,23 @@
 
   <main>
     <section class="panneau">
+      <h2>Mes titres</h2>
+      <div class="kpi-grille">
+        <div class="kpi"><div class="libelle">Valeur du portefeuille</div><div class="valeur" id="kpi-valeur">—</div></div>
+        <div class="kpi" id="kpi-pmv-box"><div class="libelle">Plus / moins-value</div><div class="valeur" id="kpi-pmv">—</div></div>
+        <div class="kpi"><div class="libelle">Capital investi</div><div class="valeur" id="kpi-investi">—</div></div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="table-evenements">
+          <thead><tr><th>ISIN / Nom</th><th>Qté</th><th>PRU</th><th>Cours</th><th>Valeur</th><th>+/- value</th><th></th></tr></thead>
+          <tbody id="tbody-titres"></tbody>
+          <tfoot id="tfoot-titres"></tfoot>
+        </table>
+      </div>
+      <p class="aide">La plus-value n'est qu'une estimation : elle ne tient pas compte des frais, des dividendes réinvestis ni de la fiscalité.</p>
+    </section>
+
+    <section class="panneau">
       <h2 id="titre-formulaire">Nouveau titre</h2>
       <p class="aide">Ajoutez vos placements (ETF, actions, fonds euros, SCPI…) avec leur code ISIN, ou vos cryptos avec leur code (ex. BTC pour Bitcoin, ETH pour Ethereum). Les cours des titres cotés et des cryptos sont actualisés automatiquement chaque soir de jour ouvré.</p>
       <form id="form-titre" autocomplete="off">
@@ -80,32 +97,15 @@
         </div>
       </form>
     </section>
-
-    <section class="panneau">
-      <h2>Mes titres</h2>
-      <div class="kpi-grille">
-        <div class="kpi"><div class="libelle">Valeur du portefeuille</div><div class="valeur" id="kpi-valeur">—</div></div>
-        <div class="kpi" id="kpi-pmv-box"><div class="libelle">Plus / moins-value</div><div class="valeur" id="kpi-pmv">—</div></div>
-        <div class="kpi"><div class="libelle">Capital investi</div><div class="valeur" id="kpi-investi">—</div></div>
-      </div>
-      <div style="overflow-x:auto">
-        <table class="table-evenements">
-          <thead><tr><th>ISIN / Nom</th><th>Qté</th><th>PRU</th><th>Cours</th><th>Valeur</th><th>+/- value</th><th></th></tr></thead>
-          <tbody id="tbody-titres"></tbody>
-          <tfoot id="tfoot-titres"></tfoot>
-        </table>
-      </div>
-      <p class="aide">La plus-value n'est qu'une estimation : elle ne tient pas compte des frais, des dividendes réinvestis ni de la fiscalité.</p>
-    </section>
   </main>
 
   <footer class="site"></footer>
 
   <script src="assets/data.js"></script>
   <script src="assets/securite.js?v=1"></script>
-  <script src="assets/commun.js?v=2"></script>
+  <script src="assets/commun.js?v=3"></script>
   <script src="assets/auto-publie.js?v=1"></script>
-  <script src="assets/nav.js?v=2"></script>
+  <script src="assets/nav.js?v=3"></script>
   <script src="assets/portefeuille.js?v=3"></script>
 </body>
 </html>

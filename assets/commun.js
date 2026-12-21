@@ -15,6 +15,7 @@
   var CLE_MOUVEMENTS = "finances-mouvements";
   var CLE_VALEURS = "finances-valeurs";
   var CLE_TITRES = "finances-titres";      // portefeuille (codes ISIN)
+  var CLE_ECHEANCES = "finances-echeances"; // opérations récurrentes
   var CLE_VISITEURS = "finances-visiteurs";
   var CLE_SUPPR = "finances-suppr";
   var CLE_SUPPR_QUAND = "finances-suppr-quand";
@@ -90,6 +91,10 @@
     var loc = lireJson(CLE_TITRES, null);
     return (loc && loc.length !== undefined) ? loc : (donnees().titres || []);
   }
+  function echeancesBruts() {
+    var loc = lireJson(CLE_ECHEANCES, null);
+    return (loc && loc.length !== undefined) ? loc : (donnees().echeances || []);
+  }
   function visiteursBruts() {
     var loc = lireJson(CLE_VISITEURS, null);
     var pub = donnees().visiteurs || [];
@@ -141,6 +146,7 @@
   function mouvementsListe() { return sansTombes(mouvementsBruts()); }
   function valeursListe() { return sansTombes(valeursBruts()); }
   function titresListe() { return sansTombes(titresBruts()); }
+  function echeancesListe() { return sansTombes(echeancesBruts()); }
   function visiteursListe() {
     var tombes = tombeSuppr();
     return visiteursBruts().filter(function (v) { return v && v.nom && !tombes["v:" + v.nom]; });
@@ -314,6 +320,7 @@
       mouvements: mouvementsListe(),
       valeurs: valeursListe(),
       titres: titresListe(),
+      echeances: echeancesListe(),
       suppr: (function () {
         var union = {};
         (donnees().suppr || []).forEach(function (k) { union[k] = true; });
@@ -356,6 +363,7 @@
         absorber(CLE_MOUVEMENTS, live.mouvements);
         absorber(CLE_VALEURS, live.valeurs);
         absorber(CLE_TITRES, live.titres);
+        absorber(CLE_ECHEANCES, live.echeances);
         // visiteurs : noms présents en ligne mais pas localement
         (live.visiteurs || []).forEach(function (v) {
           if (!v || !v.nom || tombes["v:" + v.nom]) return;
@@ -385,7 +393,7 @@
           local.codeAdminHash = live.codeAdminHash;
         }
         // 2. rien ne doit être perdu par rapport à la version en ligne
-        ["comptes", "mouvements", "valeurs", "titres"].forEach(function (cle) {
+        ["comptes", "mouvements", "valeurs", "titres", "echeances"].forEach(function (cle) {
           var idsLocal = {};
           (local[cle] || []).forEach(function (x) { if (x && x.id) idsLocal[x.id] = true; });
           (live[cle] || []).forEach(function (x) {
@@ -403,7 +411,7 @@
         (local.suppr || []).forEach(function (k) { tombes[k] = true; });
         local.suppr = Object.keys(tombes);
         // on retire du contenu tout élément tombé
-        ["comptes", "mouvements", "valeurs", "titres"].forEach(function (cle) {
+        ["comptes", "mouvements", "valeurs", "titres", "echeances"].forEach(function (cle) {
           local[cle] = (local[cle] || []).filter(function (x) { return x && x.id && !tombes[x.id]; });
         });
         local.visiteurs = (local.visiteurs || []).filter(function (v) { return v && v.nom && !tombes["v:" + v.nom]; });
@@ -536,6 +544,7 @@
   window.financesMouvements = mouvementsListe;
   window.financesValeurs = valeursListe;
   window.financesTitres = titresListe;
+  window.financesEcheances = echeancesListe;
   window.financesVisiteurs = visiteursListe;
   window.financesFormaterEuro = formaterEuro;
   window.financesFormaterMontant = formaterMontant;

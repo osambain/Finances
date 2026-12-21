@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finances — Échéancier</title>
+  <meta name="description" content="Suivi des opérations récurrentes : loyer, abonnements, impôts, salaires…">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/styles.css?v=1">
+</head>
+<body>
+  <div id="verrou" class="verrou" hidden>
+    <form id="form-verrou" class="verrou-carte">
+      <h2>Page protégée</h2>
+      <p>Ce site est réservé aux personnes autorisées.<br>Merci de saisir votre nom puis le code qui vous a été communiqué.</p>
+      <input type="text" id="nom-acces" placeholder="Votre nom" autocomplete="username" required>
+      <input type="password" id="code-acces" placeholder="Code d'accès" autocomplete="current-password" required>
+      <button type="submit" class="btn-primaire">Consulter mes finances</button>
+      <p id="verrou-erreur" class="verrou-erreur"></p>
+    </form>
+  </div>
+
+  <header class="site">
+    <h1 id="titre-page">Échéancier</h1>
+    <p class="infos-connexion">
+      <span id="nom-visiteur" hidden></span>
+      <span id="derniere-maj" hidden></span>
+      <span>Finances — accès réservé ·</span>
+      <a href="#" id="lien-deconnexion">Se déconnecter</a>
+    </p>
+    <button type="button" id="btn-export" class="btn btn-secondaire btn-maj" title="Publier les modifications sur GitHub">⬆ Publier sur GitHub</button>
+  </header>
+
+  <main>
+    <section class="panneau">
+      <h2>Récurrence mensuelle</h2>
+      <div class="kpi-grille">
+        <div class="kpi kpi-attente"><div class="libelle">Charges récurrentes / mois</div><div class="valeur" id="kpi-charges">—</div></div>
+        <div class="kpi kpi-vert"><div class="libelle">Revenus récurrents / mois</div><div class="valeur" id="kpi-revenus">—</div></div>
+        <div class="kpi kpi-salaire"><div class="libelle">Reste récurrent / mois</div><div class="valeur" id="kpi-net">—</div></div>
+      </div>
+      <p class="aide">Les échéances trimestrielles et annuelles sont comptées « lissées » sur le mois (montant ÷ 3 ou ÷ 12) pour donner une vision stable.</p>
+      <div style="overflow-x:auto">
+        <table class="table-evenements">
+          <thead><tr><th>Libellé</th><th>Type</th><th>Montant</th><th>Périodicité</th><th>Prochaine échéance</th><th>Ce cycle</th><th></th></tr></thead>
+          <tbody id="tbody-echeances"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panneau">
+      <h2 id="titre-formulaire">Nouvelle opération récurrente</h2>
+      <p class="aide">Exemples : Loyer (dépense, mensuelle, le 5), Salaire (revenu, mensuelle, le 28), Impôts (dépense, annuelle, le 15 juin), Abonnement téléphonique…</p>
+      <form id="form-echeance" autocomplete="off">
+        <input type="hidden" id="ec-id">
+        <div class="champ">
+          <label for="ec-libelle">Libellé</label>
+          <input type="text" id="ec-libelle" placeholder="Ex. Loyer, Netflix, Salaire…" required>
+        </div>
+        <div class="champ">
+          <label for="ec-type">Type</label>
+          <select id="ec-type">
+            <option value="depense">Dépense</option>
+            <option value="revenu">Revenu</option>
+          </select>
+        </div>
+        <div class="champ">
+          <label for="ec-montant">Montant (€)</label>
+          <input type="text" id="ec-montant" inputmode="decimal" placeholder="0,00" required>
+        </div>
+        <div class="champ">
+          <label for="ec-periodicite">Périodicité</label>
+          <select id="ec-periodicite">
+            <option value="mensuel">Mensuelle</option>
+            <option value="trimestriel">Trimestrielle (tous les 3 mois)</option>
+            <option value="annuel">Annuelle</option>
+          </select>
+        </div>
+        <div class="champ">
+          <label for="ec-jour">Jour du mois</label>
+          <input type="number" id="ec-jour" min="1" max="31" placeholder="Ex. 5" required>
+        </div>
+        <div class="champ">
+          <label for="ec-debut">Première échéance (mois)</label>
+          <input type="month" id="ec-debut" required>
+        </div>
+        <div class="champ">
+          <label for="ec-categorie">Catégorie (facultatif)</label>
+          <input type="text" id="ec-categorie" list="liste-categories" placeholder="Ex. Logement">
+          <datalist id="liste-categories">
+            <option value="Alimentation">
+            <option value="Logement">
+            <option value="Transport">
+            <option value="Santé">
+            <option value="Loisirs">
+            <option value="Abonnements">
+            <option value="Impôts">
+            <option value="Assurance">
+            <option value="Salaire">
+            <option value="Autre">
+          </datalist>
+        </div>
+        <div class="champ">
+          <label for="ec-compte">Compte concerné (facultatif)</label>
+          <select id="ec-compte"><option value="">— Aucun —</option></select>
+        </div>
+        <div class="champ-ligne">
+          <button type="submit" class="btn-primaire">Enregistrer</button>
+          <button type="button" id="btn-annuler" class="btn btn-secondaire" hidden>Annuler</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site"></footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/securite.js?v=1"></script>
+  <script src="assets/commun.js?v=3"></script>
+  <script src="assets/auto-publie.js?v=1"></script>
+  <script src="assets/nav.js?v=3"></script>
+  <script src="assets/echeancier.js?v=1"></script>
+</body>
+</html>

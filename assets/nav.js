@@ -7,6 +7,7 @@
     { href: "comptes.html", label: "Mouvements" },
     { href: "patrimoine.html", label: "Comptes & livrets" },
     { href: "portefeuille.html", label: "Portefeuille" },
+    { href: "echeancier.html", label: "Échéancier" },
     { href: "gestion.html", label: "MDP" }
   ];
   var BOUTONS_ACTIONS = ["btn-export", "btn-sauvegarde"];
