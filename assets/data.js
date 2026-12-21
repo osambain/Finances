@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T10:52:37.733Z",
+  "dateMaj": "2026-12-21T10:53:49.140Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -47,6 +47,16 @@ window.FINANCES = {
       "quantite": 37,
       "pru": 129.37,
       "cours": 166.28,
+      "dateCours": "2026-12-21"
+    },
+    {
+      "id": "fmxx5ppyq69pyab",
+      "isin": "LU1681043599",
+      "nom": "Amundi MSCI World",
+      "categorie": "etf",
+      "quantite": 8,
+      "pru": 575.92,
+      "cours": 709.77,
       "dateCours": "2026-12-21"
     }
   ],
