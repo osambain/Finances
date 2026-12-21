@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:22:08.214Z",
+  "dateMaj": "2026-12-21T14:22:51.727Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -206,6 +206,16 @@ window.FINANCES = {
       "pru": 92.98,
       "cours": 88.66,
       "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmxxd6jvysaxjv2",
+      "isin": "LU1876459303",
+      "nom": "Assurance Vie - Axiom European Banks Equity RC EUR(v)",
+      "categorie": "opcvm",
+      "quantite": 0.111,
+      "pru": 3706.33,
+      "cours": 4151.44,
+      "dateCours": "2026-12-16"
     }
   ],
   "suppr": []
