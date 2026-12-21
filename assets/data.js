@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T14:11:45.960Z",
+  "dateMaj": "2026-12-21T14:12:56.523Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -80,7 +80,7 @@ window.FINANCES = {
     {
       "id": "fmxx679yl2jv4r6",
       "isin": "LU2181906426",
-      "nom": "Sycomore Fund Sustainable Tech RC EUR",
+      "nom": "Assurance Vie - Sycomore Fund Sustainable Tech RC EUR",
       "categorie": "opcvm",
       "quantite": 13.829,
       "pru": 219.13,
@@ -90,7 +90,7 @@ window.FINANCES = {
     {
       "id": "fmxx68kmixoqzdi",
       "isin": "LU1951200481",
-      "nom": "Mirova Thematic AI & Robotics R/A EUR",
+      "nom": "Assurance Vie - Mirova Thematic AI & Robotics R/A EUR",
       "categorie": "opcvm",
       "quantite": 9.631,
       "pru": 232.76,
@@ -100,7 +100,7 @@ window.FINANCES = {
     {
       "id": "fmxxcqyb6nlu4w6",
       "isin": "FR0014008M99",
-      "nom": "R-co Thematic Blockchain Global Eq C EUR",
+      "nom": "Assurance Vie - R-co Thematic Blockchain Global Eq C EUR",
       "categorie": "opcvm",
       "quantite": 19.196,
       "pru": 224.79,
@@ -110,7 +110,7 @@ window.FINANCES = {
     {
       "id": "fmxxcsa6f6zse9s",
       "isin": "LU0048588080",
-      "nom": "Fidelity Nordic A-Dis-SEK",
+      "nom": "Assurance Vie - Fidelity Nordic A-Dis-SEK",
       "categorie": "opcvm",
       "quantite": 9.001,
       "pru": 265.86,
