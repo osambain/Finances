@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T15:08:23.472Z",
+  "dateMaj": "2026-12-21T15:09:18.825Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -233,7 +233,7 @@ window.FINANCES = {
       "nom": "PER - AM DYNAMIQUE CLIMAT-PERI",
       "categorie": "opcvm",
       "quantite": 51.51,
-      "pru": 114.58,
+      "pru": 135,
       "cours": 162.93,
       "dateCours": "2026-12-17"
     }
