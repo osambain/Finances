@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-22T17:04:57.154Z",
+  "dateMaj": "2026-12-22T17:35:20.161Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -309,6 +309,28 @@ window.FINANCES = {
       "jour": 5,
       "debut": "2027-01",
       "categorie": "Autre",
+      "compte": "fmxx5ambw71oqd2"
+    },
+    {
+      "id": "fmxyylkp5v0wabz",
+      "libelle": "Frais Bancaire",
+      "type": "depense",
+      "montant": 4.3,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "debut": "2027-01",
+      "categorie": "Frais Carte",
+      "compte": "fmxx5ambw71oqd2"
+    },
+    {
+      "id": "fmxyzhx0a11m92i",
+      "libelle": "Frais Bancaire",
+      "type": "depense",
+      "montant": 7.5,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "debut": "2027-01",
+      "categorie": "Gestion compte",
       "compte": "fmxx5ambw71oqd2"
     }
   ],
