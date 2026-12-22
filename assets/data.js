@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-22T17:04:13.155Z",
+  "dateMaj": "2026-12-22T17:04:57.154Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -298,6 +298,17 @@ window.FINANCES = {
       "jour": 5,
       "debut": "2027-01",
       "categorie": "Abonnements",
+      "compte": "fmxx5ambw71oqd2"
+    },
+    {
+      "id": "fmxyyeu3gnbyxu7",
+      "libelle": "Greenpeace",
+      "type": "depense",
+      "montant": 15,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "debut": "2027-01",
+      "categorie": "Autre",
       "compte": "fmxx5ambw71oqd2"
     }
   ],
