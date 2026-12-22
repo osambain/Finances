@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-21T15:19:11.635Z",
+  "dateMaj": "2026-12-22T17:04:13.155Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -286,6 +286,19 @@ window.FINANCES = {
       "pru": 107,
       "cours": 108.53,
       "dateCours": "2026-12-17"
+    }
+  ],
+  "echeances": [
+    {
+      "id": "fmxyydw50k4wjy6",
+      "libelle": "Orange Mobile",
+      "type": "depense",
+      "montant": 36.98,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "debut": "2027-01",
+      "categorie": "Abonnements",
+      "compte": "fmxx5ambw71oqd2"
     }
   ],
   "suppr": []
