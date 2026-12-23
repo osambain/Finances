@@ -6,7 +6,7 @@
   <title>Finances — Portefeuille</title>
   <meta name="description" content="Suivi des investissements financiers : ETF, actions, fonds — codes ISIN, quantités, plus-values.">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <link rel="stylesheet" href="assets/styles.css?v=4">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -39,6 +39,10 @@
         <div class="kpi" id="kpi-pmv-box"><div class="libelle">Plus / moins-value</div><div class="valeur" id="kpi-pmv">—</div></div>
         <div class="kpi"><div class="libelle">Capital investi</div><div class="valeur" id="kpi-investi">—</div></div>
       </div>
+      <div class="champ-ligne" id="zone-repartition" hidden style="margin-bottom:.75rem">
+        <button type="button" id="btn-repartition" class="btn-primaire">↻ Verser la répartition mensuelle</button>
+        <span id="info-repartition" class="aide" style="display:inline-block;margin-left:.6rem"></span>
+      </div>
       <div style="overflow-x:auto">
         <table class="table-evenements">
           <thead><tr><th>ISIN / Nom</th><th>Qté</th><th>PRU</th><th>Cours</th><th>Valeur</th><th>+/- value</th><th></th></tr></thead>
@@ -46,7 +50,7 @@
           <tfoot id="tfoot-titres"></tfoot>
         </table>
       </div>
-      <p class="aide">La plus-value n'est qu'une estimation : elle ne tient pas compte des frais, des dividendes réinvestis ni de la fiscalité.</p>
+      <p class="aide">La plus-value n'est qu'une estimation : elle ne tient pas compte des frais, des dividendes réinvestis ni de la fiscalité. Indiquez pour chaque titre sa part du versement mensuel (ex. 54) : le bouton « Verser la répartition mensuelle » répartira automatiquement votre versement.</p>
     </section>
 
     <section class="panneau">
@@ -81,6 +85,10 @@
             <option value="">— Aucun —</option>
           </select>
         </div>
+        <div class="champ">
+          <label for="ti-versement">Versement mensuel (€, optionnel)</label>
+          <input type="text" id="ti-versement" inputmode="decimal" placeholder="Ex. 54 — votre part mensuelle">
+        </div>
         <div class="champ" id="ligne-quantite">
           <label for="ti-quantite">Quantité (parts ou titres)</label>
           <input type="text" id="ti-quantite" inputmode="decimal" placeholder="Ex. 10">
@@ -112,6 +120,6 @@
   <script src="assets/commun.js?v=3"></script>
   <script src="assets/auto-publie.js?v=1"></script>
   <script src="assets/nav.js?v=3"></script>
-  <script src="assets/portefeuille.js?v=7"></script>
+  <script src="assets/portefeuille.js?v=8"></script>
 </body>
 </html>

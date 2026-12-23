@@ -131,6 +131,13 @@
   });
 
   // ----- Filtres (compte + pointage) -----
+  // filtre initial depuis l'URL (ligne cliquée sur le Bilan) : comptes.html?compte=ID
+  var filtreInitial = "";
+  try {
+    var params = new URLSearchParams(window.location.search);
+    filtreInitial = params.get("compte") || "";
+  } catch (e) { filtreInitial = ""; }
+
   function filtre() {
     return {
       compte: document.getElementById("filtre-compte").value,
@@ -140,7 +147,8 @@
 
   function remplirFiltres() {
     var selC = document.getElementById("filtre-compte");
-    var courant = selC.value;
+    var courant = selC.value || filtreInitial;
+    filtreInitial = "";
     selC.innerHTML = '<option value="">Tous les comptes</option>' + comptes().map(function (c) {
       return '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>';
     }).join("");

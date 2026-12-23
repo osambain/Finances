@@ -33,19 +33,25 @@
     return y + "-" + ("0" + (m + 1)).slice(-2) + "-" + ("0" + d).slice(-2);
   }
 
-  // Enregistre le virement correspondant dans la page Mouvements
-  function creerMouvementVirement(ec, cycle) {
+  // Enregistre l'opération (dépense, revenu ou virement) dans la page Mouvements.
+  // Identifiant déterministe « ec-<échéance>-<cycle> » : un re-clic ne crée jamais de doublon.
+  function creerMouvementEcheance(ec, cycle) {
+    var idFixe = "ec-" + ec.id + "-" + cycle;
+    var mvtListe = (window.financesMouvements ? window.financesMouvements() : []).slice();
+    for (var i = 0; i < mvtListe.length; i++) {
+      if (mvtListe[i].id === idFixe) return null; // déjà enregistrée
+    }
+    var estVirement = ec.type === "virement" && ec.compte && ec.compteCible;
     var mvt = {
-      id: window.financesNouvelId(),
+      id: idFixe,
       date: dateDuCycle(cycle, ec.jour),
       compte: ec.compte,
-      type: "virement",
-      categorie: "",
-      libelle: "Virement programmé — " + ec.libelle,
+      type: estVirement ? "virement" : ec.type,
+      categorie: ec.categorie || "",
+      libelle: (estVirement ? "Virement programmé — " : "Récurrent — ") + ec.libelle,
       montant: Number(ec.montant || 0),
-      compteCible: ec.compteCible
+      compteCible: estVirement ? ec.compteCible : ""
     };
-    var mvtListe = (window.financesMouvements ? window.financesMouvements() : []).slice();
     mvtListe.push(mvt);
     window.financesEnregistrer("finances-mouvements", mvtListe);
     return mvt;
@@ -205,11 +211,16 @@
     else if (action === "fait") {
       var auj = new Date();
       var cycle = cycleActuel(ec, auj);
-      marquerFait(ec.id, cycle);
-      if (ec.type === "virement" && ec.compte && ec.compteCible) {
-        var enregistrer = confirm("Virement « " + ec.libelle + " » de " + fEuro(ec.montant) + "\n\nOK = cocher Fait ET enregistrer le virement dans les Mouvements\nAnnuler = cocher Fait uniquement");
-        if (enregistrer) creerMouvementVirement(ec, cycle);
+      var possible = ec.compte && (ec.type !== "virement" || ec.compteCible);
+      if (!possible) {
+        marquerFait(ec.id, cycle);
+        rendreTable();
+        return;
       }
+      var mot = ec.type === "virement" ? "le virement" : (ec.type === "revenu" ? "le revenu" : "la dépense");
+      var enregistrer = confirm("« " + ec.libelle + " » — " + fEuro(ec.montant) + "\n\nOK = cocher Fait ET enregistrer " + mot + " dans les Mouvements\nAnnuler = cocher Fait uniquement");
+      marquerFait(ec.id, cycle);
+      if (enregistrer) creerMouvementEcheance(ec, cycle);
       rendreTable();
     } else if (action === "supprimer") {
       if (!confirm("Supprimer « " + ec.libelle + " » de l'échéancier ?")) return;

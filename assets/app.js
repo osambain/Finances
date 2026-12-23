@@ -115,38 +115,44 @@
     var el;
     el = document.getElementById("kpi-courants"); if (el) el.textContent = fEuro(s.courant || 0);
     el = document.getElementById("kpi-epargne"); if (el) el.textContent = fEuro(s.epargne || 0);
-    el = document.getElementById("kpi-investissements"); if (el) el.textContent = fEuro(s.investissement || 0);
     el = document.getElementById("kpi-patrimoine"); if (el) el.textContent = fEuro((s.courant || 0) + (s.epargne || 0) + (s.investissement || 0));
 
     // Listes de comptes par famille (courants / livrets / investissements)
     var liste = comptes();
-    function ligneCompte(c, avecTaux) {
+    function ligneCompte(c, avecTaux, cliquable) {
       var solde = soldeCompte(c);
       var interets = avecTaux && c.taux ? Math.round(solde * Number(c.taux) / 100 * 100) / 100 : null;
-      return '<tr><td>' + esc(c.nom) + '</td><td>' + esc(c.banque || "—") + '</td>' +
+      var attributs = cliquable ? ' data-compte="' + esc(c.id) + '" title="Voir les mouvements de ce compte" style="cursor:pointer"' : '';
+      return '<tr' + attributs + '><td>' + esc(c.nom) + '</td><td>' + esc(c.banque || "—") + '</td>' +
         (avecTaux ? '<td style="text-align:right">' + (c.taux ? Number(c.taux) + " %" : "—") + '</td>' : "") +
         (avecTaux ? '<td style="text-align:right;color:#0a7d51">' + (interets != null ? fEuro(interets) : "—") + '</td>' : "") +
         '<td style="text-align:right"><strong>' + fEuro(solde) + '</strong></td></tr>';
     }
-    function remplirTbody(id, sousListe, colonnes, avecTaux, messageVide) {
+    function remplirTbody(id, sousListe, colonnes, avecTaux, messageVide, cliquable) {
       var corps = document.getElementById(id);
       if (!corps) return;
       if (!sousListe.length) {
         corps.innerHTML = '<tr><td colspan="' + colonnes + '" class="vide">' + messageVide + '</td></tr>';
         return;
       }
-      corps.innerHTML = sousListe.map(function (c) { return ligneCompte(c, avecTaux); }).join("");
+      corps.innerHTML = sousListe.map(function (c) { return ligneCompte(c, avecTaux, cliquable); }).join("");
     }
     var courants = liste.filter(function (c) { return c.type === "courant"; });
     var epargne = liste.filter(function (c) { return c.type === "epargne"; });
     var investissements = liste.filter(function (c) { return c.type === "investissement"; });
-    remplirTbody("tbody-courants", courants, 3, false, "Aucun compte courant — créez-le sur la page « Comptes &amp; livrets ».");
-    remplirTbody("tbody-epargne", epargne, 5, true, "Aucun livret — créez-le sur la page « Comptes &amp; livrets ».");
+    remplirTbody("tbody-courants", courants, 3, false, "Aucun compte courant — créez-le sur la page « Comptes &amp; livrets ».", true);
+    remplirTbody("tbody-epargne", epargne, 5, true, "Aucun livret — créez-le sur la page « Comptes &amp; livrets ».", true);
     remplirTbody("tbody-investissements", investissements, 3, false, "Aucun investissement — créez-le sur la page « Comptes &amp; livrets », puis rattachez-y vos titres sur la page « Portefeuille ».");
 
     graphique(document.getElementById("graphique-mois"), parMois(dernieresMois(6)));
     if (window.financesAfficherDateMaj) window.financesAfficherDateMaj();
   }
+
+  // Cliquer une ligne « Comptes courants » ou « Livrets » ouvre les Mouvements filtrés sur le compte
+  document.addEventListener("click", function (e) {
+    var tr = e.target.closest ? e.target.closest("tr[data-compte]") : null;
+    if (tr) window.location.href = "comptes.html?compte=" + encodeURIComponent(tr.getAttribute("data-compte"));
+  });
 
   window.demarrerApresConnexion = function () {
     var nom = document.getElementById("nom-visiteur");

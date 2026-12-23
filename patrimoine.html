@@ -6,7 +6,7 @@
   <title>Finances — Comptes &amp; livrets</title>
   <meta name="description" content="Gestion des comptes bancaires, livrets d'épargne et investissements.">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <link rel="stylesheet" href="assets/styles.css?v=4">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -71,7 +71,7 @@
       <h2>Mes comptes, livrets et placements</h2>
       <div style="overflow-x:auto">
         <table class="table-evenements">
-          <thead><tr><th>Nom</th><th>Banque</th><th>Type</th><th>Taux</th><th>Solde / Valeur</th><th>Intérêts / an</th></tr></thead>
+          <thead><tr><th>Nom</th><th>Banque</th><th>Type</th><th class="num">Taux</th><th class="num">Solde / Valeur</th><th class="num">Intérêts / an</th></tr></thead>
           <tbody id="tbody-comptes"></tbody>
         </table>
       </div>
@@ -99,7 +99,7 @@
       </form>
       <div style="overflow-x:auto">
         <table class="table-evenements">
-          <thead><tr><th>Date</th><th>Compte</th><th>Valeur</th><th></th></tr></thead>
+          <thead><tr><th>Date</th><th>Compte</th><th class="num">Valeur</th><th></th></tr></thead>
           <tbody id="tbody-valeurs"></tbody>
         </table>
       </div>
@@ -113,6 +113,6 @@
   <script src="assets/commun.js?v=3"></script>
   <script src="assets/auto-publie.js?v=1"></script>
   <script src="assets/nav.js?v=3"></script>
-  <script src="assets/patrimoine.js?v=2"></script>
+  <script src="assets/patrimoine.js?v=3"></script>
 </body>
 </html>

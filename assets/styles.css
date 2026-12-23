@@ -690,6 +690,19 @@ main > .panneau { margin-bottom: 16px; }
   color: var(--texte-doux);
 }
 .table-evenements th.num { text-align: right; }
+
+/* Formulaire compact en 4 colonnes (page Mouvements) */
+.form-grille {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem 0.8rem;
+  align-items: end;
+}
+.form-grille .champ { margin-bottom: 0; }
+.form-grille .champ-ligne { grid-column: 1 / -1; margin: 0.4rem 0 0; }
+@media (max-width: 720px) {
+  .form-grille { grid-template-columns: repeat(2, 1fr); }
+}
 .table-evenements tr:hover td { background: #f8fafc; }
 .table-evenements td.actions { white-space: nowrap; }
 .table-evenements td.actions button {

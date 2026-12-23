@@ -163,7 +163,8 @@
         }
         var interets = c.type === "epargne" && c.taux ? fEuro(soldeCompte(c) * Number(c.taux) / 100) : "—";
         return '<tr data-id="' + esc(c.id) + '">' +
-          '<td>' + esc(c.nom) + '<br><span style="opacity:.6;font-size:.8rem">' + esc(c.banque || "") + '</span></td>' +
+          '<td>' + esc(c.nom) + '</td>' +
+          '<td>' + esc(c.banque || "—") + '</td>' +
           '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
           '<td>' + (c.taux ? Number(c.taux) + " %" : "—") + '</td>' +
           '<td style="text-align:right">' + col + '</td>' +

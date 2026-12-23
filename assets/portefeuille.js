@@ -71,6 +71,7 @@
     majChampsSaisie();
     remplirComptesLies();
     document.getElementById("ti-compte").value = t.compte || "";
+    document.getElementById("ti-versement").value = t.versement ? String(t.versement).replace(".", ",") : "";
     document.getElementById("ti-quantite").value = String(t.quantite).replace(".", ",");
     document.getElementById("ti-pru").value = String(t.pru).replace(".", ",");
     document.getElementById("ti-cours").value = String(t.cours).replace(".", ",");
@@ -111,6 +112,8 @@
     var nom = document.getElementById("ti-nom").value.trim();
     var categorie = document.getElementById("ti-categorie").value;
     var compteLie = document.getElementById("ti-compte") ? document.getElementById("ti-compte").value : "";
+    var versement = window.financesParserMontant(document.getElementById("ti-versement").value);
+    if (versement == null) versement = 0;
     // fonds euros : pas de parts — la « quantité » vaut 1, pru = montant versé, cours = valeur actuelle
     var quantite = categorie === "fonds-euros" ? 1 : window.financesParserMontant(document.getElementById("ti-quantite").value);
     var pru = window.financesParserMontant(document.getElementById("ti-pru").value);
@@ -131,6 +134,7 @@
       id: idEnCours() || window.financesNouvelId(),
       isin: isin, nom: nom, categorie: categorie,
       compte: compteLie,
+      versement: Math.round(versement * 100) / 100,
       quantite: quantite, pru: pru, cours: cours, dateCours: dateCours
     };
     if (idEnCours()) {
@@ -155,6 +159,51 @@
   });
 
   document.getElementById("btn-annuler").addEventListener("click", viderFormulaire);
+
+  // ----- Répartition mensuelle automatique -----
+  function appliquerRepartition() {
+    var cibles = liste().filter(function (t) { return Number(t.versement || 0) > 0; });
+    if (!cibles.length) {
+      alert("Aucun titre n'a de versement mensuel défini.\n\nOuvrez chaque support avec ✎ et indiquez sa part mensuelle (champ « Versement mensuel »).\nExemple : Actif Euro 15 · AM DYNAMIQUE 54 · etc.");
+      return;
+    }
+    var dateS = prompt("RÉPARTITION MENSUELLE\n\nDate du versement (AAAA-MM-JJ) :", window.financesAujourdhui());
+    if (dateS == null) return;
+    dateS = dateS.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateS)) { alert("Date invalide (format attendu : 2026-12-25)."); return; }
+    var total = 0;
+    cibles.forEach(function (t) { total += Number(t.versement || 0); });
+    var details = cibles.map(function (t) { return "• " + t.nom + " : " + fEuro(Number(t.versement)); }).join("\n");
+    if (!confirm("Versement de " + fEuro(total) + " réparti sur " + cibles.length + " support" + (cibles.length > 1 ? "s" : "") + " :\n\n" + details + "\n\nOK = enregistrer tout · Annuler = abandonner")) return;
+    var loc = liste();
+    loc.forEach(function (t) {
+      var m = Number(t.versement || 0);
+      if (m <= 0) return;
+      var q = Number(t.quantite || 0), pru = Number(t.pru || 0), cours = Number(t.cours || 0);
+      if (!t.achats) t.achats = [];
+      var fonds = t.categorie === "fonds-euros";
+      var prixAchat = cours > 0 ? cours : pru;
+      if (fonds || prixAchat <= 0) {
+        // montant versé : le total versé et la valeur augmentent du versement
+        t.pru = Math.round((pru + m) * 100) / 100;
+        t.cours = Math.round((cours + m) * 100) / 100;
+        if (fonds) t.quantite = 1;
+        t.achats.push({ date: dateS, quantite: 1, prix: m });
+      } else {
+        // achat de parts au cours actuel : quantité et prix de revient recalculés
+        var qNew = Math.round((q + m / prixAchat) * 10000) / 10000;
+        t.quantite = qNew;
+        t.pru = qNew > 0 ? Math.round(((q * pru + m) / qNew) * 100) / 100 : pru;
+        t.achats.push({ date: dateS, quantite: Math.round((m / prixAchat) * 10000) / 10000, prix: prixAchat });
+      }
+      t.dateCours = dateS;
+    });
+    window.financesEnregistrer(CLE, loc);
+    viderFormulaire();
+    rendreTable();
+  }
+  var btnR = document.getElementById("btn-repartition");
+  if (btnR) btnR.addEventListener("click", appliquerRepartition);
 
   tbody.addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-action]");
@@ -244,10 +293,11 @@
       var cat = LIBELLES_CATEGORIE[t.categorie] || t.categorie || "";
       var code = t.isin ? '<strong>' + esc(t.isin) + '</strong><br>' : '';
       var cp = t.compte ? compteParId(t.compte) : null;
+      var mensuel = Number(t.versement || 0) > 0 ? '<br><span style="font-size:.68rem;color:#0a7d51">→ ' + fEuro(Number(t.versement)) + ' / mois</span>' : '';
       var rattachement = cp ? '<br><span style="font-size:.68rem;color:#0a7d51">rattaché à ' + esc(cp.nom) + '</span>' : '';
       var nbAchats = (t.achats && t.achats.length) ? '<br><span style="font-size:.68rem;color:#64748b">' + t.achats.length + ' achat' + (t.achats.length > 1 ? "s" : "") + ' enregistré' + (t.achats.length > 1 ? "s" : "") + '</span>' : '';
       return '<tr>' +
-        '<td>' + code + '<span style="color:#475569">' + esc(t.nom) + '</span>' + nbAchats + rattachement + '<br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
+        '<td>' + code + '<span style="color:#475569">' + esc(t.nom) + '</span>' + nbAchats + mensuel + rattachement + '<br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
         '<td style="text-align:right">' + String(q).replace(".", ",") + '</td>' +
         '<td style="text-align:right">' + fEuro(p) + '</td>' +
         '<td style="text-align:right">' + fEuro(v) + '<br><span style="font-size:.68rem;color:#64748b">' + fDate(t.dateCours || "") + '</span></td>' +
@@ -272,6 +322,13 @@
     var elInvesti = document.getElementById("kpi-investi");
     if (elValeur) elValeur.textContent = fEuro(totalValeur);
     if (elInvesti) elInvesti.textContent = fEuro(totalInvesti);
+    // zone « répartition mensuelle »
+    var totalMensuel = 0, nbMensuels = 0;
+    listeTriee.forEach(function (t) { var v = Number(t.versement || 0); if (v > 0) { totalMensuel += v; nbMensuels++; } });
+    var zoneR = document.getElementById("zone-repartition");
+    if (zoneR) zoneR.hidden = nbMensuels === 0;
+    var infoR = document.getElementById("info-repartition");
+    if (infoR && nbMensuels > 0) infoR.textContent = fEuro(Math.round(totalMensuel * 100) / 100) + " / mois répartis sur " + nbMensuels + " support" + (nbMensuels > 1 ? "s" : "");
     if (elPmv) {
       elPmv.textContent = window.financesFormaterMontant(pmvTotale) + " (" + (pmvPctTotale > 0 ? "+" : "") + pmvPctTotale.toFixed(2).replace(".", ",") + " %)";
       elPmv.style.color = pmvTotale > 0 ? "#15803d" : (pmvTotale < 0 ? "#dc2626" : "");
