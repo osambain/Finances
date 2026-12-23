@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T21:21:15.150Z",
+  "dateMaj": "2026-12-23T21:57:47.637Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -55,6 +55,14 @@ window.FINANCES = {
       "banque": "Crédit Agricole",
       "soldeInitial": 0,
       "taux": 0
+    },
+    {
+      "id": "fmy0obav8mgikkl",
+      "nom": "Bourso LDDS",
+      "type": "epargne",
+      "banque": "Boursobank",
+      "soldeInitial": 1200,
+      "taux": 1.5
     }
   ],
   "mouvements": [
@@ -89,6 +97,97 @@ window.FINANCES = {
       "montant": 94.28,
       "compteCible": "",
       "pointe": true
+    },
+    {
+      "id": "fmy0n0xqqoeizul",
+      "date": "2026-12-23",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "revenu",
+      "categorie": "Abonnements",
+      "libelle": "Amazon",
+      "montant": 6.99,
+      "compteCible": "",
+      "pointe": true
+    },
+    {
+      "id": "ec-fmxyyeu3gnbyxu7-202701",
+      "date": "2027-01-05",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "depense",
+      "categorie": "Autre",
+      "libelle": "Récurrent — Greenpeace",
+      "montant": 15,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmxyylkp5v0wabz-202701",
+      "date": "2027-01-05",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "depense",
+      "categorie": "Frais Carte",
+      "libelle": "Récurrent — Frais Bancaire",
+      "montant": 4.3,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmxyzhx0a11m92i-202701",
+      "date": "2027-01-05",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "depense",
+      "categorie": "Gestion compte",
+      "libelle": "Récurrent — Frais Bancaire",
+      "montant": 7.5,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy0m1nls63xy53-202701",
+      "date": "2027-01-05",
+      "compte": "fmy0lus9pnofdqt",
+      "type": "depense",
+      "categorie": "",
+      "libelle": "Récurrent — Assurance Pret",
+      "montant": 32.8,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy0m29p3tupgt3-202701",
+      "date": "2027-01-05",
+      "compte": "fmy0lus9pnofdqt",
+      "type": "depense",
+      "categorie": "",
+      "libelle": "Récurrent — Assurance Pret",
+      "montant": 32.8,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy0m3fnofgknjk-202701",
+      "date": "2027-01-05",
+      "compte": "fmy0lus9pnofdqt",
+      "type": "depense",
+      "categorie": "",
+      "libelle": "Récurrent — Pret Immo",
+      "montant": 737.82,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy0m6ryhqx24fp-202701",
+      "date": "2027-01-05",
+      "compte": "fmy0m54i639zzgu",
+      "type": "depense",
+      "categorie": "",
+      "libelle": "Récurrent — PER",
+      "montant": 150,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy0mhx1o19a4ik-202701",
+      "date": "2027-01-05",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "depense",
+      "categorie": "",
+      "libelle": "Récurrent — Assurance Apple",
+      "montant": 14.99,
+      "compteCible": ""
     }
   ],
   "valeurs": [],
@@ -270,16 +369,15 @@ window.FINANCES = {
       "categorie": "crypto",
       "quantite": 0.0788,
       "pru": 76670.17,
-      "cours": 43960,
-      "dateCours": "2026-12-23",
+      "cours": 41971.18,
+      "dateCours": "2026-12-21",
       "achats": [
         {
           "date": "2026-12-23",
           "quantite": 0.00049988,
           "prix": 44670.72
         }
-      ],
-      "symboleYahoo": "cg:bitcoin"
+      ]
     },
     {
       "id": "fmxxet3pd9iv1y0",
@@ -346,6 +444,17 @@ window.FINANCES = {
       "pru": 107,
       "cours": 108.53,
       "dateCours": "2026-12-17"
+    },
+    {
+      "id": "fmy0n9fyn1qfv22",
+      "isin": "",
+      "nom": "Fond Euro",
+      "categorie": "fonds-euros",
+      "compte": "fmy0m54i639zzgu",
+      "quantite": 1,
+      "pru": 2188,
+      "cours": 2277,
+      "dateCours": "2026-12-23"
     }
   ],
   "echeances": [
