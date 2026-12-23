@@ -84,8 +84,8 @@
     var fonds = cat === "fonds-euros";
     var libelle = document.getElementById("libelle-isin");
     var champ = document.getElementById("ti-isin");
-    if (libelle) libelle.textContent = crypto ? "Code crypto" : "Code ISIN";
-    if (champ) champ.placeholder = crypto ? "Ex. BTC (Bitcoin)" : (fonds ? "Ex. FR0000456789" : "Ex. FR0000120271");
+    if (libelle) libelle.textContent = crypto ? "Code crypto (optionnel)" : "Code ISIN (optionnel)";
+    if (champ) champ.placeholder = crypto ? "Ex. BTC (Bitcoin)" : (fonds ? "Code du fonds si vous le connaissez" : "Laisser vide si inconnu");
     // fonds euros : pas de parts cotées — on saisit un montant total
     var ligneQ = document.getElementById("ligne-quantite");
     if (ligneQ) ligneQ.hidden = fonds;
@@ -116,7 +116,7 @@
       return;
     }
     if (!dateCours) { alert("Indiquez la date du dernier cours."); return; }
-    if (!validerCode(categorie, isin)) {
+    if (isin && !validerCode(categorie, isin)) {
       alert(categorie === "crypto"
         ? "Le code crypto « " + isin + " » semble incorrect.\n\nSaisissez le symbole de la crypto (2 à 10 caractères).\nExemples : BTC (Bitcoin), ETH (Ethereum), SOL (Solana), XRP (Ripple).\n\nOK = corriger le code."
         : "Le code ISIN « " + isin + " » semble incorrect.\n\nUn code ISIN comporte 12 caractères : 2 lettres du pays + 10 caractères, avec une clé de contrôle valide.\nExemples : FR0000120271 (TotalEnergies), IE00B4L5Y983 (iShares MSCI World).\n\nOK = corriger le code.");
@@ -162,7 +162,7 @@
     if (action === "modifier") remplirFormulaire(t);
     else if (action === "achat") enregistrerAchat(t);
     else if (action === "supprimer") {
-      if (!confirm("Supprimer « " + t.nom + " » (" + t.isin + ") du portefeuille ?")) return;
+      if (!confirm("Supprimer « " + t.nom + " » du portefeuille ?")) return;
       window.marquerSupprime(t.id);
       viderFormulaire();
       rendreTable();
@@ -237,11 +237,12 @@
       var couleurPmv = pmv > 0 ? "#15803d" : (pmv < 0 ? "#dc2626" : "#64748b");
       var signePct = pmvPct > 0 ? "+" : "";
       var cat = LIBELLES_CATEGORIE[t.categorie] || t.categorie || "";
+      var code = t.isin ? '<strong>' + esc(t.isin) + '</strong><br>' : '';
       var cp = t.compte ? compteParId(t.compte) : null;
       var rattachement = cp ? '<br><span style="font-size:.68rem;color:#0a7d51">rattaché à ' + esc(cp.nom) + '</span>' : '';
       var nbAchats = (t.achats && t.achats.length) ? '<br><span style="font-size:.68rem;color:#64748b">' + t.achats.length + ' achat' + (t.achats.length > 1 ? "s" : "") + ' enregistré' + (t.achats.length > 1 ? "s" : "") + '</span>' : '';
       return '<tr>' +
-        '<td><strong>' + esc(t.isin) + '</strong><br><span style="color:#475569">' + esc(t.nom) + '</span>' + nbAchats + rattachement + '<br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
+        '<td>' + code + '<span style="color:#475569">' + esc(t.nom) + '</span>' + nbAchats + rattachement + '<br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
         '<td style="text-align:right">' + String(q).replace(".", ",") + '</td>' +
         '<td style="text-align:right">' + fEuro(p) + '</td>' +
         '<td style="text-align:right">' + fEuro(v) + '<br><span style="font-size:.68rem;color:#64748b">' + fDate(t.dateCours || "") + '</span></td>' +
