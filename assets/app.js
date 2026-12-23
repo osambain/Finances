@@ -15,10 +15,23 @@
     return res;
   }
 
+  // Effet d'un mouvement sur un compte (+ si entrant, − si sortant, null si sans effet).
+  function effetCompte(m, idCompte) {
+    if (m.compte === idCompte) {
+      if (m.type === "depense") return -Number(m.montant || 0);
+      if (m.type === "virement") return -Number(m.montant || 0); // virement sortant
+      if (m.type === "revenu") return Number(m.montant || 0);
+    }
+    if (m.type === "virement" && m.compteCible === idCompte) return Number(m.montant || 0);
+    return null;
+  }
+
   // Solde d'un compte = solde initial + revenus − dépenses ± virements.
+  // pointeSeul = vrai → ne compter que les opérations pointées (solde à date,
+  // comme sur le relevé bancaire) ; sinon toutes les opérations (solde prévu).
   // Pour un investissement : si des titres du portefeuille lui sont rattachés,
   // la valeur = somme (quantité × cours) de ces titres ; sinon dernière valorisation saisie.
-  function soldeCompte(compte) {
+  function soldeCompte(compte, pointeSeul) {
     if (compte.type === "investissement") {
       var totalTitres = 0, nbTitres = 0;
       titres().forEach(function (t) {
@@ -36,14 +49,12 @@
     }
     var s = Number(compte.soldeInitial || 0);
     mouvements().forEach(function (m) {
-      if (m.compte === compte.id) {
-        if (m.type === "depense") s -= Number(m.montant || 0);
-        else if (m.type === "virement") s -= Number(m.montant || 0); // virement sortant
-        else s += Number(m.montant || 0); // revenu
-      }
-      if (m.type === "virement" && m.compteCible === compte.id) s += Number(m.montant || 0);
+      var e = effetCompte(m, compte.id);
+      if (e == null) return;
+      if (pointeSeul && !m.pointe) return;
+      s += e;
     });
-    return s;
+    return Math.round(s * 100) / 100;
   }
 
   function soldesParType() {
@@ -119,29 +130,33 @@
 
     // Listes de comptes par famille (courants / livrets / investissements)
     var liste = comptes();
-    function ligneCompte(c, avecTaux, cliquable) {
+    function ligneCompte(c, avecTaux, cliquable, deuxSoldes) {
       var solde = soldeCompte(c);
+      var aDate = deuxSoldes ? soldeCompte(c, true) : null;
       var interets = avecTaux && c.taux ? Math.round(solde * Number(c.taux) / 100 * 100) / 100 : null;
       var attributs = cliquable ? ' data-compte="' + esc(c.id) + '" title="Voir les mouvements de ce compte" style="cursor:pointer"' : '';
       return '<tr' + attributs + '><td>' + esc(c.nom) + '</td><td>' + esc(c.banque || "—") + '</td>' +
         (avecTaux ? '<td style="text-align:right">' + (c.taux ? Number(c.taux) + " %" : "—") + '</td>' : "") +
         (avecTaux ? '<td style="text-align:right;color:#0a7d51">' + (interets != null ? fEuro(interets) : "—") + '</td>' : "") +
-        '<td style="text-align:right"><strong>' + fEuro(solde) + '</strong></td></tr>';
+        (deuxSoldes
+          ? '<td style="text-align:right"><strong>' + fEuro(aDate) + '</strong></td>' +
+            '<td style="text-align:right">' + fEuro(solde) + '</td></tr>'
+          : '<td style="text-align:right"><strong>' + fEuro(solde) + '</strong></td></tr>');
     }
-    function remplirTbody(id, sousListe, colonnes, avecTaux, messageVide, cliquable) {
+    function remplirTbody(id, sousListe, colonnes, avecTaux, messageVide, cliquable, deuxSoldes) {
       var corps = document.getElementById(id);
       if (!corps) return;
       if (!sousListe.length) {
         corps.innerHTML = '<tr><td colspan="' + colonnes + '" class="vide">' + messageVide + '</td></tr>';
         return;
       }
-      corps.innerHTML = sousListe.map(function (c) { return ligneCompte(c, avecTaux, cliquable); }).join("");
+      corps.innerHTML = sousListe.map(function (c) { return ligneCompte(c, avecTaux, cliquable, deuxSoldes); }).join("");
     }
     var courants = liste.filter(function (c) { return c.type === "courant"; });
     var epargne = liste.filter(function (c) { return c.type === "epargne"; });
     var investissements = liste.filter(function (c) { return c.type === "investissement"; });
-    remplirTbody("tbody-courants", courants, 3, false, "Aucun compte courant — créez-le sur la page « Comptes &amp; livrets ».", true);
-    remplirTbody("tbody-epargne", epargne, 5, true, "Aucun livret — créez-le sur la page « Comptes &amp; livrets ».", true);
+    remplirTbody("tbody-courants", courants, 4, false, "Aucun compte courant — créez-le sur la page « Comptes &amp; livrets ».", true, true);
+    remplirTbody("tbody-epargne", epargne, 6, true, "Aucun livret — créez-le sur la page « Comptes &amp; livrets ».", true, true);
     remplirTbody("tbody-investissements", investissements, 3, false, "Aucun investissement — créez-le sur la page « Comptes &amp; livrets », puis rattachez-y vos titres sur la page « Portefeuille ».");
 
     graphique(document.getElementById("graphique-mois"), parMois(dernieresMois(6)));
