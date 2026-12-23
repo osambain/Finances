@@ -38,8 +38,13 @@
   function creerMouvementEcheance(ec, cycle) {
     var idFixe = "ec-" + ec.id + "-" + cycle;
     var mvtListe = (window.financesMouvements ? window.financesMouvements() : []).slice();
+    var prefixe = ec.type === "virement" ? "Virement programmé — " : "Récurrent — ";
     for (var i = 0; i < mvtListe.length; i++) {
-      if (mvtListe[i].id === idFixe) return null; // déjà enregistrée
+      var m = mvtListe[i];
+      // déjà enregistrée (identifiant déterministe, ou doublon d'un ancien format)
+      if (m.id === idFixe) return null;
+      if (m.type === ec.type && m.date === dateDuCycle(cycle, ec.jour) && Number(m.montant) === Number(ec.montant) &&
+          String(m.libelle || "") === prefixe + ec.libelle) return null;
     }
     var estVirement = ec.type === "virement" && ec.compte && ec.compteCible;
     var mvt = {
@@ -55,6 +60,46 @@
     mvtListe.push(mvt);
     window.financesEnregistrer("finances-mouvements", mvtListe);
     return mvt;
+  }
+
+  // Répartit le montant d'un virement « Fait » sur les supports du portefeuille
+  // rattachés au compte de destination, au prorata de leur versement mensuel.
+  function repartirVirement(ec, cycle) {
+    if (!window.financesTitres) return 0;
+    var cibles = [];
+    var totalRep = 0;
+    (window.financesTitres() || []).forEach(function (t) {
+      var v = Number(t.versement || 0);
+      if (t.compte === ec.compteCible && v > 0) { cibles.push({ t: t, v: v }); totalRep += v; }
+    });
+    if (!cibles.length) return 0;
+    var dateS = dateDuCycle(cycle, ec.jour);
+    var titres = window.financesTitres().slice();
+    cibles.forEach(function (c) {
+      var part = totalRep > 0 ? Math.round(Number(ec.montant || 0) * (c.v / totalRep) * 100) / 100 : 0;
+      if (part <= 0) return;
+      titres.forEach(function (t) {
+        if (t.id !== c.t.id) return;
+        var q = Number(t.quantite || 0), pru = Number(t.pru || 0), cours = Number(t.cours || 0);
+        if (!t.achats) t.achats = [];
+        var fonds = t.categorie === "fonds-euros";
+        var prixAchat = cours > 0 ? cours : pru;
+        if (fonds || prixAchat <= 0) {
+          t.pru = Math.round((pru + part) * 100) / 100;
+          t.cours = Math.round((cours + part) * 100) / 100;
+          if (fonds) t.quantite = 1;
+          t.achats.push({ date: dateS, quantite: 1, prix: part });
+        } else {
+          var qNew = Math.round((q + part / prixAchat) * 10000) / 10000;
+          t.quantite = qNew;
+          t.pru = qNew > 0 ? Math.round(((q * pru + part) / qNew) * 100) / 100 : pru;
+          t.achats.push({ date: dateS, quantite: Math.round((part / prixAchat) * 10000) / 10000, prix: prixAchat });
+        }
+        t.dateCours = dateS;
+      });
+    });
+    window.financesEnregistrer("finances-titres", titres);
+    return cibles.length;
   }
 
   function joursDansMois(y, m) { return new Date(y, m + 1, 0).getDate(); }
@@ -217,10 +262,25 @@
         rendreTable();
         return;
       }
+      // supports du portefeuille rattachés au compte de destination (répartition mensuelle)
+      var nbCibles = 0;
+      if (ec.type === "virement" && window.financesTitres) {
+        (window.financesTitres() || []).forEach(function (t) {
+          if (t.compte === ec.compteCible && Number(t.versement || 0) > 0) nbCibles++;
+        });
+      }
       var mot = ec.type === "virement" ? "le virement" : (ec.type === "revenu" ? "le revenu" : "la dépense");
-      var enregistrer = confirm("« " + ec.libelle + " » — " + fEuro(ec.montant) + "\n\nOK = cocher Fait ET enregistrer " + mot + " dans les Mouvements\nAnnuler = cocher Fait uniquement");
+      var msg = "« " + ec.libelle + " » — " + fEuro(ec.montant);
+      if (nbCibles > 0) msg += "\n\nLa répartition mensuelle sera versée automatiquement sur " + nbCibles + " support(s) du portefeuille rattaché(s) au compte de destination.";
+      msg += "\n\nOK = cocher Fait ET enregistrer " + mot + " dans les Mouvements";
+      if (nbCibles > 0) msg += " + répartir le versement";
+      msg += "\nAnnuler = cocher Fait uniquement";
+      var enregistrer = confirm(msg);
       marquerFait(ec.id, cycle);
-      if (enregistrer) creerMouvementEcheance(ec, cycle);
+      if (enregistrer) {
+        var mvtCree = creerMouvementEcheance(ec, cycle);
+        if (mvtCree && nbCibles > 0) repartirVirement(ec, cycle);
+      }
       rendreTable();
     } else if (action === "supprimer") {
       if (!confirm("Supprimer « " + ec.libelle + " » de l'échéancier ?")) return;
