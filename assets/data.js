@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T22:02:21.835Z",
+  "dateMaj": "2026-12-23T22:04:52.882Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -228,8 +228,10 @@ window.FINANCES = {
     {
       "id": "fmxx5o6uudraasm",
       "isin": "LU1681047236",
-      "nom": "Amundi Core Euro Stoxx 50",
+      "nom": "PEA - Amundi Core Euro Stoxx 50",
       "categorie": "etf",
+      "compte": "",
+      "versement": 0,
       "quantite": 37,
       "pru": 129.37,
       "cours": 166.28,
@@ -238,8 +240,10 @@ window.FINANCES = {
     {
       "id": "fmxx5ppyq69pyab",
       "isin": "LU1681043599",
-      "nom": "Amundi MSCI World",
+      "nom": "PEA - Amundi MSCI World",
       "categorie": "etf",
+      "compte": "",
+      "versement": 0,
       "quantite": 8,
       "pru": 575.92,
       "cours": 709.77,
