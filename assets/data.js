@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T20:57:00.211Z",
+  "dateMaj": "2026-12-23T21:06:57.078Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -76,7 +76,8 @@ window.FINANCES = {
       "categorie": "",
       "libelle": "mois",
       "montant": 1100,
-      "compteCible": "fmxx5ambw71oqd2"
+      "compteCible": "fmxx5ambw71oqd2",
+      "pointe": true
     }
   ],
   "valeurs": [],
@@ -408,6 +409,30 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "",
       "compte": "fmy0lus9pnofdqt",
+      "compteCible": ""
+    },
+    {
+      "id": "fmy0m6ryhqx24fp",
+      "libelle": "PER",
+      "type": "depense",
+      "montant": 150,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "debut": "2027-01",
+      "categorie": "",
+      "compte": "fmy0m54i639zzgu",
+      "compteCible": ""
+    },
+    {
+      "id": "fmy0mhx1o19a4ik",
+      "libelle": "Assurance Apple",
+      "type": "depense",
+      "montant": 14.99,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "debut": "2027-01",
+      "categorie": "",
+      "compte": "fmy0lw34z30qdyg",
       "compteCible": ""
     }
   ],
