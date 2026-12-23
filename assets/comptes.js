@@ -99,11 +99,25 @@
   document.getElementById("btn-annuler").addEventListener("click", viderFormulaire);
   document.getElementById("mv-type").addEventListener("change", majChampCible);
 
+  function basculerPointe(id) {
+    var loc = liste();
+    var trouve = false;
+    loc.forEach(function (m) { if (m.id === id) { m.pointe = !m.pointe; trouve = true; } });
+    if (trouve) {
+      window.financesEnregistrer(CLE, loc);
+      rendreTable();
+    }
+  }
+
   tbody.addEventListener("click", function (e) {
-    var bouton = e.target.closest ? e.target.closest("button[data-action]") : null;
     var tr = e.target.closest ? e.target.closest("tr[data-id]") : null;
     if (!tr) return;
     var id = tr.getAttribute("data-id");
+    if (e.target.closest && e.target.closest("input.case-pointe")) {
+      basculerPointe(id);
+      return;
+    }
+    var bouton = e.target.closest ? e.target.closest("button[data-action]") : null;
     if (bouton && bouton.getAttribute("data-action") === "supprimer") {
       if (!confirm("Supprimer ce mouvement ?")) return;
       var reste = liste().filter(function (m) { return m.id !== id; });
@@ -116,35 +130,21 @@
     ouvrirFiche(id);
   });
 
-  // ----- Filtres -----
+  // ----- Filtres (compte + pointage) -----
   function filtre() {
     return {
       compte: document.getElementById("filtre-compte").value,
-      type: document.getElementById("filtre-type").value,
-      mois: document.getElementById("filtre-mois").value
+      pointe: document.getElementById("filtre-pointe").value
     };
   }
 
   function remplirFiltres() {
     var selC = document.getElementById("filtre-compte");
-    var selM = document.getElementById("filtre-mois");
     var courant = selC.value;
     selC.innerHTML = '<option value="">Tous les comptes</option>' + comptes().map(function (c) {
       return '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>';
     }).join("");
     if (courant) selC.value = courant;
-    var courantM = selM.value;
-    var mois = {}, listeM = [];
-    liste().forEach(function (m) {
-      var k = String(m.date || "").slice(0, 7);
-      if (k && !mois[k]) { mois[k] = true; listeM.push(k); }
-    });
-    listeM.sort().reverse();
-    selM.innerHTML = '<option value="">Tous les mois</option>' + listeM.map(function (k) {
-      var p = k.split("-");
-      return '<option value="' + k + '">' + p[1] + "/" + p[0] + '</option>';
-    }).join("");
-    if (courantM) selM.value = courantM;
   }
 
   function rendreTable() {
@@ -153,8 +153,8 @@
     var f = filtre();
     var rows = liste().filter(function (m) {
       if (f.compte && m.compte !== f.compte && m.compteCible !== f.compte) return false;
-      if (f.type && m.type !== f.type) return false;
-      if (f.mois && String(m.date || "").slice(0, 7) !== f.mois) return false;
+      if (f.pointe === "oui" && !m.pointe) return false;
+      if (f.pointe === "non" && m.pointe) return false;
       return true;
     }).sort(function (a, b) {
       if (a.date !== b.date) return a.date < b.date ? 1 : -1;
@@ -173,23 +173,44 @@
       }
       total += signe;
       return '<tr data-id="' + esc(m.id) + '" style="cursor:pointer;">' +
-        '<td>' + fDate(m.date) + '</td>' +
+        '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération"' + (m.pointe ? ' checked' : '') + ' style="width:18px;height:18px;cursor:pointer;"></td>' +
+        '<td style="' + (m.pointe ? 'opacity:.55;' : '') + '">' + fDate(m.date) + '</td>' +
         '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
-        '<td>' + esc(m.libelle || "—") + (m.categorie ? '<br><span style="opacity:.6;font-size:.8rem">' + esc(m.categorie) + '</span>' : "") + '</td>' +
-        '<td>' + esc(c ? c.nom : "—") + (m.type === "virement" && c2 ? ' \u2192 ' + esc(c2.nom) : "") + '</td>' +
+        '<td style="' + (m.pointe ? 'opacity:.55;' : '') + '">' + esc(m.libelle || "—") + (m.categorie ? '<br><span style="opacity:.6;font-size:.8rem">' + esc(m.categorie) + '</span>' : "") + '</td>' +
+        '<td style="' + (m.pointe ? 'opacity:.55;' : '') + '">' + esc(c ? c.nom : "—") + (m.type === "virement" && c2 ? ' \u2192 ' + esc(c2.nom) : "") + '</td>' +
         '<td style="text-align:right;color:' + (signe < 0 ? "#dc2626" : (m.type === "virement" ? "#64748b" : "#15803d")) + '"><strong>' + window.financesFormaterMontant(signe) + '</strong></td>' +
         '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(m.id) + '">\ud83d\uddd1</button></td>' +
         '</tr>';
-    }).join("") || '<tr><td colspan="6" class="vide">Aucun mouvement pour ce filtre.</td></tr>';
+    }).join("") || '<tr><td colspan="7" class="vide">Aucun mouvement pour ce filtre.</td></tr>';
     var elTotal = document.getElementById("total-filtre");
     if (elTotal) elTotal.textContent = fEuro(total);
     var elCompteur = document.getElementById("compteur");
-    if (elCompteur) elCompteur.textContent = rows.length + " mouvement" + (rows.length > 1 ? "s" : "");
+    var nonPointes = rows.filter(function (m) { return !m.pointe; }).length;
+    if (elCompteur) elCompteur.textContent = rows.length + " mouvement" + (rows.length > 1 ? "s" : "") + " · " + nonPointes + " non pointé" + (nonPointes > 1 ? "s" : "");
   }
 
-  ["filtre-compte", "filtre-type", "filtre-mois"].forEach(function (id) {
+  ["filtre-compte", "filtre-pointe"].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.addEventListener("change", rendreTable);
+  });
+
+  var btnToutPointer = document.getElementById("btn-tout-pointer");
+  if (btnToutPointer) btnToutPointer.addEventListener("click", function () {
+    var f = filtre();
+    var loc = liste();
+    var modifie = false;
+    loc.forEach(function (m) {
+      if (m.pointe) return;
+      if (f.compte && m.compte !== f.compte && m.compteCible !== f.compte) return;
+      if (f.pointe === "oui" && !m.pointe) return;
+      if (f.pointe === "non" && m.pointe) return;
+      m.pointe = true;
+      modifie = true;
+    });
+    if (modifie) {
+      window.financesEnregistrer(CLE, loc);
+      rendreTable();
+    }
   });
 
   window.demarrerApresConnexion = function () {

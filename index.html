@@ -43,11 +43,31 @@
     </section>
 
     <section class="panneau">
-      <h2>Mes comptes</h2>
+      <h2>Comptes courants</h2>
       <div style="overflow-x:auto">
         <table class="table-evenements">
-          <thead><tr><th>Nom</th><th>Type</th><th>Banque</th><th>Solde / Valeur</th></tr></thead>
-          <tbody id="tbody-comptes"></tbody>
+          <thead><tr><th>Nom</th><th>Banque</th><th>Solde</th></tr></thead>
+          <tbody id="tbody-courants"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panneau">
+      <h2>Livrets d'épargne</h2>
+      <div style="overflow-x:auto">
+        <table class="table-evenements">
+          <thead><tr><th>Nom</th><th>Banque</th><th>Taux</th><th>Intérêts / an</th><th>Solde</th></tr></thead>
+          <tbody id="tbody-epargne"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panneau">
+      <h2>Investissements</h2>
+      <div style="overflow-x:auto">
+        <table class="table-evenements">
+          <thead><tr><th>Nom</th><th>Banque</th><th>Valeur</th></tr></thead>
+          <tbody id="tbody-investissements"></tbody>
         </table>
       </div>
     </section>
@@ -55,16 +75,6 @@
     <section class="panneau">
       <h2>Revenus et dépenses — 6 derniers mois</h2>
       <div id="graphique-mois" aria-live="polite"></div>
-    </section>
-
-    <section class="panneau">
-      <h2>Derniers mouvements</h2>
-      <div style="overflow-x:auto">
-        <table class="table-evenements">
-          <thead><tr><th>Date</th><th>Type</th><th>Libellé</th><th>Montant</th></tr></thead>
-          <tbody id="tbody-derniers"></tbody>
-        </table>
-      </div>
     </section>
   </main>
 
@@ -75,6 +85,6 @@
   <script src="assets/commun.js?v=3"></script>
   <script src="assets/auto-publie.js?v=1"></script>
   <script src="assets/nav.js?v=3"></script>
-  <script src="assets/app.js?v=1"></script>
+  <script src="assets/app.js?v=2"></script>
 </body>
 </html>

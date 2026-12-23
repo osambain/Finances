@@ -109,39 +109,33 @@
     el = document.getElementById("kpi-investissements"); if (el) el.textContent = fEuro(s.investissement || 0);
     el = document.getElementById("kpi-patrimoine"); if (el) el.textContent = fEuro((s.courant || 0) + (s.epargne || 0) + (s.investissement || 0));
 
-    // Liste des comptes
-    var corps = document.getElementById("tbody-comptes");
-    if (corps) {
-      var liste = comptes();
-      if (!liste.length) {
-        corps.innerHTML = '<tr><td colspan="4" class="vide">Aucun compte — créez vos comptes sur la page « Comptes &amp; livrets ».</td></tr>';
-      } else {
-        corps.innerHTML = liste.map(function (c) {
-          var solde = soldeCompte(c);
-          return '<tr><td>' + esc(c.nom) + '<br><span style="opacity:.6;font-size:.8rem">' + esc(c.banque || "") + '</span></td>' +
-            '<td><span class="statut ' + (c.type === "courant" ? "statut-attente" : (c.type === "epargne" ? "statut-facture" : "statut-paye")) + '">' +
-            (c.type === "courant" ? "Compte" : (c.type === "epargne" ? "Livret" : "Investissement")) + '</span></td>' +
-            '<td>' + (c.type === "epargne" && c.taux ? Number(c.taux) + " %" : "—") + '</td>' +
-            '<td style="text-align:right"><strong>' + fEuro(solde) + '</strong></td></tr>';
-        }).join("");
-      }
+    // Listes de comptes par famille (courants / livrets / investissements)
+    var liste = comptes();
+    function ligneCompte(c, avecTaux) {
+      var solde = soldeCompte(c);
+      var interets = avecTaux && c.taux ? Math.round(solde * Number(c.taux) / 100 * 100) / 100 : null;
+      return '<tr><td>' + esc(c.nom) + '<br><span style="opacity:.6;font-size:.8rem">' + esc(c.banque || "") + '</span></td>' +
+        (avecTaux ? '<td style="text-align:right">' + (c.taux ? Number(c.taux) + " %" : "—") + '</td>' : "") +
+        (avecTaux ? '<td style="text-align:right;color:#0a7d51">' + (interets != null ? fEuro(interets) : "—") + '</td>' : "") +
+        '<td style="text-align:right"><strong>' + fEuro(solde) + '</strong></td></tr>';
     }
+    function remplirTbody(id, sousListe, colonnes, avecTaux, messageVide) {
+      var corps = document.getElementById(id);
+      if (!corps) return;
+      if (!sousListe.length) {
+        corps.innerHTML = '<tr><td colspan="' + colonnes + '" class="vide">' + messageVide + '</td></tr>';
+        return;
+      }
+      corps.innerHTML = sousListe.map(function (c) { return ligneCompte(c, avecTaux); }).join("");
+    }
+    var courants = liste.filter(function (c) { return c.type === "courant"; });
+    var epargne = liste.filter(function (c) { return c.type === "epargne"; });
+    var investissements = liste.filter(function (c) { return c.type === "investissement"; });
+    remplirTbody("tbody-courants", courants, 3, false, "Aucun compte courant — créez-le sur la page « Comptes &amp; livrets ».");
+    remplirTbody("tbody-epargne", epargne, 5, true, "Aucun livret — créez-le sur la page « Comptes &amp; livrets ».");
+    remplirTbody("tbody-investissements", investissements, 3, false, "Aucun investissement — la valeur se saisit sur la page « Comptes &amp; livrets ».");
 
     graphique(document.getElementById("graphique-mois"), parMois(dernieresMois(6)));
-
-    // Derniers mouvements
-    var corpsD = document.getElementById("tbody-derniers");
-    if (corpsD) {
-      var derniers = mouvements().slice().sort(function (a, b) { return (a.date < b.date ? 1 : -1); }).slice(0, 6);
-      if (!derniers.length) corpsD.innerHTML = '<tr><td colspan="4" class="vide">Aucun mouvement enregistré.</td></tr>';
-      else corpsD.innerHTML = derniers.map(function (m) {
-        var c = compteParId(m.compte);
-        var signe = m.type === "depense" ? -Number(m.montant || 0) : Number(m.montant || 0);
-        return '<tr><td>' + fDate(m.date) + '</td><td>' + esc(m.libelle || (m.type === "virement" ? "Virement" : "")) + '</td>' +
-          '<td>' + esc(c ? c.nom : "—") + '</td>' +
-          '<td style="text-align:right;color:' + (signe < 0 ? "#dc2626" : "#0a7d51") + '"><strong>' + window.financesFormaterMontant(signe) + '</strong></td></tr>';
-      }).join("");
-    }
     if (window.financesAfficherDateMaj) window.financesAfficherDateMaj();
   }
 

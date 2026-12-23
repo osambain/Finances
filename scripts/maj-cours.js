@@ -10,7 +10,8 @@ const path = require("path");
 const DATA_PATH = path.join(__dirname, "..", "assets", "data.js");
 const UA = { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" };
 const CATEGORIES_COTEES = ["etf", "action", "opcvm", "obligation", "crypto"];
-const DELAI_MS = 1500; // pause entre requêtes (courtoisie)
+const DELAI_MS = 2500; // pause entre requêtes (courtoisie)
+const REESSAIS_429 = [10000, 20000, 40000, 60000]; // pauses de plus en plus longues quand Yahoo limite le débit
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function lireDonnees() {
@@ -29,11 +30,42 @@ function ecrireDonnees(data) {
 
 async function avecReessai(url) {
   let r = await fetch(url, { headers: UA });
-  if (r.status === 429) { // limitation de débit : pause puis 1 réessai
-    await sleep(6000);
+  for (let i = 0; r.status === 429 && i < REESSAIS_429.length; i++) {
+    const pause = REESSAIS_429[i];
+    console.log("  HTTP 429 (limite de débit) — pause de " + Math.round(pause / 1000) + " s puis nouvel essai…");
+    await sleep(pause);
     r = await fetch(url, { headers: UA });
   }
   return r;
+}
+
+// ----- Cryptos : CoinGecko (sans clé d'API, tolérant aux IP des robots) -----
+const COINGECKO = {
+  btc: "bitcoin", eth: "ethereum", xrp: "ripple", sol: "solana", ada: "cardano",
+  doge: "dogecoin", ltc: "litecoin", bch: "bitcoin-cash", dot: "polkadot",
+  link: "chainlink", avax: "avalanche-2", xlm: "stellar", trx: "tron",
+  shib: "shiba-inu", usdt: "tether", usdc: "usd-coin", bnb: "binancecoin",
+  atom: "cosmos", matic: "matic-network", xmr: "monero", fil: "filecoin",
+  near: "near", algo: "algorand", vet: "vechain", icp: "internet-computer"
+};
+
+function identifiantCoinGecko(code) {
+  return COINGECKO[String(code || "").trim().toLowerCase()] || null;
+}
+
+async function coursCoinGecko(id) {
+  const url = "https://api.coingecko.com/api/v3/simple/price?ids=" + encodeURIComponent(id) + "&vs_currencies=eur";
+  try {
+    const r = await avecReessai(url);
+    if (!r.ok) { console.log("  CoinGecko " + id + " : HTTP " + r.status); return null; }
+    const j = await r.json();
+    const prix = j && j[id] && j[id].eur;
+    if (prix == null) return null;
+    return { prix: Math.round(prix * 100) / 100, devise: "EUR", date: new Date().toISOString().slice(0, 10) };
+  } catch (e) {
+    console.log("  CoinGecko " + id + " : " + (e && e.message ? e.message : e));
+    return null;
+  }
 }
 
 async function chercherSymbole(isin) {
@@ -77,9 +109,42 @@ async function coursDuSymbole(symbole) {
   for (const t of cibles) {
     try {
       let symbole = t.symboleYahoo;
-      if (!symbole && t.categorie === "crypto") {
+      // Cryptos : essayer d'abord CoinGecko (pas de clé, fonctionne depuis GitHub Actions)
+      if (t.categorie === "crypto" && !(symbole && String(symbole).slice(0, 3) === "cg:")) {
+        const cgId = identifiantCoinGecko(t.isin);
+        if (cgId) {
+          const c = await coursCoinGecko(cgId);
+          await sleep(DELAI_MS);
+          if (c) {
+            t.symboleYahoo = "cg:" + cgId; // mémorisé : les prochains passages passeront direct par CoinGecko
+            if (c.prix === Number(t.cours) && c.date === t.dateCours) {
+              console.log("  = " + t.nom + " : déjà à jour (" + c.prix + " €)");
+            } else {
+              console.log("  ✓ " + t.nom + " (CoinGecko : " + cgId + ") : " + t.cours + " → " + c.prix + " € (" + c.date + ")");
+              t.cours = c.prix;
+              t.dateCours = c.date;
+              maj++;
+            }
+            continue;
+          }
+          console.log("  CoinGecko indisponible pour " + t.isin + " — tentative Yahoo…");
+        }
         // pas d'ISIN pour les cryptos : le code saisi (ex. BTC) donne BTC-EUR sur Yahoo
-        symbole = t.isin + "-EUR";
+        symbole = symbole || t.isin + "-EUR";
+      }
+      // Cryptos déjà résolues via CoinGecko lors d'un passage précédent
+      if (symbole && String(symbole).slice(0, 3) === "cg:") {
+        const c = await coursCoinGecko(String(symbole).slice(3));
+        await sleep(DELAI_MS);
+        if (c && (c.prix !== Number(t.cours) || c.date !== t.dateCours)) {
+          console.log("  ✓ " + t.nom + " (CoinGecko) : " + t.cours + " → " + c.prix + " € (" + c.date + ")");
+          t.cours = c.prix;
+          t.dateCours = c.date;
+          maj++;
+        } else if (!c) {
+          echecs++;
+        }
+        continue;
       }
       if (!symbole) {
         symbole = await chercherSymbole(t.isin);
