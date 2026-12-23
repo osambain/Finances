@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T20:48:57.790Z",
+  "dateMaj": "2026-12-23T20:50:26.030Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -39,6 +39,14 @@ window.FINANCES = {
       "banque": "Crédit Agricole",
       "soldeInitial": 526.58,
       "taux": 0
+    },
+    {
+      "id": "fmy0lw34z30qdyg",
+      "nom": "Compte Pro",
+      "type": "courant",
+      "banque": "Boursobank",
+      "soldeInitial": 2848.49,
+      "taux": 0
     }
   ],
   "mouvements": [
@@ -51,6 +59,16 @@ window.FINANCES = {
       "libelle": "Paiements CB Décembre",
       "montant": 565.23,
       "compteCible": ""
+    },
+    {
+      "id": "fmy0lwocgu7dm43",
+      "date": "2026-12-23",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "virement",
+      "categorie": "",
+      "libelle": "mois",
+      "montant": 1100,
+      "compteCible": "fmxx5ambw71oqd2"
     }
   ],
   "valeurs": [],
