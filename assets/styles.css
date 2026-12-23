@@ -689,6 +689,7 @@ main > .panneau { margin-bottom: 16px; }
   letter-spacing: 0.5px;
   color: var(--texte-doux);
 }
+.table-evenements th.num { text-align: right; }
 .table-evenements tr:hover td { background: #f8fafc; }
 .table-evenements td.actions { white-space: nowrap; }
 .table-evenements td.actions button {
