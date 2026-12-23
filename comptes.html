@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Finances — Mouvements</title>
+  <title>Finances — Comptes</title>
   <meta name="description" content="Enregistrement des dépenses, revenus et virements.">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="assets/styles.css?v=4">
@@ -21,7 +21,7 @@
   </div>
 
   <header class="site">
-    <h1 id="titre-page">Mouvements</h1>
+    <h1 id="titre-page">Comptes</h1>
     <p class="infos-connexion">
       <span id="nom-visiteur" hidden></span>
       <span id="derniere-maj" hidden></span>
@@ -87,25 +87,30 @@
       </form>
     </section>
 
-    <section class="panneau">
-      <h2>Mouvements</h2>
-      <p id="compteur" class="aide"></p>
-      <div class="form-rapide" style="margin-bottom:.75rem">
-        <select id="filtre-compte" title="Filtrer sur un compte"><option value="">Tous les comptes</option></select>
-        <select id="filtre-pointe" title="Filtrer sur le pointage">
-          <option value="">Tous (pointés ou non)</option>
-          <option value="non">Non pointés</option>
-          <option value="oui">Pointés</option>
-        </select>
-        <button type="button" id="btn-tout-pointer" class="btn btn-secondaire">✓ Tout pointer</button>
+    <section class="panneau" id="section-comptes">
+      <h2>Mes comptes</h2>
+      <div style="overflow-x:auto">
+        <table class="table-evenements">
+          <thead><tr><th>Nom</th><th>Banque</th><th class="num">Solde</th><th class="num">Non pointé</th></tr></thead>
+          <tbody id="tbody-comptes-mv"></tbody>
+        </table>
+      </div>
+      <p class="aide">Cliquez sur un compte pour voir toutes ses opérations (pointées et non pointées).</p>
+    </section>
+
+    <section class="panneau" id="section-operations" hidden>
+      <h2 id="titre-operations">Opérations</h2>
+      <p id="totaux-compte" class="aide" style="font-size:.95rem"></p>
+      <div class="champ-ligne" style="margin-bottom:.6rem">
+        <button type="button" id="btn-retour-comptes" class="btn btn-secondaire">← Retour aux comptes</button>
+        <button type="button" id="btn-tout-pointer" class="btn btn-secondaire" title="Pointer toutes les opérations non pointées de ce compte">✓ Tout pointer</button>
       </div>
       <div style="overflow-x:auto">
         <table class="table-evenements">
-          <thead><tr><th title="Pointer">✓</th><th>Date</th><th>Type</th><th>Libellé</th><th>Compte</th><th>Montant</th><th></th></tr></thead>
+          <thead><tr><th title="Pointer">✓</th><th>Date</th><th>Type</th><th>Libellé</th><th class="num">Montant</th><th class="num">Solde après</th><th></th></tr></thead>
           <tbody id="tbody-mouvements"></tbody>
         </table>
       </div>
-      <p id="total-filtre" class="aide"></p>
     </section>
   </main>
 
@@ -115,7 +120,7 @@
   <script src="assets/securite.js?v=1"></script>
   <script src="assets/commun.js?v=3"></script>
   <script src="assets/auto-publie.js?v=1"></script>
-  <script src="assets/nav.js?v=3"></script>
-  <script src="assets/comptes.js?v=3"></script>
+  <script src="assets/nav.js?v=4"></script>
+  <script src="assets/comptes.js?v=4"></script>
 </body>
 </html>

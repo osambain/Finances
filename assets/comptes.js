@@ -1,4 +1,4 @@
-// ===== Page Mouvements : dépenses, revenus, virements =====
+// ===== Page Comptes : saisie des mouvements + opérations par compte =====
 (function () {
   "use strict";
   var fEuro = window.financesFormaterEuro, fDate = window.financesFormaterDate, esc = window.financesEscapeHtml;
@@ -130,88 +130,153 @@
     ouvrirFiche(id);
   });
 
-  // ----- Filtres (compte + pointage) -----
-  // filtre initial depuis l'URL (ligne cliquée sur le Bilan) : comptes.html?compte=ID
+  // ----- Vue : liste des comptes, puis opérations d'un compte -----
+  // Ouverture directe d'un compte depuis le Bilan : comptes.html?compte=ID
   var filtreInitial = "";
   try {
     var params = new URLSearchParams(window.location.search);
     filtreInitial = params.get("compte") || "";
   } catch (e) { filtreInitial = ""; }
+  var compteOuvert = null;
 
-  function filtre() {
-    return {
-      compte: document.getElementById("filtre-compte").value,
-      pointe: document.getElementById("filtre-pointe").value
-    };
+  // Effet d'un mouvement sur le solde d'un compte (null si le mouvement ne le concerne pas)
+  function effetCompte(m, idCompte) {
+    if (m.compte === idCompte) {
+      if (m.type === "depense") return -Number(m.montant || 0);
+      if (m.type === "virement") return -Number(m.montant || 0); // virement sortant
+      return Number(m.montant || 0); // revenu
+    }
+    if (m.type === "virement" && m.compteCible === idCompte) return Number(m.montant || 0); // virement entrant
+    return null;
   }
 
-  function remplirFiltres() {
-    var selC = document.getElementById("filtre-compte");
-    var courant = selC.value || filtreInitial;
-    filtreInitial = "";
-    selC.innerHTML = '<option value="">Tous les comptes</option>' + comptes().map(function (c) {
-      return '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>';
-    }).join("");
-    if (courant) selC.value = courant;
+  function valeurCompte(c) {
+    // investissement : valeur des titres rattachés, sinon dernière valorisation manuelle
+    if (c.type === "investissement") {
+      var total = 0, nb = 0;
+      (window.financesTitres ? window.financesTitres() : []).forEach(function (t) {
+        if (t.compte === c.id) { total += Number(t.quantite || 0) * Number(t.cours || 0); nb++; }
+      });
+      if (nb > 0) return Math.round(total * 100) / 100;
+      var derniere = null;
+      (window.financesValeurs ? window.financesValeurs() : []).forEach(function (v) {
+        if (v.compte !== c.id) return;
+        if (!derniere || (v.date || "") > (derniere.date || "")) derniere = v;
+      });
+      return derniere ? Number(derniere.montant || 0) : 0;
+    }
+    var s = Number(c.soldeInitial || 0);
+    liste().forEach(function (m) {
+      var e = effetCompte(m, c.id);
+      if (e != null) s += e;
+    });
+    return Math.round(s * 100) / 100;
+  }
+
+  function rendreComptes() {
+    var corps = document.getElementById("tbody-comptes-mv");
+    if (!corps) return;
+    corps.innerHTML = comptes().map(function (c) {
+      var s = valeurCompte(c);
+      var np = 0, nb = 0;
+      liste().forEach(function (m) {
+        if (m.pointe) return;
+        var e = effetCompte(m, c.id);
+        if (e != null) { np += e; nb++; }
+      });
+      return '<tr data-compte="' + esc(c.id) + '" style="cursor:pointer" title="Voir les opérations de ce compte">' +
+        '<td>' + esc(c.nom) + '</td>' +
+        '<td>' + esc(c.banque || "—") + '</td>' +
+        '<td style="text-align:right"><strong>' + fEuro(s) + '</strong></td>' +
+        '<td style="text-align:right;color:' + (np < 0 ? "#dc2626" : "#475569") + '">' + (nb ? window.financesFormaterMontant(Math.round(np * 100) / 100) + ' <span style="font-size:.7rem">(' + nb + ')</span>' : "—") + '</td>' +
+        '</tr>';
+    }).join("") || '<tr><td colspan="4" class="vide">Aucun compte — créez-en sur la page « Comptes &amp; livrets ».</td></tr>';
+  }
+
+  function ouvrirCompte(id) {
+    if (!compteParId(id)) return;
+    compteOuvert = id;
+    var sectionC = document.getElementById("section-comptes");
+    var sectionO = document.getElementById("section-operations");
+    if (sectionC) sectionC.hidden = true;
+    if (sectionO) sectionO.hidden = false;
+    try { window.history.replaceState({}, "", "comptes.html"); } catch (e) { /* fichier local : ignorer */ }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    rendreTable();
+  }
+
+  function fermerCompte() {
+    compteOuvert = null;
+    var sectionC = document.getElementById("section-comptes");
+    var sectionO = document.getElementById("section-operations");
+    if (sectionC) sectionC.hidden = false;
+    if (sectionO) sectionO.hidden = true;
+    rendreTable();
+  }
+
+  function rendreOperations() {
+    var c = compteParId(compteOuvert);
+    var titre = document.getElementById("titre-operations");
+    if (titre) titre.textContent = c ? c.nom + (c.banque ? " — " + c.banque : "") : "Opérations";
+    var rows = liste().filter(function (m) { return effetCompte(m, compteOuvert) != null; })
+      .sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1; // ordre chronologique
+        return (a.id < b.id ? -1 : 1);
+      });
+    var cumul = Number((c && c.soldeInitial) || 0);
+    var totalPointe = 0, totalNonPointe = 0;
+    tbody.innerHTML = rows.map(function (m) {
+      var e = effetCompte(m, compteOuvert);
+      cumul = Math.round((cumul + e) * 100) / 100;
+      if (m.pointe) totalPointe += e; else totalNonPointe += e;
+      var badge = m.type === "depense" ? ["Dépense", "badge-depense"] : (m.type === "revenu" ? ["Revenu", "badge-revenu"] : ["Virement", "badge-virement"]);
+      var c2 = m.type === "virement" ? compteParId(m.compteCible) : null;
+      var direction = "";
+      if (m.type === "virement") direction = (m.compte === compteOuvert ? " → " + esc(c2 ? c2.nom : "?") : " ← " + esc(compteParId(m.compte) ? compteParId(m.compte).nom : "?"));
+      var stylePointe = m.pointe ? 'opacity:.55;' : '';
+      return '<tr data-id="' + esc(m.id) + '" style="cursor:pointer;">' +
+        '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération"' + (m.pointe ? ' checked' : '') + ' style="width:18px;height:18px;cursor:pointer;"></td>' +
+        '<td style="' + stylePointe + '">' + fDate(m.date) + '</td>' +
+        '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
+        '<td style="' + stylePointe + '">' + esc(m.libelle || "—") + direction + (m.categorie ? '<br><span style="opacity:.6;font-size:.8rem">' + esc(m.categorie) + '</span>' : "") + '</td>' +
+        '<td style="text-align:right;color:' + (e < 0 ? "#dc2626" : "#15803d") + '"><strong>' + window.financesFormaterMontant(e) + '</strong></td>' +
+        '<td style="text-align:right;color:' + (cumul < 0 ? "#dc2626" : "#0a7d51") + '"><strong>' + fEuro(cumul) + '</strong></td>' +
+        '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(m.id) + '">\ud83d\uddd1</button></td>' +
+        '</tr>';
+    }).join("") || '<tr><td colspan="7" class="vide">Aucune opération sur ce compte.</td></tr>';
+    var tot = document.getElementById("totaux-compte");
+    if (tot) {
+      var solde = Math.round((totalPointe + totalNonPointe) * 100) / 100;
+      tot.innerHTML = 'Pointé : <strong style="color:#0a7d51">' + fEuro(Math.round(totalPointe * 100) / 100) + '</strong>' +
+        ' · Non pointé : <strong style="color:' + (totalNonPointe < 0 ? "#dc2626" : "#475569") + '">' + window.financesFormaterMontant(Math.round(totalNonPointe * 100) / 100) + '</strong>' +
+        ' · Solde (tout pointé) : <strong>' + fEuro(solde) + '</strong>' +
+        ' <span style="opacity:.7">· ' + rows.length + ' opération' + (rows.length > 1 ? "s" : "") + '</span>';
+    }
   }
 
   function rendreTable() {
     remplirComptes();
-    remplirFiltres();
-    var f = filtre();
-    var rows = liste().filter(function (m) {
-      if (f.compte && m.compte !== f.compte && m.compteCible !== f.compte) return false;
-      if (f.pointe === "oui" && !m.pointe) return false;
-      if (f.pointe === "non" && m.pointe) return false;
-      return true;
-    }).sort(function (a, b) {
-      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
-      return (a.id < b.id ? 1 : -1);
-    });
-    var total = 0;
-    tbody.innerHTML = rows.map(function (m) {
-      var c = compteParId(m.compte);
-      var c2 = m.compteCible ? compteParId(m.compteCible) : null;
-      var badge = m.type === "depense" ? ["Dépense", "badge-depense"] : (m.type === "revenu" ? ["Revenu", "badge-revenu"] : ["Virement", "badge-virement"]);
-      var signe = m.type === "depense" ? -Number(m.montant || 0) : Number(m.montant || 0);
-      if (f.compte) {
-        // dans le filtre d'un compte : le virement sortant est négatif, entrant positif
-        if (m.type === "virement") signe = (m.compte === f.compte ? -1 : 1) * Number(m.montant || 0);
-        if (m.compte !== f.compte && m.compteCible !== f.compte) return; // sécurité
-      }
-      total += signe;
-      return '<tr data-id="' + esc(m.id) + '" style="cursor:pointer;">' +
-        '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération"' + (m.pointe ? ' checked' : '') + ' style="width:18px;height:18px;cursor:pointer;"></td>' +
-        '<td style="' + (m.pointe ? 'opacity:.55;' : '') + '">' + fDate(m.date) + '</td>' +
-        '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
-        '<td style="' + (m.pointe ? 'opacity:.55;' : '') + '">' + esc(m.libelle || "—") + (m.categorie ? '<br><span style="opacity:.6;font-size:.8rem">' + esc(m.categorie) + '</span>' : "") + '</td>' +
-        '<td style="' + (m.pointe ? 'opacity:.55;' : '') + '">' + esc(c ? c.nom : "—") + (m.type === "virement" && c2 ? ' \u2192 ' + esc(c2.nom) : "") + '</td>' +
-        '<td style="text-align:right;color:' + (signe < 0 ? "#dc2626" : (m.type === "virement" ? "#64748b" : "#15803d")) + '"><strong>' + window.financesFormaterMontant(signe) + '</strong></td>' +
-        '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(m.id) + '">\ud83d\uddd1</button></td>' +
-        '</tr>';
-    }).join("") || '<tr><td colspan="7" class="vide">Aucun mouvement pour ce filtre.</td></tr>';
-    var elTotal = document.getElementById("total-filtre");
-    if (elTotal) elTotal.textContent = fEuro(total);
-    var elCompteur = document.getElementById("compteur");
-    var nonPointes = rows.filter(function (m) { return !m.pointe; }).length;
-    if (elCompteur) elCompteur.textContent = rows.length + " mouvement" + (rows.length > 1 ? "s" : "") + " · " + nonPointes + " non pointé" + (nonPointes > 1 ? "s" : "");
+    if (compteOuvert) { rendreOperations(); return; }
+    rendreComptes();
   }
 
-  ["filtre-compte", "filtre-pointe"].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) el.addEventListener("change", rendreTable);
+  // clic sur une ligne de compte → vue opérations
+  document.addEventListener("click", function (e) {
+    var tr = e.target.closest ? e.target.closest("tr[data-compte]") : null;
+    if (tr) ouvrirCompte(tr.getAttribute("data-compte"));
   });
+
+  var btnRetour = document.getElementById("btn-retour-comptes");
+  if (btnRetour) btnRetour.addEventListener("click", fermerCompte);
 
   var btnToutPointer = document.getElementById("btn-tout-pointer");
   if (btnToutPointer) btnToutPointer.addEventListener("click", function () {
-    var f = filtre();
+    if (!compteOuvert) return;
     var loc = liste();
     var modifie = false;
     loc.forEach(function (m) {
       if (m.pointe) return;
-      if (f.compte && m.compte !== f.compte && m.compteCible !== f.compte) return;
-      if (f.pointe === "oui" && !m.pointe) return;
-      if (f.pointe === "non" && m.pointe) return;
+      if (effetCompte(m, compteOuvert) == null) return;
       m.pointe = true;
       modifie = true;
     });
@@ -223,9 +288,15 @@
 
   window.demarrerApresConnexion = function () {
     var nom = document.getElementById("nom-visiteur");
-    if (nom && window.financesNomConnecte && window.financesNomConnecte()) { nom.textContent = window.financesNomConnecte() + " \u00b7 "; nom.hidden = false; }
+    if (nom && window.financesNomConnecte && window.financesNomConnecte()) { nom.textContent = window.financesNomConnecte() + " · "; nom.hidden = false; }
     viderFormulaire();
-    rendreTable();
+    if (filtreInitial && compteParId(filtreInitial)) {
+      var cible = filtreInitial;
+      filtreInitial = "";
+      ouvrirCompte(cible);
+    } else {
+      rendreTable();
+    }
   };
   if (window.financesAdminOk && window.financesAdminOk()) window.demarrerApresConnexion();
 })();
