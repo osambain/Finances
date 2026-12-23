@@ -89,6 +89,11 @@
     // fonds euros : pas de parts cotées — on saisit un montant total
     var ligneQ = document.getElementById("ligne-quantite");
     if (ligneQ) ligneQ.hidden = fonds;
+    var champQ = document.getElementById("ti-quantite");
+    if (champQ) {
+      champQ.required = !fonds;   // un champ « required » caché bloque l'envoi du formulaire
+      if (fonds) champQ.value = "";
+    }
     var labPru = document.getElementById("libelle-pru");
     var labCours = document.getElementById("libelle-cours");
     var champPru = document.getElementById("ti-pru");
