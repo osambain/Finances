@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T22:36:34.677Z",
+  "dateMaj": "2026-12-23T22:37:29.975Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -519,6 +519,7 @@ window.FINANCES = {
       "nom": "PER - AM-KBI ACT MONDE ENVIRONNEMENT-PERI",
       "categorie": "opcvm",
       "compte": "fmy0m54i639zzgu",
+      "versement": 22.5,
       "quantite": 32.07,
       "pru": 102,
       "cours": 110.57,
@@ -542,6 +543,7 @@ window.FINANCES = {
       "nom": "PER - AMEI-AM MSCI WORLD ESG BD TRANS ETF",
       "categorie": "opcvm",
       "compte": "fmy0m54i639zzgu",
+      "versement": 22.5,
       "quantite": 5.56,
       "pru": 626,
       "cours": 632.46,
@@ -553,6 +555,7 @@ window.FINANCES = {
       "nom": "PER - AM VIE-PERI",
       "categorie": "opcvm",
       "compte": "fmy0m54i639zzgu",
+      "versement": 15,
       "quantite": 21.03,
       "pru": 107,
       "cours": 108.53,
