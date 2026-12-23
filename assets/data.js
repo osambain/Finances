@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T22:23:23.154Z",
+  "dateMaj": "2026-12-23T22:36:34.677Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -118,6 +118,14 @@ window.FINANCES = {
       "type": "courant",
       "banque": "Hello Bank",
       "soldeInitial": 2215.89,
+      "taux": 0
+    },
+    {
+      "id": "fmy0pfg4yv5ruuv",
+      "nom": "Bitcoin",
+      "type": "investissement",
+      "banque": "BTC",
+      "soldeInitial": 0,
       "taux": 0
     }
   ],
@@ -268,8 +276,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 37,
       "pru": 129.37,
-      "cours": 168.32,
-      "dateCours": "2026-12-23"
+      "cours": 166.28,
+      "dateCours": "2026-12-21"
     },
     {
       "id": "fmxx5ppyq69pyab",
@@ -280,8 +288,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 8,
       "pru": 575.92,
-      "cours": 712.73,
-      "dateCours": "2026-12-23"
+      "cours": 709.77,
+      "dateCours": "2026-12-21"
     },
     {
       "id": "fmxx5u98eylebls",
@@ -292,8 +300,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 136.5075,
       "pru": 110.2,
-      "cours": 122.3,
-      "dateCours": "2026-12-23"
+      "cours": 120.69,
+      "dateCours": "2026-12-21"
     },
     {
       "id": "fmxx679yl2jv4r6",
@@ -304,8 +312,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 13.829,
       "pru": 219.13,
-      "cours": 238.43,
-      "dateCours": "2026-12-23"
+      "cours": 222.7,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxx68kmixoqzdi",
@@ -316,8 +324,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 9.631,
       "pru": 232.76,
-      "cours": 264,
-      "dateCours": "2026-12-23"
+      "cours": 266.91,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxcqyb6nlu4w6",
@@ -328,8 +336,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 19.196,
       "pru": 224.79,
-      "cours": 134.18,
-      "dateCours": "2026-12-23"
+      "cours": 131.56,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxcsa6f6zse9s",
@@ -352,8 +360,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 17.47,
       "pru": 144.55,
-      "cours": 109.01,
-      "dateCours": "2026-12-23"
+      "cours": 109.66,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxcy3qfekpyso",
@@ -364,8 +372,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 1.271,
       "pru": 1192.41,
-      "cours": 1450.59,
-      "dateCours": "2026-12-23"
+      "cours": 1474.96,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxcz3h9c0k692",
@@ -376,8 +384,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 5.113,
       "pru": 329.28,
-      "cours": 376.18,
-      "dateCours": "2026-12-23"
+      "cours": 362.97,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxd07ziwvohns",
@@ -388,8 +396,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 10.543,
       "pru": 207.59,
-      "cours": 179.69,
-      "dateCours": "2026-12-23"
+      "cours": 168.19,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxd1e2gonpsh6",
@@ -400,8 +408,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 51.855,
       "pru": 29.22,
-      "cours": 34.31,
-      "dateCours": "2026-12-23"
+      "cours": 32.5,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxd2d92xl78jt",
@@ -412,8 +420,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 6.573,
       "pru": 179.29,
-      "cours": 192.24,
-      "dateCours": "2026-12-23"
+      "cours": 193.94,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxd42bpuqzvg9",
@@ -424,8 +432,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 8.11,
       "pru": 91.96,
-      "cours": 118.46,
-      "dateCours": "2026-12-23"
+      "cours": 116.87,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxd4vxw1d76v1",
@@ -436,8 +444,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 9.854,
       "pru": 75.68,
-      "cours": 92.51,
-      "dateCours": "2026-12-23"
+      "cours": 90.94,
+      "dateCours": "2026-12-16"
     },
     {
       "id": "fmxxd5mb1jtgzsv",
@@ -448,8 +456,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 9.053,
       "pru": 92.98,
-      "cours": 87.25,
-      "dateCours": "2026-12-23"
+      "cours": 88.66,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxd6jvysaxjv2",
@@ -460,26 +468,27 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 0.111,
       "pru": 3706.33,
-      "cours": 4298.99,
-      "dateCours": "2026-12-23"
+      "cours": 4151.44,
+      "dateCours": "2026-12-16"
     },
     {
       "id": "fmxxehrl7kvicpx",
       "isin": "BTC",
       "nom": "Bitcoin",
       "categorie": "crypto",
+      "compte": "fmy0pfg4yv5ruuv",
+      "versement": 0,
       "quantite": 0.0788,
       "pru": 76670.17,
-      "cours": 44149,
-      "dateCours": "2026-12-23",
+      "cours": 41971.18,
+      "dateCours": "2026-12-21",
       "achats": [
         {
           "date": "2026-12-23",
           "quantite": 0.00049988,
           "prix": 44670.72
         }
-      ],
-      "symboleYahoo": "cg:bitcoin"
+      ]
     },
     {
       "id": "fmxxet3pd9iv1y0",
@@ -489,8 +498,8 @@ window.FINANCES = {
       "compte": "fmy0m54i639zzgu",
       "quantite": 51.51,
       "pru": 135,
-      "cours": 165.18,
-      "dateCours": "2026-12-23"
+      "cours": 162.93,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxez5at4nxzrr",
@@ -498,10 +507,11 @@ window.FINANCES = {
       "nom": "PER - AF-EM EQUITY SELECT-A3",
       "categorie": "opcvm",
       "compte": "fmy0m54i639zzgu",
+      "versement": 6,
       "quantite": 10.18,
       "pru": 45,
-      "cours": 92.53,
-      "dateCours": "2026-12-23"
+      "cours": 91.27,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxf0tahqa3130",
@@ -511,8 +521,8 @@ window.FINANCES = {
       "compte": "fmy0m54i639zzgu",
       "quantite": 32.07,
       "pru": 102,
-      "cours": 110.52,
-      "dateCours": "2026-12-23"
+      "cours": 110.57,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxf3p1z6jxihz",
@@ -520,10 +530,11 @@ window.FINANCES = {
       "nom": "PER - AMUNDI ACTIONS FRANCE SELECT-PERI",
       "categorie": "opcvm",
       "compte": "fmy0m54i639zzgu",
+      "versement": 15,
       "quantite": 19.23,
       "pru": 108,
-      "cours": 120.86,
-      "dateCours": "2026-12-23"
+      "cours": 118.18,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxf5wcl8zov36",
@@ -533,8 +544,8 @@ window.FINANCES = {
       "compte": "fmy0m54i639zzgu",
       "quantite": 5.56,
       "pru": 626,
-      "cours": 648.57,
-      "dateCours": "2026-12-23"
+      "cours": 632.46,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmxxf6zu7wn65r9",
@@ -544,8 +555,8 @@ window.FINANCES = {
       "compte": "fmy0m54i639zzgu",
       "quantite": 21.03,
       "pru": 107,
-      "cours": 108.87,
-      "dateCours": "2026-12-23"
+      "cours": 108.53,
+      "dateCours": "2026-12-17"
     },
     {
       "id": "fmy0n9fyn1qfv22",
@@ -699,6 +710,30 @@ window.FINANCES = {
       "categorie": "",
       "compte": "fmy0p23e2vw6sa1",
       "compteCible": ""
+    },
+    {
+      "id": "fmy0p94dbt6lbap",
+      "libelle": "Mobile",
+      "type": "depense",
+      "montant": 8.69,
+      "periodicite": "mensuel",
+      "jour": 28,
+      "debut": "2027-01",
+      "categorie": "Abonnements",
+      "compte": "fmy0p23e2vw6sa1",
+      "compteCible": ""
+    },
+    {
+      "id": "fmy0par0ae7kvv7",
+      "libelle": "Livret A",
+      "type": "virement",
+      "montant": 50,
+      "periodicite": "mensuel",
+      "jour": 10,
+      "debut": "2027-01",
+      "categorie": "",
+      "compte": "fmy0p23e2vw6sa1",
+      "compteCible": "fmy0ofuwsjp1tqf"
     }
   ],
   "suppr": []
