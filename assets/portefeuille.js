@@ -59,6 +59,7 @@
     document.getElementById("ti-id").value = "";
     document.getElementById("ti-date").value = window.financesAujourdhui();
     document.getElementById("btn-annuler").hidden = true;
+    majChampsSaisie();
   }
 
   function remplirFormulaire(t) {
@@ -67,6 +68,7 @@
     document.getElementById("ti-isin").value = t.isin || "";
     document.getElementById("ti-nom").value = t.nom || "";
     document.getElementById("ti-categorie").value = t.categorie || "autre";
+    majChampsSaisie();
     remplirComptesLies();
     document.getElementById("ti-compte").value = t.compte || "";
     document.getElementById("ti-quantite").value = String(t.quantite).replace(".", ",");
@@ -76,14 +78,27 @@
     document.getElementById("btn-annuler").hidden = false;
   }
 
-  function majChampCode() {
-    var crypto = document.getElementById("ti-categorie").value === "crypto";
+  function majChampsSaisie() {
+    var cat = document.getElementById("ti-categorie").value;
+    var crypto = cat === "crypto";
+    var fonds = cat === "fonds-euros";
     var libelle = document.getElementById("libelle-isin");
     var champ = document.getElementById("ti-isin");
     if (libelle) libelle.textContent = crypto ? "Code crypto" : "Code ISIN";
-    if (champ) champ.placeholder = crypto ? "Ex. BTC (Bitcoin)" : "Ex. FR0000120271";
+    if (champ) champ.placeholder = crypto ? "Ex. BTC (Bitcoin)" : (fonds ? "Ex. FR0000456789" : "Ex. FR0000120271");
+    // fonds euros : pas de parts cotées — on saisit un montant total
+    var ligneQ = document.getElementById("ligne-quantite");
+    if (ligneQ) ligneQ.hidden = fonds;
+    var labPru = document.getElementById("libelle-pru");
+    var labCours = document.getElementById("libelle-cours");
+    var champPru = document.getElementById("ti-pru");
+    var champCours = document.getElementById("ti-cours");
+    if (labPru) labPru.textContent = fonds ? "Montant versé (€)" : "Prix de revient unitaire (€)";
+    if (labCours) labCours.textContent = fonds ? "Valeur actuelle (€)" : "Dernier cours (€)";
+    if (champPru) champPru.placeholder = fonds ? "Total de vos versements" : "Prix d'achat par part";
+    if (champCours) champCours.placeholder = fonds ? "Valeur totale du fonds" : "Cours actuel par part";
   }
-  document.getElementById("ti-categorie").addEventListener("change", majChampCode);
+  document.getElementById("ti-categorie").addEventListener("change", majChampsSaisie);
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -91,11 +106,12 @@
     var nom = document.getElementById("ti-nom").value.trim();
     var categorie = document.getElementById("ti-categorie").value;
     var compteLie = document.getElementById("ti-compte") ? document.getElementById("ti-compte").value : "";
-    var quantite = window.financesParserMontant(document.getElementById("ti-quantite").value);
+    // fonds euros : pas de parts — la « quantité » vaut 1, pru = montant versé, cours = valeur actuelle
+    var quantite = categorie === "fonds-euros" ? 1 : window.financesParserMontant(document.getElementById("ti-quantite").value);
     var pru = window.financesParserMontant(document.getElementById("ti-pru").value);
     var cours = window.financesParserMontant(document.getElementById("ti-cours").value);
     var dateCours = document.getElementById("ti-date").value;
-    if (!nom || quantite == null || quantite <= 0 || pru == null || pru < 0 || cours == null || cours < 0) {
+    if (!nom || quantite == null || quantite <= 0 || pru == null || pru <= 0 || cours == null || cours < 0) {
       alert("Nom, quantité (positive), prix de revient et cours sont obligatoires.");
       return;
     }
@@ -154,10 +170,34 @@
   });
 
   function enregistrerAchat(t) {
-    var dateS = prompt("ACHAT — « " + t.nom + " »\n\nDate de l'achat (AAAA-MM-JJ) :", window.financesAujourdhui());
+    var fonds = t.categorie === "fonds-euros";
+    var dateS = prompt((fonds ? "VERSEMENT" : "ACHAT") + " — « " + t.nom + " »\n\nDate (AAAA-MM-JJ) :", window.financesAujourdhui());
     if (dateS == null) return;
     dateS = dateS.trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateS)) { alert("Date invalide (format attendu : 2026-12-25)."); return; }
+    if (fonds) {
+      // fonds euros : versement en euros — le total versé et la valeur augmentent
+      var mS = prompt("Montant du versement (€) :", "");
+      if (mS == null) return;
+      var montant = window.financesParserMontant(mS);
+      if (montant == null || montant <= 0) { alert("Montant invalide."); return; }
+      var versé = Number(t.pru || 0), valeur = Number(t.cours || 0);
+      if (!confirm("Versement de " + fEuro(montant) + "\n\nTotal versé : " + fEuro(versé) + " → " + fEuro(Math.round((versé + montant) * 100) / 100) + "\nValeur actuelle : " + fEuro(valeur) + " → " + fEuro(Math.round((valeur + montant) * 100) / 100) + "\n\n(La valeur pourra être ajustée à la hausse avec ✎ quand l'assureur créditera les intérêts.)\n\nOK = confirmer · Annuler = abandonner")) return;
+      var l = liste();
+      for (var j = 0; j < l.length; j++) {
+        if (l[j].id !== t.id) continue;
+        l[j].pru = Math.round((Number(l[j].pru || 0) + montant) * 100) / 100;
+        l[j].cours = Math.round((Number(l[j].cours || 0) + montant) * 100) / 100;
+        l[j].dateCours = dateS;
+        if (!l[j].achats) l[j].achats = [];
+        l[j].achats.push({ date: dateS, quantite: 1, prix: montant });
+        break;
+      }
+      window.financesEnregistrer(CLE, l);
+      viderFormulaire();
+      rendreTable();
+      return;
+    }
     var qS = prompt("Quantité achetée :", "");
     if (qS == null) return;
     var qAchat = window.financesParserMontant(qS);
