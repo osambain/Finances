@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T20:55:41.361Z",
+  "dateMaj": "2026-12-23T20:57:00.211Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -46,6 +46,14 @@ window.FINANCES = {
       "type": "courant",
       "banque": "Boursobank",
       "soldeInitial": 2848.49,
+      "taux": 0
+    },
+    {
+      "id": "fmy0m54i639zzgu",
+      "nom": "PER Olivier",
+      "type": "investissement",
+      "banque": "Crédit Agricole",
+      "soldeInitial": 0,
       "taux": 0
     }
   ],
