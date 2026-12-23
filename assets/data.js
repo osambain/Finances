@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T21:06:57.078Z",
+  "dateMaj": "2026-12-23T21:21:15.150Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -77,6 +77,17 @@ window.FINANCES = {
       "libelle": "mois",
       "montant": 1100,
       "compteCible": "fmxx5ambw71oqd2",
+      "pointe": true
+    },
+    {
+      "id": "fmy0n08pk60qvl8",
+      "date": "2026-12-22",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "depense",
+      "categorie": "Santé",
+      "libelle": "Cardiologue",
+      "montant": 94.28,
+      "compteCible": "",
       "pointe": true
     }
   ],
@@ -274,6 +285,7 @@ window.FINANCES = {
       "isin": "FR0013436052",
       "nom": "PER - AM DYNAMIQUE CLIMAT-PERI",
       "categorie": "opcvm",
+      "compte": "fmy0m54i639zzgu",
       "quantite": 51.51,
       "pru": 135,
       "cours": 162.93,
@@ -284,6 +296,7 @@ window.FINANCES = {
       "isin": "LU2551097079",
       "nom": "PER - AF-EM EQUITY SELECT-A3",
       "categorie": "opcvm",
+      "compte": "fmy0m54i639zzgu",
       "quantite": 10.18,
       "pru": 45,
       "cours": 91.27,
@@ -294,6 +307,7 @@ window.FINANCES = {
       "isin": "FR001400DLT0",
       "nom": "PER - AM-KBI ACT MONDE ENVIRONNEMENT-PERI",
       "categorie": "opcvm",
+      "compte": "fmy0m54i639zzgu",
       "quantite": 32.07,
       "pru": 102,
       "cours": 110.57,
@@ -304,6 +318,7 @@ window.FINANCES = {
       "isin": "FR00140039M4",
       "nom": "PER - AMUNDI ACTIONS FRANCE SELECT-PERI",
       "categorie": "opcvm",
+      "compte": "fmy0m54i639zzgu",
       "quantite": 19.23,
       "pru": 108,
       "cours": 118.18,
@@ -314,6 +329,7 @@ window.FINANCES = {
       "isin": "IE0001GSQ2O9",
       "nom": "PER - AMEI-AM MSCI WORLD ESG BD TRANS ETF",
       "categorie": "opcvm",
+      "compte": "fmy0m54i639zzgu",
       "quantite": 5.56,
       "pru": 626,
       "cours": 632.46,
@@ -324,6 +340,7 @@ window.FINANCES = {
       "isin": "FR0013436128",
       "nom": "PER - AM VIE-PERI",
       "categorie": "opcvm",
+      "compte": "fmy0m54i639zzgu",
       "quantite": 21.03,
       "pru": 107,
       "cours": 108.53,
