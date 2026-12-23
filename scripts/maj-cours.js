@@ -99,6 +99,34 @@ async function coursDuSymbole(symbole) {
   return { prix: Math.round(prix * 100) / 100, devise, date };
 }
 
+// Boursorama : source principale pour les OPCVM/ETF.
+// Yahoo Finance bloque les IP des serveurs GitHub Actions (HTTP 429 systématique),
+// Boursorama répond et couvre bien les fonds français/luxembourgeois par ISIN.
+async function coursBoursorama(isin) {
+  const url = "https://www.boursorama.com/recherche/?query=" + encodeURIComponent(isin);
+  try {
+    const r = await fetch(url, { headers: UA });
+    if (!r.ok) { console.log("  Boursorama " + isin + " : HTTP " + r.status); return null; }
+    const html = await r.text();
+    if (html.indexOf(isin) === -1) return null; // pas la bonne page (liste de résultats ?) — on ne prend aucun risque
+    const mPrix = html.match(/c-instrument--last[^>]*>([0-9][0-9\s\u00a0.,]*)</);
+    if (!mPrix) return null;
+    const mDevise = html.match(/c-instrument--currency[^>]*>([A-Za-z]{3})</) || html.match(/c-faceplate__price-currency[^>]*>\s*([A-Za-z]{3})</);
+    const mDate = html.match(/c-instrument--date[^>]*>([0-9]{2}\/[0-9]{2}\/[0-9]{4})</);
+    let prix = Number(mPrix[1].replace(/[\s\u00a0]/g, "").replace(",", "."));
+    const devise = mDevise ? mDevise[1] : "EUR";
+    if (!isFinite(prix) || prix <= 0) return null;
+    if (devise === "GBp") prix = prix / 100; // pence → livre
+    const date = mDate
+      ? mDate[1].split("/").reverse().join("-")
+      : new Date().toISOString().slice(0, 10);
+    return { prix: Math.round(prix * 100) / 100, devise, date };
+  } catch (e) {
+    console.log("  Boursorama " + isin + " : " + (e && e.message ? e.message : e));
+    return null;
+  }
+}
+
 (async () => {
   const data = lireDonnees();
   const titres = data.titres || [];
@@ -146,6 +174,25 @@ async function coursDuSymbole(symbole) {
         }
         continue;
       }
+      // 1) Boursorama d'abord (fonctionne depuis GitHub Actions, contrairement à Yahoo)
+      const cb = await coursBoursorama(t.isin);
+      await sleep(DELAI_MS);
+      if (cb) {
+        if (cb.devise !== "EUR" && cb.devise !== "GBp") {
+          console.log("  ~ " + t.nom + " : coté en " + cb.devise + " sur Boursorama (pas en €) — valeur manuelle conservée");
+          tauxChange++; continue;
+        }
+        if (cb.prix === Number(t.cours) && cb.date === t.dateCours) {
+          console.log("  = " + t.nom + " : déjà à jour (" + cb.prix + " €, Boursorama)");
+        } else {
+          console.log("  ✓ " + t.nom + " (Boursorama) : " + t.cours + " → " + cb.prix + " € (" + cb.date + ")");
+          t.cours = cb.prix;
+          t.dateCours = cb.date;
+          maj++;
+        }
+        continue;
+      }
+      // 2) Sinon, source Yahoo (souvent bloquée depuis GitHub Actions — secours)
       if (!symbole) {
         symbole = await chercherSymbole(t.isin);
         await sleep(DELAI_MS);
