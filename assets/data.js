@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T22:01:20.236Z",
+  "dateMaj": "2026-12-23T22:02:21.835Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -106,7 +106,8 @@ window.FINANCES = {
       "categorie": "Autre",
       "libelle": "Paiements CB Décembre",
       "montant": 565.23,
-      "compteCible": ""
+      "compteCible": "",
+      "pointe": false
     },
     {
       "id": "fmy0lwocgu7dm43",
