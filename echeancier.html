@@ -37,6 +37,7 @@
       <div class="kpi-grille">
         <div class="kpi kpi-attente"><div class="libelle">Charges récurrentes / mois</div><div class="valeur" id="kpi-charges">—</div></div>
         <div class="kpi kpi-vert"><div class="libelle">Revenus récurrents / mois</div><div class="valeur" id="kpi-revenus">—</div></div>
+        <div class="kpi"><div class="libelle">Virements programmés / mois</div><div class="valeur" id="kpi-virements">—</div></div>
         <div class="kpi kpi-salaire"><div class="libelle">Reste récurrent / mois</div><div class="valeur" id="kpi-net">—</div></div>
       </div>
       <p class="aide">Les échéances trimestrielles et annuelles sont comptées « lissées » sur le mois (montant ÷ 3 ou ÷ 12) pour donner une vision stable.</p>
@@ -62,6 +63,7 @@
           <select id="ec-type">
             <option value="depense">Dépense</option>
             <option value="revenu">Revenu</option>
+            <option value="virement">Virement entre comptes</option>
           </select>
         </div>
         <div class="champ">
@@ -101,8 +103,12 @@
           </datalist>
         </div>
         <div class="champ">
-          <label for="ec-compte">Compte concerné (facultatif)</label>
+          <label for="ec-compte" id="libelle-compte">Compte concerné (facultatif)</label>
           <select id="ec-compte"><option value="">— Aucun —</option></select>
+        </div>
+        <div class="champ" id="ligne-cible" hidden>
+          <label for="ec-cible">Vers le compte</label>
+          <select id="ec-cible"><option value="">— Choisir —</option></select>
         </div>
         <div class="champ-ligne">
           <button type="submit" class="btn-primaire">Enregistrer</button>
@@ -119,6 +125,6 @@
   <script src="assets/commun.js?v=3"></script>
   <script src="assets/auto-publie.js?v=1"></script>
   <script src="assets/nav.js?v=3"></script>
-  <script src="assets/echeancier.js?v=1"></script>
+  <script src="assets/echeancier.js?v=2"></script>
 </body>
 </html>

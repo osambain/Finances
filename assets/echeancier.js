@@ -9,6 +9,11 @@
   var tbody = document.getElementById("tbody-echeances");
 
   function liste() { return window.financesEcheances ? window.financesEcheances() : []; }
+  function compteParId(id) {
+    var res = null;
+    (window.financesComptes ? window.financesComptes() : []).forEach(function (c) { if (c.id === id) res = c; });
+    return res;
+  }
   function idEnCours() { return document.getElementById("ec-id").value; }
 
   function lireFaites() {
@@ -18,6 +23,32 @@
     var f = lireFaites();
     f[id] = cycle;
     try { localStorage.setItem(CLE_FAITES, JSON.stringify(f)); } catch (e) { /* stockage plein : ignorer */ }
+  }
+
+  // Date ISO de l'occurrence d'un cycle (« AAAAMM » interne) avec jour borné au mois
+  function dateDuCycle(cycle, jour) {
+    var k = Number(cycle) || 0;
+    var y = Math.floor(k / 100), m = k % 100 - 1;
+    var d = Math.min(Number(jour) || 1, joursDansMois(y, m));
+    return y + "-" + ("0" + (m + 1)).slice(-2) + "-" + ("0" + d).slice(-2);
+  }
+
+  // Enregistre le virement correspondant dans la page Mouvements
+  function creerMouvementVirement(ec, cycle) {
+    var mvt = {
+      id: window.financesNouvelId(),
+      date: dateDuCycle(cycle, ec.jour),
+      compte: ec.compte,
+      type: "virement",
+      categorie: "",
+      libelle: "Virement programmé — " + ec.libelle,
+      montant: Number(ec.montant || 0),
+      compteCible: ec.compteCible
+    };
+    var mvtListe = (window.financesMouvements ? window.financesMouvements() : []).slice();
+    mvtListe.push(mvt);
+    window.financesEnregistrer("finances-mouvements", mvtListe);
+    return mvt;
   }
 
   function joursDansMois(y, m) { return new Date(y, m + 1, 0).getDate(); }
@@ -80,6 +111,8 @@
     document.getElementById("titre-formulaire").textContent = "Nouvelle opération récurrente";
     form.reset();
     document.getElementById("ec-id").value = "";
+    document.getElementById("ec-cible").value = "";
+    majChampCible();
     var auj = new Date();
     document.getElementById("ec-debut").value = auj.getFullYear() + "-" + ("0" + (auj.getMonth() + 1)).slice(-2);
     document.getElementById("btn-annuler").hidden = true;
@@ -96,16 +129,29 @@
     document.getElementById("ec-debut").value = e.debut || "";
     document.getElementById("ec-categorie").value = e.categorie || "";
     document.getElementById("ec-compte").value = e.compte || "";
+    document.getElementById("ec-cible").value = e.compteCible || "";
+    majChampCible();
     document.getElementById("btn-annuler").hidden = false;
   }
 
   function remplirComptes() {
     var sel = document.getElementById("ec-compte");
+    var selCible = document.getElementById("ec-cible");
     var options = (window.financesComptes ? window.financesComptes() : []).map(function (c) {
       return '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>';
     }).join("");
     sel.innerHTML = '<option value="">— Aucun —</option>' + options;
+    selCible.innerHTML = '<option value="">— Choisir —</option>' + options;
   }
+
+  function majChampCible() {
+    var virement = document.getElementById("ec-type").value === "virement";
+    document.getElementById("ligne-cible").hidden = !virement;
+    var libCompte = document.getElementById("libelle-compte");
+    if (libCompte) libCompte.textContent = virement ? "Depuis le compte" : "Compte concerné (facultatif)";
+  }
+
+  document.getElementById("ec-type").addEventListener("change", majChampCible);
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -117,14 +163,22 @@
     var debut = document.getElementById("ec-debut").value;
     var categorie = document.getElementById("ec-categorie").value.trim();
     var compte = document.getElementById("ec-compte").value;
+    var cible = document.getElementById("ec-cible").value;
     if (!libelle || montant == null || montant <= 0) { alert("Libellé et montant (positif) sont obligatoires."); return; }
     if (!jour || jour < 1 || jour > 31) { alert("Le jour du mois doit être entre 1 et 31."); return; }
     if (!/^\d{4}-\d{2}$/.test(debut)) { alert("Indiquez le mois de la première échéance."); return; }
+    if (type === "virement") {
+      if (!compte) { alert("Choisissez le compte de départ du virement."); return; }
+      if (!cible) { alert("Choisissez le compte de destination du virement."); return; }
+      if (cible === compte) { alert("Le compte de départ et d'arrivée doivent être différents."); return; }
+    }
     var ec = {
       id: idEnCours() || window.financesNouvelId(),
       libelle: libelle, type: type, montant: montant,
       periodicite: periodicite, jour: Math.round(jour), debut: debut,
-      categorie: categorie, compte: compte
+      categorie: type === "virement" ? "" : categorie,
+      compte: compte,
+      compteCible: type === "virement" ? cible : ""
     };
     var listeLoc = liste().slice();
     var remplace = false;
@@ -150,7 +204,12 @@
     if (action === "modifier") remplirFormulaire(ec);
     else if (action === "fait") {
       var auj = new Date();
-      marquerFait(ec.id, cycleActuel(ec, auj));
+      var cycle = cycleActuel(ec, auj);
+      marquerFait(ec.id, cycle);
+      if (ec.type === "virement" && ec.compte && ec.compteCible) {
+        var enregistrer = confirm("Virement « " + ec.libelle + " » de " + fEuro(ec.montant) + "\n\nOK = cocher Fait ET enregistrer le virement dans les Mouvements\nAnnuler = cocher Fait uniquement");
+        if (enregistrer) creerMouvementVirement(ec, cycle);
+      }
       rendreTable();
     } else if (action === "supprimer") {
       if (!confirm("Supprimer « " + ec.libelle + " » de l'échéancier ?")) return;
@@ -169,15 +228,24 @@
     });
     avecDates.sort(function (a, b) { return a.prochaine - b.prochaine; });
 
-    var totalDep = 0, totalRev = 0;
+    var totalDep = 0, totalRev = 0, totalVir = 0;
     avecDates.forEach(function (x) {
       var eq = equivalentMensuel(x.e);
-      if (x.e.type === "revenu") totalRev += eq; else totalDep += eq;
+      if (x.e.type === "virement") totalVir += eq;
+      else if (x.e.type === "revenu") totalRev += eq;
+      else totalDep += eq;
     });
 
     tbody.innerHTML = avecDates.map(function (x) {
       var e = x.e, d = x.prochaine;
-      var badge = e.type === "revenu" ? ["Revenu", "badge-revenu"] : ["Dépense", "badge-depense"];
+      var badge = e.type === "virement" ? ["Virement", "badge-virement"] : (e.type === "revenu" ? ["Revenu", "badge-revenu"] : ["Dépense", "badge-depense"]);
+      var infosCompte = "";
+      if (e.type === "virement") {
+        var cDep = compteParId(e.compte), cArr = compteParId(e.compteCible);
+        infosCompte = '<br><span style="font-size:.68rem;color:#64748b">' + esc(cDep ? cDep.nom : "?") + ' → ' + esc(cArr ? cArr.nom : "?") + '</span>';
+      } else if (e.categorie) {
+        infosCompte = '<br><span style="font-size:.68rem;color:#64748b">' + esc(e.categorie) + '</span>';
+      }
       var joursRestants = Math.round((d - new Date(auj.getFullYear(), auj.getMonth(), auj.getDate())) / 86400000);
       var quand = fDate(d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2)) +
         (joursRestants === 0 ? " <strong>(aujourd'hui)</strong>" : " <span style=\"font-size:.68rem;color:#64748b\">dans " + joursRestants + " j</span>");
@@ -187,9 +255,8 @@
         ? '<span class="statut statut-paye">Fait ✓</span>'
         : (joursRestants <= 0 ? '<span class="statut statut-attente">À faire</span>' : '<span class="statut statut-facture">À venir</span>');
       var btnFait = fait ? "" : ' <button type="button" class="btn-secondaire" data-action="fait" data-id="' + esc(e.id) + '" title="Marquer cette échéance comme payée/reçue">✓ Fait</button>';
-      var cat = e.categorie ? '<br><span style="font-size:.68rem;color:#64748b">' + esc(e.categorie) + '</span>' : "";
       return '<tr>' +
-        '<td><strong>' + esc(e.libelle) + '</strong>' + cat + '</td>' +
+        '<td><strong>' + esc(e.libelle) + '</strong>' + infosCompte + '</td>' +
         '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
         '<td style="text-align:right"><strong>' + fEuro(e.montant) + '</strong>' +
         (e.periodicite !== "mensuel" ? '<br><span style="font-size:.68rem;color:#64748b">≈ ' + fEuro(Math.round(equivalentMensuel(e) * 100) / 100) + ' / mois</span>' : "") + '</td>' +
@@ -203,13 +270,15 @@
 
     var elDep = document.getElementById("kpi-charges");
     var elRev = document.getElementById("kpi-revenus");
+    var elVir = document.getElementById("kpi-virements");
     var elNet = document.getElementById("kpi-net");
     if (elDep) elDep.textContent = fEuro(Math.round(totalDep * 100) / 100);
     if (elRev) elRev.textContent = fEuro(Math.round(totalRev * 100) / 100);
+    if (elVir) elVir.textContent = fEuro(Math.round(totalVir * 100) / 100);
     if (elNet) {
       var net = Math.round((totalRev - totalDep) * 100) / 100;
       elNet.textContent = window.financesFormaterMontant(net);
-      elNet.style.color = net >= 0 ? "#15803d" : "#dc2626";
+      elNet.style.color = net >= 0 ? "#0a7d51" : "#dc2626";
     }
   }
 
