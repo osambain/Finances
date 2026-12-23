@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T21:58:48.227Z",
+  "dateMaj": "2026-12-23T21:59:41.557Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -71,6 +71,14 @@ window.FINANCES = {
       "banque": "Boursobank",
       "soldeInitial": 5000,
       "taux": 2.4
+    },
+    {
+      "id": "fmy0odqs2ii12uv",
+      "nom": "Compte à Terme 6 mois",
+      "type": "epargne",
+      "banque": "Boursobank",
+      "soldeInitial": 2000,
+      "taux": 2.3
     }
   ],
   "mouvements": [
