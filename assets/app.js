@@ -7,6 +7,7 @@
   function mouvements() { return window.financesMouvements ? window.financesMouvements() : []; }
   function comptes() { return window.financesComptes ? window.financesComptes() : []; }
   function valeurs() { return window.financesValeurs ? window.financesValeurs() : []; }
+  function titres() { return window.financesTitres ? window.financesTitres() : []; }
 
   function compteParId(id) {
     var res = null;
@@ -15,9 +16,17 @@
   }
 
   // Solde d'un compte = solde initial + revenus − dépenses ± virements.
-  // Pour un investissement : dernière valorisation saisie (repli : versements).
+  // Pour un investissement : si des titres du portefeuille lui sont rattachés,
+  // la valeur = somme (quantité × cours) de ces titres ; sinon dernière valorisation saisie.
   function soldeCompte(compte) {
     if (compte.type === "investissement") {
+      var totalTitres = 0, nbTitres = 0;
+      titres().forEach(function (t) {
+        if (t.compte !== compte.id) return;
+        totalTitres += Number(t.quantite || 0) * Number(t.cours || 0);
+        nbTitres++;
+      });
+      if (nbTitres > 0) return Math.round(totalTitres * 100) / 100;
       var derniere = null;
       valeurs().forEach(function (v) {
         if (v.compte !== compte.id) return;
@@ -114,7 +123,7 @@
     function ligneCompte(c, avecTaux) {
       var solde = soldeCompte(c);
       var interets = avecTaux && c.taux ? Math.round(solde * Number(c.taux) / 100 * 100) / 100 : null;
-      return '<tr><td>' + esc(c.nom) + '<br><span style="opacity:.6;font-size:.8rem">' + esc(c.banque || "") + '</span></td>' +
+      return '<tr><td>' + esc(c.nom) + '</td><td>' + esc(c.banque || "—") + '</td>' +
         (avecTaux ? '<td style="text-align:right">' + (c.taux ? Number(c.taux) + " %" : "—") + '</td>' : "") +
         (avecTaux ? '<td style="text-align:right;color:#0a7d51">' + (interets != null ? fEuro(interets) : "—") + '</td>' : "") +
         '<td style="text-align:right"><strong>' + fEuro(solde) + '</strong></td></tr>';
@@ -133,7 +142,7 @@
     var investissements = liste.filter(function (c) { return c.type === "investissement"; });
     remplirTbody("tbody-courants", courants, 3, false, "Aucun compte courant — créez-le sur la page « Comptes &amp; livrets ».");
     remplirTbody("tbody-epargne", epargne, 5, true, "Aucun livret — créez-le sur la page « Comptes &amp; livrets ».");
-    remplirTbody("tbody-investissements", investissements, 3, false, "Aucun investissement — la valeur se saisit sur la page « Comptes &amp; livrets ».");
+    remplirTbody("tbody-investissements", investissements, 3, false, "Aucun investissement — créez-le sur la page « Comptes &amp; livrets », puis rattachez-y vos titres sur la page « Portefeuille ».");
 
     graphique(document.getElementById("graphique-mois"), parMois(dernieresMois(6)));
     if (window.financesAfficherDateMaj) window.financesAfficherDateMaj();

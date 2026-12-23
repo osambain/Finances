@@ -9,7 +9,23 @@
   var tfoot = document.getElementById("tfoot-titres");
 
   function liste() { return window.financesTitres ? window.financesTitres() : []; }
+  function comptes() { return window.financesComptes ? window.financesComptes() : []; }
+  function compteParId(id) {
+    var res = null;
+    comptes().forEach(function (c) { if (c.id === id) res = c; });
+    return res;
+  }
   function idEnCours() { return document.getElementById("ti-id").value; }
+
+  function remplirComptesLies() {
+    var sel = document.getElementById("ti-compte");
+    if (!sel) return;
+    var courant = sel.value;
+    sel.innerHTML = '<option value="">— Aucun —</option>' + comptes().filter(function (c) { return c.type === "investissement"; }).map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>';
+    }).join("");
+    if (courant) sel.value = courant;
+  }
 
   var LIBELLES_CATEGORIE = {
     etf: "ETF / Indiciel", action: "Action", opcvm: "Fonds / OPCVM",
@@ -51,6 +67,8 @@
     document.getElementById("ti-isin").value = t.isin || "";
     document.getElementById("ti-nom").value = t.nom || "";
     document.getElementById("ti-categorie").value = t.categorie || "autre";
+    remplirComptesLies();
+    document.getElementById("ti-compte").value = t.compte || "";
     document.getElementById("ti-quantite").value = String(t.quantite).replace(".", ",");
     document.getElementById("ti-pru").value = String(t.pru).replace(".", ",");
     document.getElementById("ti-cours").value = String(t.cours).replace(".", ",");
@@ -72,6 +90,7 @@
     var isin = document.getElementById("ti-isin").value.trim().toUpperCase();
     var nom = document.getElementById("ti-nom").value.trim();
     var categorie = document.getElementById("ti-categorie").value;
+    var compteLie = document.getElementById("ti-compte") ? document.getElementById("ti-compte").value : "";
     var quantite = window.financesParserMontant(document.getElementById("ti-quantite").value);
     var pru = window.financesParserMontant(document.getElementById("ti-pru").value);
     var cours = window.financesParserMontant(document.getElementById("ti-cours").value);
@@ -90,6 +109,7 @@
     var t = {
       id: idEnCours() || window.financesNouvelId(),
       isin: isin, nom: nom, categorie: categorie,
+      compte: compteLie,
       quantite: quantite, pru: pru, cours: cours, dateCours: dateCours
     };
     if (idEnCours()) {
@@ -177,9 +197,11 @@
       var couleurPmv = pmv > 0 ? "#15803d" : (pmv < 0 ? "#dc2626" : "#64748b");
       var signePct = pmvPct > 0 ? "+" : "";
       var cat = LIBELLES_CATEGORIE[t.categorie] || t.categorie || "";
+      var cp = t.compte ? compteParId(t.compte) : null;
+      var rattachement = cp ? '<br><span style="font-size:.68rem;color:#0a7d51">rattaché à ' + esc(cp.nom) + '</span>' : '';
       var nbAchats = (t.achats && t.achats.length) ? '<br><span style="font-size:.68rem;color:#64748b">' + t.achats.length + ' achat' + (t.achats.length > 1 ? "s" : "") + ' enregistré' + (t.achats.length > 1 ? "s" : "") + '</span>' : '';
       return '<tr>' +
-        '<td><strong>' + esc(t.isin) + '</strong><br><span style="color:#475569">' + esc(t.nom) + '</span>' + nbAchats + '<br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
+        '<td><strong>' + esc(t.isin) + '</strong><br><span style="color:#475569">' + esc(t.nom) + '</span>' + nbAchats + rattachement + '<br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
         '<td style="text-align:right">' + String(q).replace(".", ",") + '</td>' +
         '<td style="text-align:right">' + fEuro(p) + '</td>' +
         '<td style="text-align:right">' + fEuro(v) + '<br><span style="font-size:.68rem;color:#64748b">' + fDate(t.dateCours || "") + '</span></td>' +
@@ -215,6 +237,7 @@
   window.demarrerApresConnexion = function () {
     var nom = document.getElementById("nom-visiteur");
     if (nom && window.financesNomConnecte && window.financesNomConnecte()) { nom.textContent = window.financesNomConnecte() + " · "; nom.hidden = false; }
+    remplirComptesLies();
     viderFormulaire();
     rendreTable();
   };

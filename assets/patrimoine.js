@@ -10,6 +10,7 @@
   function comptes() { return window.financesComptes ? window.financesComptes() : []; }
   function mouvements() { return window.financesMouvements ? window.financesMouvements() : []; }
   function valeurs() { return window.financesValeurs ? window.financesValeurs() : []; }
+  function titres() { return window.financesTitres ? window.financesTitres() : []; }
   function compteParId(id) {
     var res = null;
     comptes().forEach(function (c) { if (c.id === id) res = c; });
@@ -28,6 +29,14 @@
     return s;
   }
   function valeurInvest(compte) {
+    // titres du portefeuille rattachés à ce compte → valeur calculée automatiquement
+    var totalTitres = 0, nbTitres = 0;
+    titres().forEach(function (t) {
+      if (t.compte !== compte.id) return;
+      totalTitres += Number(t.quantite || 0) * Number(t.cours || 0);
+      nbTitres++;
+    });
+    if (nbTitres > 0) return { montant: Math.round(totalTitres * 100) / 100, nbTitres: nbTitres };
     var derniere = null;
     valeurs().forEach(function (v) {
       if (v.compte !== compte.id) return;
@@ -146,7 +155,9 @@
         var col;
         if (c.type === "investissement") {
           var v = valeurInvest(c);
-          col = v ? fEuro(v.montant) + ' <span style="opacity:.6;font-size:.8rem">(au ' + fDate(v.date) + ')</span>' : "—";
+          col = v ? fEuro(v.montant) + (v.nbTitres
+            ? ' <span style="opacity:.6;font-size:.8rem">(' + v.nbTitres + ' titre' + (v.nbTitres > 1 ? "s" : "") + ' du portefeuille)</span>'
+            : ' <span style="opacity:.6;font-size:.8rem">(au ' + fDate(v.date) + ')</span>') : "—";
         } else {
           col = fEuro(soldeCompte(c));
         }
