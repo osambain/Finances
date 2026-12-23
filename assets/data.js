@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T08:44:46.026Z",
+  "dateMaj": "2026-12-23T20:48:57.790Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -31,6 +31,14 @@ window.FINANCES = {
       "banque": "Crédit Agricole",
       "soldeInitial": 24417.14,
       "taux": 1.7
+    },
+    {
+      "id": "fmy0lus9pnofdqt",
+      "nom": "Compte Crédit",
+      "type": "courant",
+      "banque": "Crédit Agricole",
+      "soldeInitial": 526.58,
+      "taux": 0
     }
   ],
   "mouvements": [
