@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T21:59:41.557Z",
+  "dateMaj": "2026-12-23T22:01:20.236Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -79,6 +79,22 @@ window.FINANCES = {
       "banque": "Boursobank",
       "soldeInitial": 2000,
       "taux": 2.3
+    },
+    {
+      "id": "fmy0oenylta9c6w",
+      "nom": "Compte perso Bourso",
+      "type": "courant",
+      "banque": "Boursobank",
+      "soldeInitial": 28.43,
+      "taux": 0
+    },
+    {
+      "id": "fmy0ofuwsjp1tqf",
+      "nom": "Livret A Marie",
+      "type": "epargne",
+      "banque": "Hello Bank",
+      "soldeInitial": 10000,
+      "taux": 1.7
     }
   ],
   "mouvements": [
