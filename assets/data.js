@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T21:57:47.637Z",
+  "dateMaj": "2026-12-23T21:58:48.227Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -63,6 +63,14 @@ window.FINANCES = {
       "banque": "Boursobank",
       "soldeInitial": 1200,
       "taux": 1.5
+    },
+    {
+      "id": "fmy0oclmhwnw66v",
+      "nom": "Compte à Terme 12 mois",
+      "type": "epargne",
+      "banque": "Boursobank",
+      "soldeInitial": 5000,
+      "taux": 2.4
     }
   ],
   "mouvements": [
