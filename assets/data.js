@@ -270,15 +270,16 @@ window.FINANCES = {
       "categorie": "crypto",
       "quantite": 0.0788,
       "pru": 76670.17,
-      "cours": 41971.18,
-      "dateCours": "2026-12-21",
+      "cours": 43960,
+      "dateCours": "2026-12-23",
       "achats": [
         {
           "date": "2026-12-23",
           "quantite": 0.00049988,
           "prix": 44670.72
         }
-      ]
+      ],
+      "symboleYahoo": "cg:bitcoin"
     },
     {
       "id": "fmxxet3pd9iv1y0",
