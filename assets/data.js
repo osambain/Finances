@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T22:16:58.306Z",
+  "dateMaj": "2026-12-23T22:19:34.247Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -110,6 +110,14 @@ window.FINANCES = {
       "type": "investissement",
       "banque": "Swislife",
       "soldeInitial": 0,
+      "taux": 0
+    },
+    {
+      "id": "fmy0p23e2vw6sa1",
+      "nom": "Compte Marie",
+      "type": "courant",
+      "banque": "Hello Bank",
+      "soldeInitial": 2215.89,
       "taux": 0
     }
   ],
@@ -236,6 +244,16 @@ window.FINANCES = {
       "categorie": "",
       "libelle": "Récurrent — Assurance Apple",
       "montant": 14.99,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy0p3b2b24g8cm",
+      "date": "2026-12-28",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "SFR",
+      "montant": 10.67,
       "compteCible": ""
     }
   ],
