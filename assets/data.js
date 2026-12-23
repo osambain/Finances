@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T20:54:46.969Z",
+  "dateMaj": "2026-12-23T20:55:41.361Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -383,6 +383,18 @@ window.FINANCES = {
       "libelle": "Assurance Pret",
       "type": "depense",
       "montant": 32.8,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "debut": "2027-01",
+      "categorie": "",
+      "compte": "fmy0lus9pnofdqt",
+      "compteCible": ""
+    },
+    {
+      "id": "fmy0m3fnofgknjk",
+      "libelle": "Pret Immo",
+      "type": "depense",
+      "montant": 737.82,
       "periodicite": "mensuel",
       "jour": 5,
       "debut": "2027-01",
