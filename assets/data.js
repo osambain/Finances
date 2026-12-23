@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T22:20:53.129Z",
+  "dateMaj": "2026-12-23T22:23:23.154Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -665,7 +665,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0ozyqehr6cyl",
-      "libelle": "Virement Credit",
+      "libelle": "Crédit Immo",
       "type": "virement",
       "montant": 450,
       "periodicite": "mensuel",
@@ -677,7 +677,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0p4zxfqzvbt6",
-      "libelle": "Credit",
+      "libelle": "Crédit Immo",
       "type": "virement",
       "montant": 470,
       "periodicite": "mensuel",
@@ -686,6 +686,18 @@ window.FINANCES = {
       "categorie": "",
       "compte": "fmy0p23e2vw6sa1",
       "compteCible": "fmy0lus9pnofdqt"
+    },
+    {
+      "id": "fmy0p87otl30n4u",
+      "libelle": "Mobile",
+      "type": "depense",
+      "montant": 5.69,
+      "periodicite": "mensuel",
+      "jour": 13,
+      "debut": "2027-01",
+      "categorie": "",
+      "compte": "fmy0p23e2vw6sa1",
+      "compteCible": ""
     }
   ],
   "suppr": []
