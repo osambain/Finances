@@ -1121,3 +1121,7 @@ body.verrouille header.site .infos-connexion { display: none; }
 /* En-têtes de colonnes triables (page Comptes) */
 th[data-tri], th[data-tri-compte] { cursor: pointer; user-select: none; white-space: nowrap; }
 th[data-tri]:hover, th[data-tri-compte]:hover { color: #0a7d51; }
+
+/* Sous-titres des groupes de comptes (page Comptes) */
+#section-comptes h3 { margin: 1.1rem 0 .4rem; font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+#section-comptes h3:first-of-type { margin-top: .3rem; }

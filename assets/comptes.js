@@ -189,9 +189,25 @@
     return { montant: Math.round(np * 100) / 100, nb: nb };
   }
 
+  // Ligne d'un compte dans les listes (cliquable → opérations du compte)
+  function ligneCompteMv(c) {
+    var s = valeurCompte(c);
+    var np = nonPointeDe(c);
+    return '<tr data-compte="' + esc(c.id) + '" style="cursor:pointer" title="Voir les opérations de ce compte">' +
+      '<td>' + esc(c.nom) + '</td>' +
+      '<td>' + esc(c.banque || "—") + '</td>' +
+      '<td style="text-align:right"><strong>' + fEuro(s) + '</strong></td>' +
+      '<td style="text-align:right;color:' + (np.montant < 0 ? "#dc2626" : "#475569") + '">' + (np.nb ? window.financesFormaterMontant(np.montant) + ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : "—") + '</td>' +
+      '</tr>';
+  }
+
   function rendreComptes() {
-    var corps = document.getElementById("tbody-comptes-mv");
-    if (!corps) return;
+    // Distinction par type de compte, comme sur la page Bilan
+    var groupes = [
+      { type: "courant", tbody: "tbody-courants", vide: "Aucun compte courant — créez-en sur la page « Comptes &amp; livrets »." },
+      { type: "epargne", tbody: "tbody-epargne", vide: "Aucun livret — créez-en sur la page « Comptes &amp; livrets »." },
+      { type: "investissement", tbody: "tbody-investissements", vide: "Aucun investissement — créez-en sur la page « Comptes &amp; livrets », puis rattachez-y vos titres sur la page « Portefeuille »." }
+    ];
     var trie = comptes().slice().sort(function (a, b) {
       var va, vb;
       if (triCompte.cle === "solde") { va = valeurCompte(a); vb = valeurCompte(b); }
@@ -202,16 +218,12 @@
       if (va > vb) return triCompte.sens;
       return 0;
     });
-    corps.innerHTML = trie.map(function (c) {
-      var s = valeurCompte(c);
-      var np = nonPointeDe(c);
-      return '<tr data-compte="' + esc(c.id) + '" style="cursor:pointer" title="Voir les opérations de ce compte">' +
-        '<td>' + esc(c.nom) + '</td>' +
-        '<td>' + esc(c.banque || "—") + '</td>' +
-        '<td style="text-align:right"><strong>' + fEuro(s) + '</strong></td>' +
-        '<td style="text-align:right;color:' + (np.montant < 0 ? "#dc2626" : "#475569") + '">' + (np.nb ? window.financesFormaterMontant(np.montant) + ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : "—") + '</td>' +
-        '</tr>';
-    }).join("") || '<tr><td colspan="4" class="vide">Aucun compte — créez-en sur la page « Comptes &amp; livrets ».</td></tr>';
+    groupes.forEach(function (g) {
+      var corps = document.getElementById(g.tbody);
+      if (!corps) return;
+      var items = trie.filter(function (c) { return (c.type || "courant") === g.type; });
+      corps.innerHTML = items.map(ligneCompteMv).join("") || '<tr><td colspan="4" class="vide">' + g.vide + '</td></tr>';
+    });
     majEntetes("data-tri-compte", triCompte, { nom: "Nom", banque: "Banque", solde: "Solde", nonpointe: "Non pointé" });
   }
 
@@ -362,8 +374,9 @@
     else { tri.cle = cle; tri.sens = 1; }
     rendreTable();
   });
-  var tableCpt = document.getElementById("table-comptes-mv");
-  if (tableCpt) tableCpt.addEventListener("click", function (e) {
+  // Tri : les en-têtes des 3 tableaux de comptes (courants / livrets / investissements)
+  var sectionCpt = document.getElementById("section-comptes");
+  if (sectionCpt) sectionCpt.addEventListener("click", function (e) {
     var th = e.target.closest ? e.target.closest("th[data-tri-compte]") : null;
     if (!th) return;
     var cle = th.getAttribute("data-tri-compte");

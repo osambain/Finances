@@ -6,7 +6,7 @@
   <title>Finances — Comptes</title>
   <meta name="description" content="Enregistrement des dépenses, revenus et virements.">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="assets/styles.css?v=5">
+  <link rel="stylesheet" href="assets/styles.css?v=6">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -89,10 +89,25 @@
 
     <section class="panneau" id="section-comptes">
       <h2>Mes comptes</h2>
+      <h3>Comptes courants</h3>
       <div style="overflow-x:auto">
-        <table class="table-evenements" id="table-comptes-mv">
+        <table class="table-evenements">
           <thead><tr><th data-tri-compte="nom">Nom</th><th data-tri-compte="banque">Banque</th><th class="num" data-tri-compte="solde">Solde</th><th class="num" data-tri-compte="nonpointe">Non pointé</th></tr></thead>
-          <tbody id="tbody-comptes-mv"></tbody>
+          <tbody id="tbody-courants"></tbody>
+        </table>
+      </div>
+      <h3>Livrets d'épargne</h3>
+      <div style="overflow-x:auto">
+        <table class="table-evenements">
+          <thead><tr><th data-tri-compte="nom">Nom</th><th data-tri-compte="banque">Banque</th><th class="num" data-tri-compte="solde">Solde</th><th class="num" data-tri-compte="nonpointe">Non pointé</th></tr></thead>
+          <tbody id="tbody-epargne"></tbody>
+        </table>
+      </div>
+      <h3>Investissements</h3>
+      <div style="overflow-x:auto">
+        <table class="table-evenements">
+          <thead><tr><th data-tri-compte="nom">Nom</th><th data-tri-compte="banque">Banque</th><th class="num" data-tri-compte="solde">Solde</th><th class="num" data-tri-compte="nonpointe">Non pointé</th></tr></thead>
+          <tbody id="tbody-investissements"></tbody>
         </table>
       </div>
       <p class="aide">Cliquez sur un compte pour voir toutes ses opérations (pointées et non pointées) · cliquez sur un titre de colonne pour trier.</p>
@@ -135,6 +150,6 @@
   <script src="assets/commun.js?v=3"></script>
   <script src="assets/auto-publie.js?v=1"></script>
   <script src="assets/nav.js?v=4"></script>
-  <script src="assets/comptes.js?v=5"></script>
+  <script src="assets/comptes.js?v=6"></script>
 </body>
 </html>
