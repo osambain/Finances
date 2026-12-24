@@ -79,8 +79,10 @@
     try { localStorage.setItem(CLE_FAITES, JSON.stringify(f)); } catch (e) { /* stockage plein : ignorer */ }
   }
 
-  // Date ISO de l'occurrence d'un cycle (« AAAAMM » interne) avec jour borné au mois
+  // Date ISO de l'occurrence d'un cycle (« AAAAMM » interne, ou « S… » hebdomadaire)
   function dateDuCycle(cycle, jour) {
+    var c = String(cycle);
+    if (c.charAt(0) === "S") return c.slice(1); // hebdomadaire : date ISO directe
     var k = Number(cycle) || 0;
     var y = Math.floor(k / 100), m = k % 100 - 1;
     var d = Math.min(Number(jour) || 1, joursDansMois(y, m));
@@ -158,8 +160,55 @@
 
   function joursDansMois(y, m) { return new Date(y, m + 1, 0).getDate(); }
 
+  // ===== Hebdomadaire =====
+  // e.jourSemaine : 1 = lundi … 7 = dimanche
+  function jourSemaineDe(e) { return Math.min(7, Math.max(1, Number(e.jourSemaine) || 1)) - 1; } // 0 = lundi
+  function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  // Jour en repérage Date.getDay() (0 = dimanche) à partir de notre index (0 = lundi)
+  function jourGetDay(e) { return (jourSemaineDe(e) + 1) % 7; }
+  // Première occurrence du jour-semaine choisi dans le mois de la date donnée
+  function premierJourSemaine(e, mois) {
+    var d = new Date(mois.getFullYear(), mois.getMonth(), 1);
+    d.setDate(d.getDate() + ((jourGetDay(e) - d.getDay() + 7) % 7));
+    return d;
+  }
+  // Prochaine occurrence (>= aujourd'hui, sans dépasser le mois de début)
+  function prochaineHebdo(e, auj) {
+    var aujJour = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate());
+    var d = new Date(aujJour);
+    d.setDate(d.getDate() + ((jourGetDay(e) - d.getDay() + 7) % 7));
+    var debut = e.debut;
+    if (debut) {
+      var y0 = Number(debut.slice(0, 4)), m0 = Number(debut.slice(5, 7)) - 1;
+      if (!isNaN(y0) && !isNaN(m0)) {
+        var prem = premierJourSemaine(e, new Date(y0, m0, 1));
+        if (prem.getTime() > d.getTime()) d = prem;
+      }
+    }
+    return d;
+  }
+  // Cycle hebdomadaire en cours : la semaine commencée (occurrence la plus récente
+  // déjà atteinte) — c'est celle que l'on veut cocher « Fait »
+  function cleCycleHebdo(e, auj) {
+    var aujJour = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate());
+    var dNext = prochaineHebdo(e, auj);
+    if (dNext.getTime() <= aujJour.getTime()) return "S" + iso(dNext);
+    var dPrec = new Date(dNext);
+    dPrec.setDate(dPrec.getDate() - 7);
+    var debut = e.debut;
+    if (debut) {
+      var y0 = Number(debut.slice(0, 4)), m0 = Number(debut.slice(5, 7)) - 1;
+      if (!isNaN(y0) && !isNaN(m0)) {
+        var prem = premierJourSemaine(e, new Date(y0, m0, 1));
+        if (dPrec.getTime() < prem.getTime()) return "S" + iso(dNext); // pas encore d'occurrence échue
+      }
+    }
+    return "S" + iso(dPrec);
+  }
+
   // Prochaine occurrence (>= aujourd'hui) d'une échéance
   function prochaineEcheance(e, auj) {
+    if (e.periodicite === "hebdomadaire") return prochaineHebdo(e, auj);
     var debut = e.debut || (auj.getFullYear() + "-" + ("0" + (auj.getMonth() + 1)).slice(-2));
     var y0 = Number(debut.slice(0, 4)), m0 = Number(debut.slice(5, 7)) - 1;
     if (isNaN(y0) || isNaN(m0)) { y0 = auj.getFullYear(); m0 = auj.getMonth(); }
@@ -183,6 +232,7 @@
   // sinon la plus récente déjà échue (c'est celle que l'on veut cocher « Fait »)
   function cleCycle(d) { return String(d.getFullYear() * 100 + d.getMonth() + 1); }
   function cycleActuel(e, auj) {
+    if (e.periodicite === "hebdomadaire") return cleCycleHebdo(e, auj);
     var dNext = prochaineEcheance(e, auj);
     if (dNext.getMonth() === auj.getMonth() && dNext.getFullYear() === auj.getFullYear()) return cleCycle(dNext);
     var debut = e.debut || (auj.getFullYear() + "-" + ("0" + (auj.getMonth() + 1)).slice(-2));
@@ -205,8 +255,9 @@
     return cleCycle(dNext);
   }
 
-  var LIBELLE_PERIODE = { mensuel: "Mensuelle", trimestriel: "Tous les 3 mois", annuel: "Annuelle" };
-  var FACTEUR_MOIS = { mensuel: 1, trimestriel: 3, annuel: 12 };
+  var LIBELLE_PERIODE = { mensuel: "Mensuelle", hebdomadaire: "Chaque semaine", trimestriel: "Tous les 3 mois", annuel: "Annuelle" };
+  var FACTEUR_MOIS = { mensuel: 1, hebdomadaire: 12 / 52, trimestriel: 3, annuel: 12 };
+  var LIBELLES_JOURS = { 1: "lundi", 2: "mardi", 3: "mercredi", 4: "jeudi", 5: "vendredi", 6: "samedi", 7: "dimanche" };
 
   function equivalentMensuel(e) {
     return Number(e.montant || 0) / (FACTEUR_MOIS[e.periodicite] || 1);
@@ -221,6 +272,7 @@
     var auj = new Date();
     document.getElementById("ec-debut").value = auj.getFullYear() + "-" + ("0" + (auj.getMonth() + 1)).slice(-2);
     document.getElementById("btn-annuler").hidden = true;
+    majChampPeriode();
   }
 
   function remplirFormulaire(e) {
@@ -232,6 +284,8 @@
     document.getElementById("ec-periodicite").value = e.periodicite || "mensuel";
     document.getElementById("ec-jour").value = e.jour || "";
     document.getElementById("ec-debut").value = e.debut || "";
+    document.getElementById("ec-jour-semaine").value = String(Number(e.jourSemaine) || 1);
+    majChampPeriode();
     document.getElementById("ec-categorie").value = e.categorie || "";
     document.getElementById("ec-compte").value = e.compte || "";
     document.getElementById("ec-cible").value = e.compteCible || "";
@@ -262,7 +316,17 @@
     if (libCompte) libCompte.textContent = virement ? "Depuis le compte" : "Compte concerné (facultatif)";
   }
 
+  // Hebdomadaire : jour de la semaine au lieu du jour du mois
+  function majChampPeriode() {
+    var hebdo = document.getElementById("ec-periodicite").value === "hebdomadaire";
+    document.getElementById("ligne-jour-semaine").hidden = !hebdo;
+    var jour = document.getElementById("ec-jour"), js = document.getElementById("ec-jour-semaine");
+    jour.disabled = hebdo;   // désactivé = exclu de la validation du formulaire
+    js.disabled = !hebdo;
+  }
+
   document.getElementById("ec-type").addEventListener("change", majChampCible);
+  document.getElementById("ec-periodicite").addEventListener("change", majChampPeriode);
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -271,12 +335,13 @@
     var montant = window.financesParserMontant(document.getElementById("ec-montant").value);
     var periodicite = document.getElementById("ec-periodicite").value;
     var jour = Number(document.getElementById("ec-jour").value);
+    var jourSemaine = Number(document.getElementById("ec-jour-semaine").value) || 1;
     var debut = document.getElementById("ec-debut").value;
     var categorie = document.getElementById("ec-categorie").value.trim();
     var compte = document.getElementById("ec-compte").value;
     var cible = document.getElementById("ec-cible").value;
     if (!libelle || montant == null || montant <= 0) { alert("Libellé et montant (positif) sont obligatoires."); return; }
-    if (!jour || jour < 1 || jour > 31) { alert("Le jour du mois doit être entre 1 et 31."); return; }
+    if (periodicite !== "hebdomadaire" && (!jour || jour < 1 || jour > 31)) { alert("Le jour du mois doit être entre 1 et 31."); return; }
     if (!/^\d{4}-\d{2}$/.test(debut)) { alert("Indiquez le mois de la première échéance."); return; }
     if (type === "virement") {
       if (!compte) { alert("Choisissez le compte de départ du virement."); return; }
@@ -286,7 +351,10 @@
     var ec = {
       id: idEnCours() || window.financesNouvelId(),
       libelle: libelle, type: type, montant: montant,
-      periodicite: periodicite, jour: Math.round(jour), debut: debut,
+      periodicite: periodicite,
+      jour: periodicite === "hebdomadaire" ? 1 : Math.round(jour),
+      jourSemaine: periodicite === "hebdomadaire" ? jourSemaine : "",
+      debut: debut,
       categorie: type === "virement" ? "" : categorie,
       compte: compte,
       compteCible: type === "virement" ? cible : ""
@@ -386,7 +454,7 @@
         '<td style="font-size:.85rem">' + esc(x.compte) + '</td>' +
         '<td style="text-align:right"><strong>' + fEuro(e.montant) + '</strong>' +
         (e.periodicite !== "mensuel" ? '<br><span style="font-size:.68rem;color:#64748b">≈ ' + fEuro(Math.round(equivalentMensuel(e) * 100) / 100) + ' / mois</span>' : "") + '</td>' +
-        '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#64748b">le ' + e.jour + '</span></td>' +
+        '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#64748b">le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span></td>' +
         '<td>' + quand + '</td>' +
         '<td>' + etat + btnFait + '</td>' +
         '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(e.id) + '" title="Modifier">✎</button> ' +

@@ -57,6 +57,7 @@
           <label for="ec-periodicite">Périodicité</label>
           <select id="ec-periodicite">
             <option value="mensuel">Mensuelle</option>
+            <option value="hebdomadaire">Chaque semaine</option>
             <option value="trimestriel">Trimestrielle (tous les 3 mois)</option>
             <option value="annuel">Annuelle</option>
           </select>
@@ -64,6 +65,18 @@
         <div class="champ">
           <label for="ec-jour">Jour du mois</label>
           <input type="number" id="ec-jour" min="1" max="31" placeholder="Ex. 5" required>
+        </div>
+        <div class="champ" id="ligne-jour-semaine" hidden>
+          <label for="ec-jour-semaine">Jour de la semaine</label>
+          <select id="ec-jour-semaine" disabled>
+            <option value="1">Lundi</option>
+            <option value="2">Mardi</option>
+            <option value="3">Mercredi</option>
+            <option value="4">Jeudi</option>
+            <option value="5">Vendredi</option>
+            <option value="6">Samedi</option>
+            <option value="7">Dimanche</option>
+          </select>
         </div>
         <div class="champ">
           <label for="ec-debut">Première échéance (mois)</label>
@@ -138,6 +151,6 @@
   <script src="assets/commun.js?v=5"></script>
   <script src="assets/auto-publie.js?v=1"></script>
   <script src="assets/nav.js?v=4"></script>
-  <script src="assets/echeancier.js?v=5"></script>
+  <script src="assets/echeancier.js?v=6"></script>
 </body>
 </html>
