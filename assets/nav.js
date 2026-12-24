@@ -3,11 +3,11 @@
 // Les boutons d'action de la page (Publier…) sont remontés dans la barre.
 (function () {
   var PAGES = [
-    { href: "index.html", label: "Bilan" },
-    { href: "comptes.html", label: "Comptes" },
+    { href: "comptes.html", label: "Opérations" },
     { href: "patrimoine.html", label: "Comptes & livrets" },
-    { href: "portefeuille.html", label: "Portefeuille" },
     { href: "echeancier.html", label: "Échéancier" },
+    { href: "index.html", label: "État" },
+    { href: "portefeuille.html", label: "Portefeuille" },
     { href: "gestion.html", label: "MDP" }
   ];
   var BOUTONS_ACTIONS = ["btn-export", "btn-sauvegarde"];
@@ -72,7 +72,7 @@
       try { navigator.serviceWorker.register("/sw.js"); } catch (e) { /* ignore */ }
     }
     try {
-      var VERSION_SITE = "2026.12.24-Q";
+      var VERSION_SITE = "2026.12.24-R";
       var pied = document.querySelector("footer") || document.body;
       var span = document.createElement("span");
       span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";

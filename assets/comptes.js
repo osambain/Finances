@@ -51,6 +51,10 @@
     document.getElementById("btn-annuler").hidden = true;
     document.getElementById("titre-formulaire").textContent = "Nouveau mouvement";
     majChampCible();
+    if (compteOuvert) {
+      var selRe = document.getElementById("mv-compte");
+      if (selRe) selRe.value = compteOuvert;
+    }
   }
 
   function ouvrirFiche(id) {
@@ -237,6 +241,8 @@
     try { window.history.replaceState({}, "", "comptes.html"); } catch (e) { /* fichier local : ignorer */ }
     window.scrollTo({ top: 0, behavior: "smooth" });
     rendreTable();
+    // Préselectionner le compte dans le formulaire (après rendreTable, qui reconstruit les options)
+    viderFormulaire();
   }
 
   function fermerCompte() {
@@ -246,6 +252,8 @@
     if (sectionC) sectionC.hidden = false;
     if (sectionO) sectionO.hidden = true;
     rendreTable();
+    var selFc = document.getElementById("mv-compte");
+    if (selFc) selFc.value = "";
   }
 
   // En-têtes de colonnes : flèche de tri sur la colonne active
