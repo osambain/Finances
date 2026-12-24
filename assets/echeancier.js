@@ -322,9 +322,8 @@
   function remplirComptes() {
     var sel = document.getElementById("ec-compte");
     var selCible = document.getElementById("ec-cible");
-    var options = (window.financesComptes ? window.financesComptes() : []).map(function (c) {
-      return '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>';
-    }).join("");
+    // comptes groupés par type puis classés alphabétiquement
+    var options = window.financesOptionsComptes ? window.financesOptionsComptes("", false) : "";
     sel.innerHTML = '<option value="">— Aucun —</option>' + options;
     selCible.innerHTML = '<option value="">— Choisir —</option>' + options;
     var selFiltre = document.getElementById("filtre-compte");

@@ -141,8 +141,8 @@
   });
 
   function rendre() {
-    // Table des comptes
-    var liste = comptes().slice().sort(function (a, b) {
+    // Table des comptes : par type puis alphabétique (tri partagé)
+    var liste = window.financesComptesTriees ? window.financesComptesTriees() : comptes().slice().sort(function (a, b) {
       var ordre = { courant: 0, epargne: 1, investissement: 2 };
       return (ordre[a.type] || 0) - (ordre[b.type] || 0) || (a.nom < b.nom ? -1 : 1);
     });
@@ -187,7 +187,9 @@
     // Select du formulaire de valorisation
     var sel = document.getElementById("val-compte");
     var courant = sel.value;
-    sel.innerHTML = '<option value="">— Choisir —</option>' + comptes().filter(function (c) { return c.type === "investissement"; }).map(function (c) {
+    sel.innerHTML = '<option value="">— Choisir —</option>' + comptes().filter(function (c) { return c.type === "investissement"; })
+      .sort(function (a, b) { var na = String(a.nom || "").toLowerCase(), nb = String(b.nom || "").toLowerCase(); return na.localeCompare ? na.localeCompare(nb, "fr") : (na < nb ? -1 : 1); })
+      .map(function (c) {
       return '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>';
     }).join("");
     if (courant) sel.value = courant;

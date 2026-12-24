@@ -128,8 +128,8 @@
     el = document.getElementById("kpi-epargne"); if (el) el.textContent = fEuro(s.epargne || 0);
     el = document.getElementById("kpi-patrimoine"); if (el) el.textContent = fEuro((s.courant || 0) + (s.epargne || 0) + (s.investissement || 0));
 
-    // Listes de comptes par famille (courants / livrets / investissements)
-    var liste = comptes();
+    // Listes de comptes par famille (courants / livrets / investissements), alphabétique
+    var liste = window.financesComptesTriees ? window.financesComptesTriees() : comptes();
     function ligneCompte(c, avecTaux, cliquable, deuxSoldes) {
       var solde = soldeCompte(c);
       var aDate = deuxSoldes ? soldeCompte(c, true) : null;

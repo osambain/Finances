@@ -21,7 +21,9 @@
     var sel = document.getElementById("ti-compte");
     if (!sel) return;
     var courant = sel.value;
-    sel.innerHTML = '<option value="">— Aucun —</option>' + comptes().filter(function (c) { return c.type === "investissement"; }).map(function (c) {
+    sel.innerHTML = '<option value="">— Aucun —</option>' + comptes().filter(function (c) { return c.type === "investissement"; })
+      .sort(function (a, b) { var na = String(a.nom || "").toLowerCase(), nb = String(b.nom || "").toLowerCase(); return na.localeCompare ? na.localeCompare(nb, "fr") : (na < nb ? -1 : 1); })
+      .map(function (c) {
       return '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>';
     }).join("");
     if (courant) sel.value = courant;

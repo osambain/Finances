@@ -26,9 +26,8 @@
   function remplirComptes() {
     var selCompte = document.getElementById("mv-compte");
     var selCible = document.getElementById("mv-cible");
-    var options = comptes().map(function (c) {
-      return '<option value="' + esc(c.id) + '">' + esc(c.nom) + (c.banque ? " (" + esc(c.banque) + ")" : "") + '</option>';
-    }).join("");
+    // comptes groupés par type puis classés alphabétiquement
+    var options = window.financesOptionsComptes ? window.financesOptionsComptes("", true) : "";
     selCompte.innerHTML = '<option value="">— Choisir —</option>' + options;
     selCible.innerHTML = '<option value="">— Choisir —</option>' + options;
   }

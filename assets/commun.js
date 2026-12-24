@@ -148,6 +148,34 @@
     return (liste || []).filter(function (x) { return x && x.id && !tombes[x.id]; });
   }
   function comptesListe() { return sansTombes(comptesBruts()); }
+
+  // Comptes triés : par type (courants, épargne, investissements) puis par ordre
+  // alphabétique de nom (accentué, insensible à la casse).
+  var ORDRE_TYPES_COMPTE = { courant: 0, epargne: 1, investissement: 2 };
+  var LIBELLES_TYPES_COMPTE = { courant: "Comptes courants", epargne: "Livrets d'épargne", investissement: "Investissements" };
+  function nomCompte(c) { return String(c.nom || "").toLowerCase(); }
+  function comptesTriees() {
+    return comptesListe().slice().sort(function (a, b) {
+      var ta = ORDRE_TYPES_COMPTE[a.type || "courant"], tb = ORDRE_TYPES_COMPTE[b.type || "courant"];
+      if (ta !== tb) return ta - tb;
+      var na = nomCompte(a), nb = nomCompte(b);
+      return na.localeCompare ? na.localeCompare(nb, "fr") : (na < nb ? -1 : 1);
+    });
+  }
+  // Options de liste déroulante groupées par type de compte (optgroup).
+  function optionsComptes(vide, avecBanque) {
+    var res = '<option value="">' + escapeHtml(vide || "") + '</option>';
+    ["courant", "epargne", "investissement"].forEach(function (t) {
+      var groupe = comptesTriees().filter(function (c) { return (c.type || "courant") === t; });
+      if (!groupe.length) return;
+      res += '<optgroup label="' + escapeHtml(LIBELLES_TYPES_COMPTE[t]) + '">';
+      groupe.forEach(function (c) {
+        res += '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.nom) + (avecBanque && c.banque ? " (" + escapeHtml(c.banque) + ")" : "") + '</option>';
+      });
+      res += '</optgroup>';
+    });
+    return res;
+  }
   function mouvementsListe() { return sansTombes(mouvementsBruts()); }
   function valeursListe() { return sansTombes(valeursBruts()); }
   function titresListe() { return sansTombes(titresBruts()); }
@@ -603,6 +631,8 @@
   window.financesNomConnecte = nomConnecte;
   window.financesDeconnecter = deconnecter;
   window.financesComptes = comptesListe;
+  window.financesComptesTriees = comptesTriees;
+  window.financesOptionsComptes = optionsComptes;
   window.financesMouvements = mouvementsListe;
   window.financesValeurs = valeursListe;
   window.financesTitres = titresListe;
