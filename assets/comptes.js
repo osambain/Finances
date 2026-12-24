@@ -5,7 +5,8 @@
   var CLE = "finances-mouvements";
 
   // Tri et filtres de la vue opérations (mémorisés tant que la page est ouverte)
-  var tri = { cle: "date", sens: 1 };
+  // Par défaut : la plus récente opération en haut.
+  var tri = { cle: "date", sens: -1 };
   var filtre = { texte: "", type: "", pointe: "" };
   var triCompte = { cle: "nom", sens: 1 };
   var LIBELLES_TYPE = { depense: "Dépense", revenu: "Revenu", virement: "Virement" };
@@ -278,7 +279,7 @@
       var ma = a.m, mb = b.m, va, vb;
       if (cle === "date") {
         if (ma.date !== mb.date) return ma.date < mb.date ? -sens : sens;
-        return ma.id < mb.id ? -1 : 1;
+        return (a.idx || 0) - (b.idx || 0); // même date : ordre de saisie (jamais l'id aléatoire)
       }
       if (cle === "montant") { va = a.effet; vb = b.effet; }
       else if (cle === "solde") { va = a.solde; vb = b.solde; }
@@ -286,7 +287,10 @@
       else { va = String(ma.libelle || "").toLowerCase(); vb = String(mb.libelle || "").toLowerCase(); }
       if (va < vb) return -sens;
       if (va > vb) return sens;
-      return 0;
+      // égalité sur la colonne : toujours le même ordre de secours,
+      // du plus récent au plus ancien puis par ordre de saisie
+      if (ma.date !== mb.date) return ma.date < mb.date ? 1 : -1;
+      return (a.idx || 0) - (b.idx || 0);
     });
     return res;
   }
@@ -300,7 +304,7 @@
     liste().forEach(function (m) {
       var e = effetCompte(m, compteOuvert);
       if (e == null) return;
-      items.push({ m: m, effet: e, solde: 0 });
+      items.push({ m: m, effet: e, solde: 0, idx: items.length });
     });
     items.sort(function (a, b) {
       if (a.m.date !== b.m.date) return a.m.date < b.m.date ? -1 : 1;
