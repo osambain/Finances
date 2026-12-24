@@ -171,12 +171,68 @@
     if (dateS == null) return;
     dateS = dateS.trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateS)) { alert("Date invalide (format attendu : 2026-12-25)."); return; }
-    var total = 0;
-    cibles.forEach(function (t) { total += Number(t.versement || 0); });
-    var details = cibles.map(function (t) { return "• " + t.nom + " : " + fEuro(Number(t.versement)); }).join("\n");
-    if (!confirm("Versement de " + fEuro(total) + " réparti sur " + cibles.length + " support" + (cibles.length > 1 ? "s" : "") + " :\n\n" + details + "\n\nOK = enregistrer tout · Annuler = abandonner")) return;
+
+    // Garde anti-doublon : un support déjà versé à cette date est ignoré
+    var plan = cibles.map(function (t) {
+      var deja = (t.achats || []).some(function (a) { return a.date === dateS; });
+      return { t: t, deja: deja };
+    });
+    if (plan.every(function (p) { return p.deja; })) {
+      alert("Tous les supports ont déjà reçu leur versement le " + fDate(dateS) + ".\nRien à faire (double versement évité).\n\nPour ajouter un versement supplémentaire, utilisez ✎ Acheter sur chaque support.");
+      return;
+    }
+
+    // Regroupement par compte d'investissement : total à débiter de la source
+    var parCompte = {};
+    plan.forEach(function (p) {
+      if (p.deja) return;
+      var idc = p.t.compte || "";
+      if (!parCompte[idc]) parCompte[idc] = 0;
+      parCompte[idc] += Number(p.t.versement || 0);
+    });
+
+    // Compte à débiter : déduit du virement programmé dans l'Échéancier vers ce compte,
+    // sinon demandé (nom exact). Vide = pas de virement enregistré.
+    var echeances = window.financesEcheances ? window.financesEcheances() : [];
+    function sourcePour(idCompte) {
+      for (var i = 0; i < echeances.length; i++) {
+        var e = echeances[i];
+        if (e.type === "virement" && e.compteCible === idCompte && e.compte) return e.compte;
+      }
+      return "";
+    }
+    var debits = [];
+    Object.keys(parCompte).forEach(function (idc) {
+      if (!idc) return; // supports non rattachés : pas de virement possible
+      var cible = compteParId(idc);
+      var src = sourcePour(idc);
+      if (!src) {
+        var noms = comptes().map(function (c) { return c.nom; }).join(", ");
+        var rep = prompt("COMPTE À DÉBITER pour « " + (cible ? cible.nom : idc) + " » (" + fEuro(Math.round(parCompte[idc] * 100) / 100) + ")\n\nComptes disponibles : " + noms + "\n\nTapez le nom exact du compte à débiter (vide = ne pas enregistrer de virement) :", "");
+        if (rep == null) rep = "";
+        rep = rep.trim().toLowerCase();
+        comptes().forEach(function (c) { if (c.nom.toLowerCase() === rep) src = c.id; });
+      }
+      debits.push({ cible: idc, source: src, total: Math.round(parCompte[idc] * 100) / 100 });
+    });
+
+    var aFaire = plan.filter(function (p) { return !p.deja; });
+    var totalGlobal = 0;
+    debits.forEach(function (d) { totalGlobal += d.total; });
+    var details = plan.map(function (p) {
+      return "• " + p.t.nom + " : " + fEuro(Number(p.t.versement)) + (p.deja ? " (déjà versé le " + fDate(dateS) + " — ignoré)" : "");
+    }).join("\n");
+    var lignesVir = debits.map(function (d) {
+      var cs = d.source ? compteParId(d.source) : null, cc = compteParId(d.cible);
+      if (!d.source) return "⚠ " + (cc ? cc.nom : d.cible) + " : aucun compte à débiter — le virement ne sera PAS enregistré";
+      return "Virement : " + (cs ? cs.nom : "?") + " → " + (cc ? cc.nom : "?") + " : " + fEuro(d.total);
+    }).join("\n");
+    if (!confirm("Versement de " + fEuro(totalGlobal) + " réparti sur " + aFaire.length + " support" + (aFaire.length > 1 ? "s" : "") + " :\n\n" + details + "\n\n" + lignesVir + "\n\nOK = enregistrer tout · Annuler = abandonner")) return;
+
     var loc = liste();
-    loc.forEach(function (t) {
+    plan.forEach(function (p) {
+      if (p.deja) return;
+      var t = p.t;
       var m = Number(t.versement || 0);
       if (m <= 0) return;
       var q = Number(t.quantite || 0), pru = Number(t.pru || 0), cours = Number(t.cours || 0);
@@ -198,6 +254,33 @@
       }
       t.dateCours = dateS;
     });
+
+    // Virements correspondants dans les Mouvements (anti-doublon par id déterministe)
+    var mvtListe = (window.financesMouvements ? window.financesMouvements() : []).slice();
+    debits.forEach(function (d) {
+      if (!d.source) return;
+      var idFixe = "rep-" + d.cible + "-" + dateS;
+      for (var i = 0; i < mvtListe.length; i++) {
+        var m = mvtListe[i];
+        if (m.id === idFixe) return; // déjà enregistré
+        // doublon d'un autre format (ex. créé par l'Échéancier) : même jour, même sens, même montant
+        if (m.type === "virement" && m.date === dateS && m.compte === d.source && m.compteCible === d.cible && Number(m.montant) === d.total) return;
+      }
+      var cc = compteParId(d.cible);
+      mvtListe.push({
+        id: idFixe,
+        date: dateS,
+        compte: d.source,
+        type: "virement",
+        categorie: "Épargne",
+        libelle: "Répartition mensuelle — " + (cc ? cc.nom : ""),
+        montant: d.total,
+        compteCible: d.cible,
+        pointe: true
+      });
+    });
+    window.financesEnregistrer("finances-mouvements", mvtListe);
+
     window.financesEnregistrer(CLE, loc);
     viderFormulaire();
     rendreTable();
