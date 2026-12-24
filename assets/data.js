@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-24T11:12:48.500Z",
+  "dateMaj": "2026-12-24T11:28:47.288Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -45,7 +45,7 @@ window.FINANCES = {
       "nom": "Compte Pro",
       "type": "courant",
       "banque": "Boursobank",
-      "soldeInitial": 2848.49,
+      "soldeInitial": 2858.49,
       "taux": 0
     },
     {
@@ -274,6 +274,56 @@ window.FINANCES = {
       "montant": 1416.85,
       "compteCible": "",
       "pointe": true
+    },
+    {
+      "id": "ec-fmy0ozyqehr6cyl-202701",
+      "date": "2027-01-01",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "virement",
+      "categorie": "",
+      "libelle": "Virement programmé — Crédit Immo",
+      "montant": 450,
+      "compteCible": "fmy0lus9pnofdqt"
+    },
+    {
+      "id": "ec-fmy0p4zxfqzvbt6-202701",
+      "date": "2027-01-01",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "virement",
+      "categorie": "",
+      "libelle": "Virement programmé — Crédit Immo",
+      "montant": 470,
+      "compteCible": "fmy0lus9pnofdqt"
+    },
+    {
+      "id": "ec-fmy0par0ae7kvv7-202701",
+      "date": "2027-01-10",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "virement",
+      "categorie": "",
+      "libelle": "Virement programmé — Livret A",
+      "montant": 50,
+      "compteCible": "fmy0ofuwsjp1tqf"
+    },
+    {
+      "id": "ec-fmy0p87otl30n4u-202701",
+      "date": "2027-01-13",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "depense",
+      "categorie": "",
+      "libelle": "Récurrent — Mobile",
+      "montant": 5.69,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy0p94dbt6lbap-202701",
+      "date": "2027-01-28",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Récurrent — Mobile",
+      "montant": 8.69,
+      "compteCible": ""
     }
   ],
   "valeurs": [],
@@ -508,10 +558,17 @@ window.FINANCES = {
       "categorie": "opcvm",
       "compte": "fmy0m54i639zzgu",
       "versement": 54,
-      "quantite": 51.51,
-      "pru": 135,
+      "quantite": 51.8414,
+      "pru": 135.18,
       "cours": 162.93,
-      "dateCours": "2026-12-17"
+      "dateCours": "2027-01-10",
+      "achats": [
+        {
+          "date": "2027-01-10",
+          "quantite": 0.3314,
+          "prix": 162.93
+        }
+      ]
     },
     {
       "id": "fmxxez5at4nxzrr",
@@ -520,10 +577,17 @@ window.FINANCES = {
       "categorie": "opcvm",
       "compte": "fmy0m54i639zzgu",
       "versement": 6,
-      "quantite": 10.18,
-      "pru": 45,
+      "quantite": 10.2457,
+      "pru": 45.3,
       "cours": 91.27,
-      "dateCours": "2026-12-17"
+      "dateCours": "2027-01-10",
+      "achats": [
+        {
+          "date": "2027-01-10",
+          "quantite": 0.0657,
+          "prix": 91.27
+        }
+      ]
     },
     {
       "id": "fmxxf0tahqa3130",
@@ -532,10 +596,17 @@ window.FINANCES = {
       "categorie": "opcvm",
       "compte": "fmy0m54i639zzgu",
       "versement": 22.5,
-      "quantite": 32.07,
-      "pru": 102,
+      "quantite": 32.2735,
+      "pru": 102.05,
       "cours": 110.57,
-      "dateCours": "2026-12-17"
+      "dateCours": "2027-01-10",
+      "achats": [
+        {
+          "date": "2027-01-10",
+          "quantite": 0.2035,
+          "prix": 110.57
+        }
+      ]
     },
     {
       "id": "fmxxf3p1z6jxihz",
@@ -544,10 +615,17 @@ window.FINANCES = {
       "categorie": "opcvm",
       "compte": "fmy0m54i639zzgu",
       "versement": 15,
-      "quantite": 19.23,
-      "pru": 108,
+      "quantite": 19.3569,
+      "pru": 108.07,
       "cours": 118.18,
-      "dateCours": "2026-12-17"
+      "dateCours": "2027-01-10",
+      "achats": [
+        {
+          "date": "2027-01-10",
+          "quantite": 0.1269,
+          "prix": 118.18
+        }
+      ]
     },
     {
       "id": "fmxxf5wcl8zov36",
@@ -556,10 +634,17 @@ window.FINANCES = {
       "categorie": "opcvm",
       "compte": "fmy0m54i639zzgu",
       "versement": 22.5,
-      "quantite": 5.56,
-      "pru": 626,
+      "quantite": 5.5956,
+      "pru": 626.04,
       "cours": 632.46,
-      "dateCours": "2026-12-17"
+      "dateCours": "2027-01-10",
+      "achats": [
+        {
+          "date": "2027-01-10",
+          "quantite": 0.0356,
+          "prix": 632.46
+        }
+      ]
     },
     {
       "id": "fmxxf6zu7wn65r9",
@@ -568,10 +653,17 @@ window.FINANCES = {
       "categorie": "opcvm",
       "compte": "fmy0m54i639zzgu",
       "versement": 15,
-      "quantite": 21.03,
-      "pru": 107,
+      "quantite": 21.1682,
+      "pru": 107.01,
       "cours": 108.53,
-      "dateCours": "2026-12-17"
+      "dateCours": "2027-01-10",
+      "achats": [
+        {
+          "date": "2027-01-10",
+          "quantite": 0.1382,
+          "prix": 108.53
+        }
+      ]
     },
     {
       "id": "fmy0n9fyn1qfv22",
@@ -581,9 +673,16 @@ window.FINANCES = {
       "compte": "fmy0m54i639zzgu",
       "versement": 15,
       "quantite": 1,
-      "pru": 2188,
-      "cours": 2277,
-      "dateCours": "2026-12-23"
+      "pru": 2203,
+      "cours": 2292,
+      "dateCours": "2027-01-10",
+      "achats": [
+        {
+          "date": "2027-01-10",
+          "quantite": 1,
+          "prix": 15
+        }
+      ]
     }
   ],
   "echeances": [
@@ -750,6 +849,18 @@ window.FINANCES = {
       "categorie": "",
       "compte": "fmy0p23e2vw6sa1",
       "compteCible": "fmy0ofuwsjp1tqf"
+    },
+    {
+      "id": "fmy1ha8wjf2dlid",
+      "libelle": "Free",
+      "type": "depense",
+      "montant": 2,
+      "periodicite": "mensuel",
+      "jour": 30,
+      "debut": "2027-01",
+      "categorie": "Abonnements",
+      "compte": "fmxx5kvxjhiffy1",
+      "compteCible": ""
     }
   ],
   "suppr": []
