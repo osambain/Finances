@@ -4,6 +4,12 @@
   var fEuro = window.financesFormaterEuro, fDate = window.financesFormaterDate, esc = window.financesEscapeHtml;
   var CLE = "finances-mouvements";
 
+  // Tri et filtres de la vue opérations (mémorisés tant que la page est ouverte)
+  var tri = { cle: "date", sens: 1 };
+  var filtre = { texte: "", type: "", pointe: "" };
+  var triCompte = { cle: "nom", sens: 1 };
+  var LIBELLES_TYPE = { depense: "Dépense", revenu: "Revenu", virement: "Virement" };
+
   var form = document.getElementById("form-mouvement");
   var tbody = document.getElementById("tbody-mouvements");
 
@@ -173,24 +179,40 @@
     return Math.round(s * 100) / 100;
   }
 
+  function nonPointeDe(c) {
+    var np = 0, nb = 0;
+    liste().forEach(function (m) {
+      if (m.pointe) return;
+      var e = effetCompte(m, c.id);
+      if (e != null) { np += e; nb++; }
+    });
+    return { montant: Math.round(np * 100) / 100, nb: nb };
+  }
+
   function rendreComptes() {
     var corps = document.getElementById("tbody-comptes-mv");
     if (!corps) return;
-    corps.innerHTML = comptes().map(function (c) {
+    var trie = comptes().slice().sort(function (a, b) {
+      var va, vb;
+      if (triCompte.cle === "solde") { va = valeurCompte(a); vb = valeurCompte(b); }
+      else if (triCompte.cle === "nonpointe") { va = nonPointeDe(a).montant; vb = nonPointeDe(b).montant; }
+      else if (triCompte.cle === "banque") { va = String(a.banque || "").toLowerCase(); vb = String(b.banque || "").toLowerCase(); }
+      else { va = String(a.nom || "").toLowerCase(); vb = String(b.nom || "").toLowerCase(); }
+      if (va < vb) return -triCompte.sens;
+      if (va > vb) return triCompte.sens;
+      return 0;
+    });
+    corps.innerHTML = trie.map(function (c) {
       var s = valeurCompte(c);
-      var np = 0, nb = 0;
-      liste().forEach(function (m) {
-        if (m.pointe) return;
-        var e = effetCompte(m, c.id);
-        if (e != null) { np += e; nb++; }
-      });
+      var np = nonPointeDe(c);
       return '<tr data-compte="' + esc(c.id) + '" style="cursor:pointer" title="Voir les opérations de ce compte">' +
         '<td>' + esc(c.nom) + '</td>' +
         '<td>' + esc(c.banque || "—") + '</td>' +
         '<td style="text-align:right"><strong>' + fEuro(s) + '</strong></td>' +
-        '<td style="text-align:right;color:' + (np < 0 ? "#dc2626" : "#475569") + '">' + (nb ? window.financesFormaterMontant(Math.round(np * 100) / 100) + ' <span style="font-size:.7rem">(' + nb + ')</span>' : "—") + '</td>' +
+        '<td style="text-align:right;color:' + (np.montant < 0 ? "#dc2626" : "#475569") + '">' + (np.nb ? window.financesFormaterMontant(np.montant) + ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : "—") + '</td>' +
         '</tr>';
     }).join("") || '<tr><td colspan="4" class="vide">Aucun compte — créez-en sur la page « Comptes &amp; livrets ».</td></tr>';
+    majEntetes("data-tri-compte", triCompte, { nom: "Nom", banque: "Banque", solde: "Solde", nonpointe: "Non pointé" });
   }
 
   function ouvrirCompte(id) {
@@ -214,21 +236,72 @@
     rendreTable();
   }
 
+  // En-têtes de colonnes : flèche de tri sur la colonne active
+  function majEntetes(attr, etat, libelles) {
+    var ths = document.querySelectorAll("th[" + attr + "]");
+    Array.prototype.forEach.call(ths, function (th) {
+      var cle = th.getAttribute(attr);
+      var texte = libelles[cle] || "";
+      if (etat.cle === cle) texte += etat.sens === 1 ? " ▲" : " ▼";
+      th.textContent = texte;
+    });
+  }
+
+  // Filtre (recherche / type / pointage) puis tri (colonne cliquée)
+  // items = [{ m: mouvement, effet: nombre, solde: solde après l'opération }]
+  function trierFiltrer(items, etatTri, filtres) {
+    var res = items.filter(function (it) {
+      var m = it.m;
+      if (filtres.type && m.type !== filtres.type) return false;
+      if (filtres.pointe === "pointe" && !m.pointe) return false;
+      if (filtres.pointe === "non" && m.pointe) return false;
+      if (filtres.texte) {
+        var texte = ((m.libelle || "") + " " + (m.categorie || "")).toLowerCase();
+        if (texte.indexOf(filtres.texte.toLowerCase()) === -1) return false;
+      }
+      return true;
+    });
+    var cle = etatTri.cle, sens = etatTri.sens;
+    res.sort(function (a, b) {
+      var ma = a.m, mb = b.m, va, vb;
+      if (cle === "date") {
+        if (ma.date !== mb.date) return ma.date < mb.date ? -sens : sens;
+        return ma.id < mb.id ? -1 : 1;
+      }
+      if (cle === "montant") { va = a.effet; vb = b.effet; }
+      else if (cle === "solde") { va = a.solde; vb = b.solde; }
+      else if (cle === "type") { va = LIBELLES_TYPE[ma.type] || ""; vb = LIBELLES_TYPE[mb.type] || ""; }
+      else { va = String(ma.libelle || "").toLowerCase(); vb = String(mb.libelle || "").toLowerCase(); }
+      if (va < vb) return -sens;
+      if (va > vb) return sens;
+      return 0;
+    });
+    return res;
+  }
+
   function rendreOperations() {
     var c = compteParId(compteOuvert);
     var titre = document.getElementById("titre-operations");
     if (titre) titre.textContent = c ? c.nom + (c.banque ? " — " + c.banque : "") : "Opérations";
-    var rows = liste().filter(function (m) { return effetCompte(m, compteOuvert) != null; })
-      .sort(function (a, b) {
-        if (a.date !== b.date) return a.date < b.date ? -1 : 1; // ordre chronologique
-        return (a.id < b.id ? -1 : 1);
-      });
-    var cumul = Number((c && c.soldeInitial) || 0);
-    var totalPointe = 0, totalNonPointe = 0;
-    tbody.innerHTML = rows.map(function (m) {
+    // ordre chronologique complet : effet et solde après chaque opération
+    var items = [];
+    liste().forEach(function (m) {
       var e = effetCompte(m, compteOuvert);
-      cumul = Math.round((cumul + e) * 100) / 100;
-      if (m.pointe) totalPointe += e; else totalNonPointe += e;
+      if (e == null) return;
+      items.push({ m: m, effet: e, solde: 0 });
+    });
+    items.sort(function (a, b) {
+      if (a.m.date !== b.m.date) return a.m.date < b.m.date ? -1 : 1;
+      return (a.m.id < b.m.id ? -1 : 1);
+    });
+    var cumul = Number((c && c.soldeInitial) || 0);
+    items.forEach(function (it) {
+      cumul = Math.round((cumul + it.effet) * 100) / 100;
+      it.solde = cumul;
+    });
+    items = trierFiltrer(items, tri, filtre);
+    tbody.innerHTML = items.map(function (it) {
+      var m = it.m, e = it.effet, solde = it.solde;
       var badge = m.type === "depense" ? ["Dépense", "badge-depense"] : (m.type === "revenu" ? ["Revenu", "badge-revenu"] : ["Virement", "badge-virement"]);
       var c2 = m.type === "virement" ? compteParId(m.compteCible) : null;
       var direction = "";
@@ -240,18 +313,11 @@
         '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
         '<td style="' + stylePointe + '">' + esc(m.libelle || "—") + direction + (m.categorie ? '<br><span style="opacity:.6;font-size:.8rem">' + esc(m.categorie) + '</span>' : "") + '</td>' +
         '<td style="text-align:right;color:' + (e < 0 ? "#dc2626" : "#15803d") + '"><strong>' + window.financesFormaterMontant(e) + '</strong></td>' +
-        '<td style="text-align:right;color:' + (cumul < 0 ? "#dc2626" : "#0a7d51") + '"><strong>' + fEuro(cumul) + '</strong></td>' +
-        '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(m.id) + '">\ud83d\uddd1</button></td>' +
+        '<td style="text-align:right;color:' + (solde < 0 ? "#dc2626" : "#0a7d51") + '"><strong>' + fEuro(solde) + '</strong></td>' +
+        '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(m.id) + '">🗑</button></td>' +
         '</tr>';
-    }).join("") || '<tr><td colspan="7" class="vide">Aucune opération sur ce compte.</td></tr>';
-    var tot = document.getElementById("totaux-compte");
-    if (tot) {
-      var solde = Math.round((totalPointe + totalNonPointe) * 100) / 100;
-      tot.innerHTML = 'Pointé : <strong style="color:#0a7d51">' + fEuro(Math.round(totalPointe * 100) / 100) + '</strong>' +
-        ' · Non pointé : <strong style="color:' + (totalNonPointe < 0 ? "#dc2626" : "#475569") + '">' + window.financesFormaterMontant(Math.round(totalNonPointe * 100) / 100) + '</strong>' +
-        ' · Solde (tout pointé) : <strong>' + fEuro(solde) + '</strong>' +
-        ' <span style="opacity:.7">· ' + rows.length + ' opération' + (rows.length > 1 ? "s" : "") + '</span>';
-    }
+    }).join("") || '<tr><td colspan="7" class="vide">' + (filtre.texte || filtre.type || filtre.pointe ? "Aucune opération ne correspond aux filtres." : "Aucune opération sur ce compte.") + '</td></tr>';
+    majEntetes("data-tri", tri, { date: "Date", type: "Type", libelle: "Libellé", montant: "Montant", solde: "Solde après" });
   }
 
   function rendreTable() {
@@ -285,6 +351,39 @@
       rendreTable();
     }
   });
+
+  // Tri : clic sur les en-têtes de colonnes
+  var tableOps = document.getElementById("table-operations");
+  if (tableOps) tableOps.addEventListener("click", function (e) {
+    var th = e.target.closest ? e.target.closest("th[data-tri]") : null;
+    if (!th) return;
+    var cle = th.getAttribute("data-tri");
+    if (tri.cle === cle) tri.sens = -tri.sens;
+    else { tri.cle = cle; tri.sens = 1; }
+    rendreTable();
+  });
+  var tableCpt = document.getElementById("table-comptes-mv");
+  if (tableCpt) tableCpt.addEventListener("click", function (e) {
+    var th = e.target.closest ? e.target.closest("th[data-tri-compte]") : null;
+    if (!th) return;
+    var cle = th.getAttribute("data-tri-compte");
+    if (triCompte.cle === cle) triCompte.sens = -triCompte.sens;
+    else { triCompte.cle = cle; triCompte.sens = 1; }
+    rendreTable();
+  });
+
+  // Filtres des opérations
+  function brancherFiltre(id, prop) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener(el.tagName === "INPUT" ? "input" : "change", function () {
+      filtre[prop] = el.value;
+      rendreTable();
+    });
+  }
+  brancherFiltre("filtre-recherche", "texte");
+  brancherFiltre("filtre-type", "type");
+  brancherFiltre("filtre-pointe", "pointe");
 
   window.demarrerApresConnexion = function () {
     var nom = document.getElementById("nom-visiteur");

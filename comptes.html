@@ -6,7 +6,7 @@
   <title>Finances — Comptes</title>
   <meta name="description" content="Enregistrement des dépenses, revenus et virements.">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="assets/styles.css?v=4">
+  <link rel="stylesheet" href="assets/styles.css?v=5">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -90,27 +90,41 @@
     <section class="panneau" id="section-comptes">
       <h2>Mes comptes</h2>
       <div style="overflow-x:auto">
-        <table class="table-evenements">
-          <thead><tr><th>Nom</th><th>Banque</th><th class="num">Solde</th><th class="num">Non pointé</th></tr></thead>
+        <table class="table-evenements" id="table-comptes-mv">
+          <thead><tr><th data-tri-compte="nom">Nom</th><th data-tri-compte="banque">Banque</th><th class="num" data-tri-compte="solde">Solde</th><th class="num" data-tri-compte="nonpointe">Non pointé</th></tr></thead>
           <tbody id="tbody-comptes-mv"></tbody>
         </table>
       </div>
-      <p class="aide">Cliquez sur un compte pour voir toutes ses opérations (pointées et non pointées).</p>
+      <p class="aide">Cliquez sur un compte pour voir toutes ses opérations (pointées et non pointées) · cliquez sur un titre de colonne pour trier.</p>
     </section>
 
     <section class="panneau" id="section-operations" hidden>
       <h2 id="titre-operations">Opérations</h2>
-      <p id="totaux-compte" class="aide" style="font-size:.95rem"></p>
       <div class="champ-ligne" style="margin-bottom:.6rem">
         <button type="button" id="btn-retour-comptes" class="btn btn-secondaire">← Retour aux comptes</button>
         <button type="button" id="btn-tout-pointer" class="btn btn-secondaire" title="Pointer toutes les opérations non pointées de ce compte">✓ Tout pointer</button>
       </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem">
+        <input type="search" id="filtre-recherche" placeholder="Filtrer (libellé, catégorie)…" style="flex:1;min-width:170px;padding:.45rem .6rem;border:1px solid #d1d5db;border-radius:8px">
+        <select id="filtre-type" style="padding:.45rem .5rem;border:1px solid #d1d5db;border-radius:8px">
+          <option value="">Tous les types</option>
+          <option value="depense">Dépenses</option>
+          <option value="revenu">Revenus</option>
+          <option value="virement">Virements</option>
+        </select>
+        <select id="filtre-pointe" style="padding:.45rem .5rem;border:1px solid #d1d5db;border-radius:8px">
+          <option value="">Pointées et non pointées</option>
+          <option value="non">Non pointées</option>
+          <option value="pointe">Pointées</option>
+        </select>
+      </div>
       <div style="overflow-x:auto">
-        <table class="table-evenements">
-          <thead><tr><th title="Pointer">✓</th><th>Date</th><th>Type</th><th>Libellé</th><th class="num">Montant</th><th class="num">Solde après</th><th></th></tr></thead>
+        <table class="table-evenements" id="table-operations">
+          <thead><tr><th title="Pointer">✓</th><th data-tri="date">Date</th><th data-tri="type">Type</th><th data-tri="libelle">Libellé</th><th class="num" data-tri="montant">Montant</th><th class="num" data-tri="solde">Solde après</th><th></th></tr></thead>
           <tbody id="tbody-mouvements"></tbody>
         </table>
       </div>
+      <p class="aide">Cliquez sur un titre de colonne (Date, Type, Libellé, Montant, Solde après) pour trier — recliquez pour inverser l'ordre.</p>
     </section>
   </main>
 
@@ -121,6 +135,6 @@
   <script src="assets/commun.js?v=3"></script>
   <script src="assets/auto-publie.js?v=1"></script>
   <script src="assets/nav.js?v=4"></script>
-  <script src="assets/comptes.js?v=4"></script>
+  <script src="assets/comptes.js?v=5"></script>
 </body>
 </html>
