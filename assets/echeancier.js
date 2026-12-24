@@ -8,6 +8,60 @@
   var form = document.getElementById("form-echeance");
   var tbody = document.getElementById("tbody-echeances");
 
+  // Tri et filtres de la liste des échéances
+  var LIBELLES_TYPE = { depense: "Dépense", revenu: "Revenu", virement: "Virement" };
+  var tri = { cle: "prochaine", sens: 1 };
+  var filtre = { texte: "", type: "", compte: "" };
+
+  function compteLabel(e) {
+    if (e.type === "virement") {
+      var cDep = compteParId(e.compte), cArr = compteParId(e.compteCible);
+      return (cDep ? cDep.nom : "?") + " → " + (cArr ? cArr.nom : "?");
+    }
+    var c = compteParId(e.compte);
+    return c ? c.nom : "—";
+  }
+
+  // En-têtes de colonnes : flèche de tri sur la colonne active
+  function majEntetes(attr, etat, libelles) {
+    var ths = document.querySelectorAll("th[" + attr + "]");
+    Array.prototype.forEach.call(ths, function (th) {
+      var cle = th.getAttribute(attr);
+      var texte = libelles[cle] || "";
+      if (etat.cle === cle) texte += etat.sens === 1 ? " ▲" : " ▼";
+      th.textContent = texte;
+    });
+  }
+
+  // Filtre (recherche / type / compte) puis tri (colonne cliquée)
+  // items = [{ e: échéance, prochaine: Date, compte: libellé du compte }]
+  function trierFiltrerEcheances(items, etatTri, filtres) {
+    var res = items.filter(function (it) {
+      var e = it.e;
+      if (filtres.type && e.type !== filtres.type) return false;
+      if (filtres.compte && e.compte !== filtres.compte && e.compteCible !== filtres.compte) return false;
+      if (filtres.texte) {
+        var texte = ((e.libelle || "") + " " + (e.categorie || "") + " " + it.compte).toLowerCase();
+        if (texte.indexOf(filtres.texte.toLowerCase()) === -1) return false;
+      }
+      return true;
+    });
+    var cle = etatTri.cle, sens = etatTri.sens;
+    res.sort(function (a, b) {
+      var va, vb;
+      if (cle === "montant") { va = Number(a.e.montant || 0); vb = Number(b.e.montant || 0); }
+      else if (cle === "prochaine") { va = a.prochaine.getTime(); vb = b.prochaine.getTime(); }
+      else if (cle === "type") { va = LIBELLES_TYPE[a.e.type] || ""; vb = LIBELLES_TYPE[b.e.type] || ""; }
+      else if (cle === "periodicite") { va = LIBELLE_PERIODE[a.e.periodicite] || ""; vb = LIBELLE_PERIODE[b.e.periodicite] || ""; }
+      else if (cle === "compte") { va = String(a.compte).toLowerCase(); vb = String(b.compte).toLowerCase(); }
+      else { va = String(a.e.libelle || "").toLowerCase(); vb = String(b.e.libelle || "").toLowerCase(); }
+      if (va < vb) return -sens;
+      if (va > vb) return sens;
+      return 0;
+    });
+    return res;
+  }
+
   function liste() { return window.financesEcheances ? window.financesEcheances() : []; }
   function compteParId(id) {
     var res = null;
@@ -193,6 +247,12 @@
     }).join("");
     sel.innerHTML = '<option value="">— Aucun —</option>' + options;
     selCible.innerHTML = '<option value="">— Choisir —</option>' + options;
+    var selFiltre = document.getElementById("filtre-compte");
+    if (selFiltre) {
+      var garde = selFiltre.value;
+      selFiltre.innerHTML = '<option value="">Tous les comptes</option>' + options;
+      selFiltre.value = garde;
+    }
   }
 
   function majChampCible() {
@@ -293,33 +353,27 @@
   function rendreTable() {
     var auj = new Date();
     var faites = lireFaites();
-    var avecDates = liste().map(function (e) {
+    var items = liste().map(function (e) {
       var d = prochaineEcheance(e, auj);
-      return { e: e, prochaine: d };
+      return { e: e, prochaine: d, compte: compteLabel(e) };
     });
-    avecDates.sort(function (a, b) { return a.prochaine - b.prochaine; });
 
     var totalDep = 0, totalRev = 0, totalVir = 0;
-    avecDates.forEach(function (x) {
+    items.forEach(function (x) {
       var eq = equivalentMensuel(x.e);
       if (x.e.type === "virement") totalVir += eq;
       else if (x.e.type === "revenu") totalRev += eq;
       else totalDep += eq;
     });
 
-    tbody.innerHTML = avecDates.map(function (x) {
+    var vue = trierFiltrerEcheances(items, tri, filtre);
+    tbody.innerHTML = vue.map(function (x) {
       var e = x.e, d = x.prochaine;
       var badge = e.type === "virement" ? ["Virement", "badge-virement"] : (e.type === "revenu" ? ["Revenu", "badge-revenu"] : ["Dépense", "badge-depense"]);
-      var infosCompte = "";
-      if (e.type === "virement") {
-        var cDep = compteParId(e.compte), cArr = compteParId(e.compteCible);
-        infosCompte = '<br><span style="font-size:.68rem;color:#64748b">' + esc(cDep ? cDep.nom : "?") + ' → ' + esc(cArr ? cArr.nom : "?") + '</span>';
-      } else if (e.categorie) {
-        infosCompte = '<br><span style="font-size:.68rem;color:#64748b">' + esc(e.categorie) + '</span>';
-      }
+      var infosLibelle = e.categorie ? '<br><span style="font-size:.68rem;color:#64748b">' + esc(e.categorie) + '</span>' : "";
       var joursRestants = Math.round((d - new Date(auj.getFullYear(), auj.getMonth(), auj.getDate())) / 86400000);
       var quand = fDate(d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2)) +
-        (joursRestants === 0 ? " <strong>(aujourd'hui)</strong>" : " <span style=\"font-size:.68rem;color:#64748b\">dans " + joursRestants + " j</span>");
+        (joursRestants === 0 ? " <strong>(aujourd'hui)</strong>" : ' <span style="font-size:.68rem;color:#64748b">dans ' + joursRestants + ' j</span>');
       var cycle = cycleActuel(e, auj);
       var fait = faites[e.id] === cycle;
       var etat = fait
@@ -327,8 +381,9 @@
         : (joursRestants <= 0 ? '<span class="statut statut-attente">À faire</span>' : '<span class="statut statut-facture">À venir</span>');
       var btnFait = fait ? "" : ' <button type="button" class="btn-secondaire" data-action="fait" data-id="' + esc(e.id) + '" title="Marquer cette échéance comme payée/reçue">✓ Fait</button>';
       return '<tr>' +
-        '<td><strong>' + esc(e.libelle) + '</strong>' + infosCompte + '</td>' +
+        '<td><strong>' + esc(e.libelle) + '</strong>' + infosLibelle + '</td>' +
         '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
+        '<td style="font-size:.85rem">' + esc(x.compte) + '</td>' +
         '<td style="text-align:right"><strong>' + fEuro(e.montant) + '</strong>' +
         (e.periodicite !== "mensuel" ? '<br><span style="font-size:.68rem;color:#64748b">≈ ' + fEuro(Math.round(equivalentMensuel(e) * 100) / 100) + ' / mois</span>' : "") + '</td>' +
         '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#64748b">le ' + e.jour + '</span></td>' +
@@ -337,7 +392,8 @@
         '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(e.id) + '" title="Modifier">✎</button> ' +
         '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(e.id) + '" title="Supprimer">🗑</button></td>' +
         '</tr>';
-    }).join("") || '<tr><td colspan="7" class="vide">Aucune opération récurrente — ajoutez votre loyer, vos abonnements, vos impôts…</td></tr>';
+    }).join("") || '<tr><td colspan="8" class="vide">' + (filtre.texte || filtre.type || filtre.compte ? "Aucune échéance ne correspond aux filtres." : "Aucune opération récurrente — ajoutez votre loyer, vos abonnements, vos impôts…") + '</td></tr>';
+    majEntetes("data-tri", tri, { libelle: "Libellé", type: "Type", compte: "Compte", montant: "Montant", periodicite: "Périodicité", prochaine: "Prochaine échéance" });
 
     var elDep = document.getElementById("kpi-charges");
     var elRev = document.getElementById("kpi-revenus");
@@ -352,6 +408,30 @@
       elNet.style.color = net >= 0 ? "#0a7d51" : "#dc2626";
     }
   }
+
+  // Tri : clic sur les en-têtes de colonnes
+  var tableEc = document.getElementById("table-echeances");
+  if (tableEc) tableEc.addEventListener("click", function (e) {
+    var th = e.target.closest ? e.target.closest("th[data-tri]") : null;
+    if (!th) return;
+    var cle = th.getAttribute("data-tri");
+    if (tri.cle === cle) tri.sens = -tri.sens;
+    else { tri.cle = cle; tri.sens = 1; }
+    rendreTable();
+  });
+
+  // Filtres des échéances
+  function brancherFiltre(id, prop) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener(el.tagName === "INPUT" ? "input" : "change", function () {
+      filtre[prop] = el.value;
+      rendreTable();
+    });
+  }
+  brancherFiltre("filtre-recherche", "texte");
+  brancherFiltre("filtre-type", "type");
+  brancherFiltre("filtre-compte", "compte");
 
   window.demarrerApresConnexion = function () {
     var nom = document.getElementById("nom-visiteur");

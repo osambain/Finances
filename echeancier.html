@@ -6,7 +6,7 @@
   <title>Finances — Échéancier</title>
   <meta name="description" content="Suivi des opérations récurrentes : loyer, abonnements, impôts, salaires…">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="assets/styles.css?v=4">
+  <link rel="stylesheet" href="assets/styles.css?v=5">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -33,30 +33,13 @@
 
   <main>
     <section class="panneau">
-      <h2>Récurrence mensuelle</h2>
-      <div class="kpi-grille">
-        <div class="kpi kpi-attente"><div class="libelle">Charges récurrentes / mois</div><div class="valeur" id="kpi-charges">—</div></div>
-        <div class="kpi kpi-vert"><div class="libelle">Revenus récurrents / mois</div><div class="valeur" id="kpi-revenus">—</div></div>
-        <div class="kpi"><div class="libelle">Virements programmés / mois</div><div class="valeur" id="kpi-virements">—</div></div>
-        <div class="kpi kpi-salaire"><div class="libelle">Reste récurrent / mois</div><div class="valeur" id="kpi-net">—</div></div>
-      </div>
-      <p class="aide">Les échéances trimestrielles et annuelles sont comptées « lissées » sur le mois (montant ÷ 3 ou ÷ 12) pour donner une vision stable.</p>
-      <div style="overflow-x:auto">
-        <table class="table-evenements">
-          <thead><tr><th>Libellé</th><th>Type</th><th>Montant</th><th>Périodicité</th><th>Prochaine échéance</th><th>Ce cycle</th><th></th></tr></thead>
-          <tbody id="tbody-echeances"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="panneau">
       <h2 id="titre-formulaire">Nouvelle opération récurrente</h2>
       <p class="aide">Exemples : Loyer (dépense, mensuelle, le 5), Salaire (revenu, mensuelle, le 28), Impôts (dépense, annuelle, le 15 juin), Abonnement téléphonique…</p>
-      <form id="form-echeance" autocomplete="off">
+      <form id="form-echeance" class="form-grille" autocomplete="off">
         <input type="hidden" id="ec-id">
         <div class="champ">
           <label for="ec-libelle">Libellé</label>
-          <input type="text" id="ec-libelle" placeholder="Ex. Loyer, Netflix, Salaire…" required>
+          <input type="text" id="ec-libelle" placeholder="Ex. Loyer, Netflix…" required>
         </div>
         <div class="champ">
           <label for="ec-type">Type</label>
@@ -116,6 +99,36 @@
         </div>
       </form>
     </section>
+
+    <section class="panneau">
+      <h2>Récurrence mensuelle</h2>
+      <div class="kpi-grille">
+        <div class="kpi kpi-attente"><div class="libelle">Charges récurrentes / mois</div><div class="valeur" id="kpi-charges">—</div></div>
+        <div class="kpi kpi-vert"><div class="libelle">Revenus récurrents / mois</div><div class="valeur" id="kpi-revenus">—</div></div>
+        <div class="kpi"><div class="libelle">Virements programmés / mois</div><div class="valeur" id="kpi-virements">—</div></div>
+        <div class="kpi kpi-salaire"><div class="libelle">Reste récurrent / mois</div><div class="valeur" id="kpi-net">—</div></div>
+      </div>
+      <p class="aide">Les échéances trimestrielles et annuelles sont comptées « lissées » sur le mois (montant ÷ 3 ou ÷ 12) pour donner une vision stable.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem">
+        <input type="search" id="filtre-recherche" placeholder="Filtrer (libellé, catégorie, compte)…" style="flex:1;min-width:170px;padding:.45rem .6rem;border:1px solid #d1d5db;border-radius:8px">
+        <select id="filtre-type" style="padding:.45rem .5rem;border:1px solid #d1d5db;border-radius:8px">
+          <option value="">Tous les types</option>
+          <option value="depense">Dépenses</option>
+          <option value="revenu">Revenus</option>
+          <option value="virement">Virements</option>
+        </select>
+        <select id="filtre-compte" style="padding:.45rem .5rem;border:1px solid #d1d5db;border-radius:8px">
+          <option value="">Tous les comptes</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="table-evenements" id="table-echeances">
+          <thead><tr><th data-tri="libelle">Libellé</th><th data-tri="type">Type</th><th data-tri="compte">Compte</th><th class="num" data-tri="montant">Montant</th><th data-tri="periodicite">Périodicité</th><th data-tri="prochaine">Prochaine échéance</th><th>Ce cycle</th><th></th></tr></thead>
+          <tbody id="tbody-echeances"></tbody>
+        </table>
+      </div>
+      <p class="aide">Cliquez sur un titre de colonne (Libellé, Type, Compte, Montant, Périodicité, Prochaine échéance) pour trier — recliquez pour inverser l'ordre.</p>
+    </section>
   </main>
 
   <footer class="site"></footer>
@@ -125,6 +138,6 @@
   <script src="assets/commun.js?v=3"></script>
   <script src="assets/auto-publie.js?v=1"></script>
   <script src="assets/nav.js?v=4"></script>
-  <script src="assets/echeancier.js?v=4"></script>
+  <script src="assets/echeancier.js?v=5"></script>
 </body>
 </html>
