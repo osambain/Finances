@@ -307,13 +307,20 @@
     });
     items.sort(function (a, b) {
       if (a.m.date !== b.m.date) return a.m.date < b.m.date ? -1 : 1;
-      return (a.m.id < b.m.id ? -1 : 1);
+      return (a.idx || 0) - (b.idx || 0); // même date : ordre de saisie (cohérent avec l'affichage)
     });
     var cumul = Number((c && c.soldeInitial) || 0);
     items.forEach(function (it) {
       cumul = Math.round((cumul + it.effet) * 100) / 100;
       it.solde = cumul;
     });
+    // rappel du solde du compte : à date (pointées) et prévu (tout compris)
+    var infos = document.getElementById("infos-solde-compte");
+    if (infos) {
+      var aDate = Number((c && c.soldeInitial) || 0);
+      items.forEach(function (it) { if (it.m.pointe) aDate = Math.round((aDate + it.effet) * 100) / 100; });
+      infos.innerHTML = "Solde à date (pointées ✓) : <strong>" + fEuro(aDate) + "</strong> · Solde prévu (tout compris) : <strong>" + fEuro(cumul) + "</strong>";
+    }
     items = trierFiltrer(items, tri, filtre);
     tbody.innerHTML = items.map(function (it) {
       var m = it.m, e = it.effet, solde = it.solde;

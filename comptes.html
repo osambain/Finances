@@ -115,6 +115,7 @@
 
     <section class="panneau" id="section-operations" hidden>
       <h2 id="titre-operations">Opérations</h2>
+      <p class="aide" id="infos-solde-compte"></p>
       <div class="champ-ligne" style="margin-bottom:.6rem">
         <button type="button" id="btn-retour-comptes" class="btn btn-secondaire">← Retour aux comptes</button>
         <button type="button" id="btn-tout-pointer" class="btn btn-secondaire" title="Pointer toutes les opérations non pointées de ce compte">✓ Tout pointer</button>
@@ -139,7 +140,7 @@
           <tbody id="tbody-mouvements"></tbody>
         </table>
       </div>
-      <p class="aide">Cliquez sur un titre de colonne (Date, Type, Libellé, Montant, Solde après) pour trier — recliquez pour inverser l'ordre.</p>
+      <p class="aide">La liste va de la plus récente (en haut) à la plus ancienne : la première ligne « Solde après » est le solde final du compte ; en descendant, on remonte dans le temps. « Solde après » = solde du compte une fois l'opération de la ligne passée (c'est pour cela qu'entre deux lignes le solde évolue à l'inverse du sens de lecture).</p>
     </section>
   </main>
 
@@ -150,6 +151,6 @@
   <script src="assets/commun.js?v=7"></script>
   <script src="assets/auto-publie.js?v=1"></script>
   <script src="assets/nav.js?v=4"></script>
-  <script src="assets/comptes.js?v=9"></script>
+  <script src="assets/comptes.js?v=10"></script>
 </body>
 </html>
