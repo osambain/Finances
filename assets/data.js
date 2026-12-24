@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-23T22:37:50.988Z",
+  "dateMaj": "2026-12-24T11:12:48.500Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -263,6 +263,17 @@ window.FINANCES = {
       "libelle": "SFR",
       "montant": 10.67,
       "compteCible": ""
+    },
+    {
+      "id": "fmy1gpn5non98ow",
+      "date": "2026-12-24",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "revenu",
+      "categorie": "Salaire",
+      "libelle": "Netkin",
+      "montant": 1416.85,
+      "compteCible": "",
+      "pointe": true
     }
   ],
   "valeurs": [],
@@ -568,6 +579,7 @@ window.FINANCES = {
       "nom": "Fond Euro",
       "categorie": "fonds-euros",
       "compte": "fmy0m54i639zzgu",
+      "versement": 15,
       "quantite": 1,
       "pru": 2188,
       "cours": 2277,
