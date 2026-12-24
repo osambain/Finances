@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-24T11:31:02.814Z",
+  "dateMaj": "2026-12-24T11:31:38.051Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -919,6 +919,18 @@ window.FINANCES = {
       "jour": 7,
       "debut": "2027-01",
       "categorie": "Abonnements",
+      "compte": "fmxx5kvxjhiffy1",
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1hdwnn03564y",
+      "libelle": "Mutuelle",
+      "type": "depense",
+      "montant": 165.41,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "debut": "2027-01",
+      "categorie": "Santé",
       "compte": "fmxx5kvxjhiffy1",
       "compteCible": ""
     }
