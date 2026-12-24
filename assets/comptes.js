@@ -201,7 +201,7 @@
       '<td>' + esc(c.nom) + '</td>' +
       '<td>' + esc(c.banque || "—") + '</td>' +
       '<td style="text-align:right"><strong>' + fEuro(s) + '</strong></td>' +
-      '<td style="text-align:right;color:' + (np.montant < 0 ? "#dc2626" : "#475569") + '">' + (np.nb ? window.financesFormaterMontant(np.montant) + ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : "—") + '</td>' +
+      '<td style="text-align:right;color:' + (np.montant < 0 ? "#f87171" : "#97a6b6") + '">' + (np.nb ? window.financesFormaterMontant(np.montant) + ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : "—") + '</td>' +
       '</tr>';
   }
 
@@ -344,8 +344,8 @@
         '<td style="' + stylePointe + '">' + fDate(m.date) + '</td>' +
         '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
         '<td style="' + stylePointe + '">' + esc(m.libelle || "—") + direction + (m.categorie ? '<br><span style="opacity:.6;font-size:.8rem">' + esc(m.categorie) + '</span>' : "") + '</td>' +
-        '<td style="text-align:right;color:' + (e < 0 ? "#dc2626" : "#15803d") + '"><strong>' + window.financesFormaterMontant(e) + '</strong></td>' +
-        '<td style="text-align:right;color:' + (solde < 0 ? "#dc2626" : "#0a7d51") + '"><strong>' + fEuro(solde) + '</strong></td>' +
+        '<td style="text-align:right;color:' + (e < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + window.financesFormaterMontant(e) + '</strong></td>' +
+        '<td style="text-align:right;color:' + (solde < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + fEuro(solde) + '</strong></td>' +
         '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(m.id) + '">🗑</button></td>' +
         '</tr>';
     }).join("") || '<tr><td colspan="7" class="vide">' + (filtre.texte || filtre.type || filtre.pointe ? "Aucune opération ne correspond aux filtres." : "Aucune opération sur ce compte.") + '</td></tr>';

@@ -104,8 +104,8 @@
     // grille
     for (var g = 1; g <= 4; g++) {
       var vv = maxV * g / 4, yy = y(vv).toFixed(1);
-      svg += '<line x1="' + marge + '" y1="' + yy + '" x2="' + (W - marge) + '" y2="' + yy + '" stroke="#e2e8f0"></line>' +
-        '<text x="' + (marge - 6) + '" y="' + (Number(yy) + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + Math.round(vv / 100) / 10 + 'k</text>';
+      svg += '<line x1="' + marge + '" y1="' + yy + '" x2="' + (W - marge) + '" y2="' + yy + '" stroke="#223041"></line>' +
+        '<text x="' + (marge - 6) + '" y="' + (Number(yy) + 4) + '" text-anchor="end" font-size="11" fill="#8296aa">' + Math.round(vv / 100) / 10 + 'k</text>';
     }
     svg += '<line x1="' + marge + '" y1="' + y(0) + '" x2="' + (W - marge) + '" y2="' + y(0) + '" stroke="#94a3b8" stroke-width="1.4"></line>';
     donnees.forEach(function (d, i) {
@@ -114,7 +114,7 @@
       var cx = x0 + bande / 2;
       if (d.rev > 0) svg += '<rect x="' + (cx - bw - 2).toFixed(1) + '" y="' + y(d.rev).toFixed(1) + '" width="' + bw + '" height="' + (y(0) - y(d.rev)).toFixed(1) + '" fill="#49FFA5" stroke="#0a7d51" stroke-width="1" opacity="0.95" rx="2"></rect>';
       if (d.dep > 0) svg += '<rect x="' + (cx + 2).toFixed(1) + '" y="' + y(d.dep).toFixed(1) + '" width="' + bw + '" height="' + (y(0) - y(d.dep)).toFixed(1) + '" fill="#dc2626" opacity="0.8" rx="2"></rect>';
-      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#64748b">' + d.label + '</text>';
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#8296aa">' + d.label + '</text>';
     });
     svg += '</svg>';
     el.innerHTML = '<div class="legende-courbes"><span><span class="trait" style="background:#49FFA5"></span>Revenus</span>' +
@@ -137,7 +137,7 @@
       var attributs = cliquable ? ' data-compte="' + esc(c.id) + '" title="Voir les mouvements de ce compte" style="cursor:pointer"' : '';
       return '<tr' + attributs + '><td>' + esc(c.nom) + '</td><td>' + esc(c.banque || "—") + '</td>' +
         (avecTaux ? '<td style="text-align:right">' + (c.taux ? Number(c.taux) + " %" : "—") + '</td>' : "") +
-        (avecTaux ? '<td style="text-align:right;color:#0a7d51">' + (interets != null ? fEuro(interets) : "—") + '</td>' : "") +
+        (avecTaux ? '<td style="text-align:right;color:#49FFA5">' + (interets != null ? fEuro(interets) : "—") + '</td>' : "") +
         (deuxSoldes
           ? '<td style="text-align:right"><strong>' + fEuro(aDate) + '</strong></td>' +
             '<td style="text-align:right">' + fEuro(solde) + '</td></tr>'

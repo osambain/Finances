@@ -502,10 +502,10 @@
     tbody.innerHTML = vue.map(function (x) {
       var e = x.e, d = x.prochaine;
       var badge = e.type === "virement" ? ["Virement", "badge-virement"] : (e.type === "revenu" ? ["Revenu", "badge-revenu"] : ["Dépense", "badge-depense"]);
-      var infosLibelle = e.categorie ? '<br><span style="font-size:.68rem;color:#64748b">' + esc(e.categorie) + '</span>' : "";
+      var infosLibelle = e.categorie ? '<br><span style="font-size:.68rem;color:#8296aa">' + esc(e.categorie) + '</span>' : "";
       var joursRestants = Math.round((d - new Date(auj.getFullYear(), auj.getMonth(), auj.getDate())) / 86400000);
       var quand = fDate(d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2)) +
-        (joursRestants === 0 ? " <strong>(aujourd'hui)</strong>" : ' <span style="font-size:.68rem;color:#64748b">dans ' + joursRestants + ' j</span>');
+        (joursRestants === 0 ? " <strong>(aujourd'hui)</strong>" : ' <span style="font-size:.68rem;color:#8296aa">dans ' + joursRestants + ' j</span>');
       var cycle = cycleActuel(e, auj);
       var fait = faites[e.id] === cycle;
       var etat = fait
@@ -517,8 +517,8 @@
         '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
         '<td style="font-size:.85rem">' + esc(x.compte) + '</td>' +
         '<td style="text-align:right"><strong>' + fEuro(e.montant) + '</strong>' +
-        (e.periodicite !== "mensuel" ? '<br><span style="font-size:.68rem;color:#64748b">≈ ' + fEuro(Math.round(equivalentMensuel(e) * 100) / 100) + ' / mois</span>' : "") + '</td>' +
-        '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#64748b">le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span></td>' +
+        (e.periodicite !== "mensuel" ? '<br><span style="font-size:.68rem;color:#8296aa">≈ ' + fEuro(Math.round(equivalentMensuel(e) * 100) / 100) + ' / mois</span>' : "") + '</td>' +
+        '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#8296aa">le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span></td>' +
         '<td>' + quand + '</td>' +
         '<td>' + etat + btnFait + '</td>' +
         '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(e.id) + '" title="Modifier">✎</button> ' +
@@ -537,7 +537,7 @@
     if (elNet) {
       var net = Math.round((totalRev - totalDep) * 100) / 100;
       elNet.textContent = window.financesFormaterMontant(net);
-      elNet.style.color = net >= 0 ? "#0a7d51" : "#dc2626";
+      elNet.style.color = net >= 0 ? "#49FFA5" : "#f87171";
     }
   }
 

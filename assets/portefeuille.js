@@ -373,19 +373,19 @@
       var valeur = q * v, investi = q * p, pmv = valeur - investi;
       totalValeur += valeur; totalInvesti += investi;
       var pmvPct = investi > 0 ? (pmv / investi) * 100 : 0;
-      var couleurPmv = pmv > 0 ? "#15803d" : (pmv < 0 ? "#dc2626" : "#64748b");
+      var couleurPmv = pmv > 0 ? "#49FFA5" : (pmv < 0 ? "#f87171" : "#8296aa");
       var signePct = pmvPct > 0 ? "+" : "";
       var cat = LIBELLES_CATEGORIE[t.categorie] || t.categorie || "";
       var code = t.isin ? '<strong>' + esc(t.isin) + '</strong><br>' : '';
       var cp = t.compte ? compteParId(t.compte) : null;
-      var mensuel = Number(t.versement || 0) > 0 ? '<br><span style="font-size:.68rem;color:#0a7d51">→ ' + fEuro(Number(t.versement)) + ' / mois</span>' : '';
-      var rattachement = cp ? '<br><span style="font-size:.68rem;color:#0a7d51">rattaché à ' + esc(cp.nom) + '</span>' : '';
-      var nbAchats = (t.achats && t.achats.length) ? '<br><span style="font-size:.68rem;color:#64748b">' + t.achats.length + ' achat' + (t.achats.length > 1 ? "s" : "") + ' enregistré' + (t.achats.length > 1 ? "s" : "") + '</span>' : '';
+      var mensuel = Number(t.versement || 0) > 0 ? '<br><span style="font-size:.68rem;color:#49FFA5">→ ' + fEuro(Number(t.versement)) + ' / mois</span>' : '';
+      var rattachement = cp ? '<br><span style="font-size:.68rem;color:#49FFA5">rattaché à ' + esc(cp.nom) + '</span>' : '';
+      var nbAchats = (t.achats && t.achats.length) ? '<br><span style="font-size:.68rem;color:#8296aa">' + t.achats.length + ' achat' + (t.achats.length > 1 ? "s" : "") + ' enregistré' + (t.achats.length > 1 ? "s" : "") + '</span>' : '';
       return '<tr>' +
-        '<td>' + code + '<span style="color:#475569">' + esc(t.nom) + '</span>' + nbAchats + mensuel + rattachement + '<br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
+        '<td>' + code + '<span style="color:#97a6b6">' + esc(t.nom) + '</span>' + nbAchats + mensuel + rattachement + '<br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
         '<td style="text-align:right">' + String(q).replace(".", ",") + '</td>' +
         '<td style="text-align:right">' + fEuro(p) + '</td>' +
-        '<td style="text-align:right">' + fEuro(v) + '<br><span style="font-size:.68rem;color:#64748b">' + fDate(t.dateCours || "") + '</span></td>' +
+        '<td style="text-align:right">' + fEuro(v) + '<br><span style="font-size:.68rem;color:#8296aa">' + fDate(t.dateCours || "") + '</span></td>' +
         '<td style="text-align:right"><strong>' + fEuro(valeur) + '</strong></td>' +
         '<td style="text-align:right;color:' + couleurPmv + '"><strong>' + window.financesFormaterMontant(pmv) + '</strong><br><span style="font-size:.68rem">' + signePct + pmvPct.toFixed(2).replace(".", ",") + ' %</span></td>' +
         '<td class="actions"><button type="button" class="btn-secondaire" data-action="achat" data-id="' + esc(t.id) + '" title="Enregistrer un achat (quantité et prix de revient recalculés)">+ Achat</button> ' +
@@ -397,9 +397,9 @@
     var pmvTotale = totalValeur - totalInvesti;
     var pmvPctTotale = totalInvesti > 0 ? (pmvTotale / totalInvesti) * 100 : 0;
     tfoot.innerHTML = listeTriee.length
-      ? '<tr style="font-weight:700;background:#f8fafc"><td>TOTAL (' + listeTriee.length + ' titre' + (listeTriee.length > 1 ? "s" : "") + ')</td><td></td><td></td><td></td>' +
+      ? '<tr style="font-weight:700;background:#161e27"><td>TOTAL (' + listeTriee.length + ' titre' + (listeTriee.length > 1 ? "s" : "") + ')</td><td></td><td></td><td></td>' +
         '<td style="text-align:right">' + fEuro(totalValeur) + '</td>' +
-        '<td style="text-align:right;color:' + (pmvTotale >= 0 ? "#15803d" : "#dc2626") + '">' + window.financesFormaterMontant(pmvTotale) + '<br><span style="font-size:.68rem">' + (pmvPctTotale > 0 ? "+" : "") + pmvPctTotale.toFixed(2).replace(".", ",") + ' %</span></td>' +
+        '<td style="text-align:right;color:' + (pmvTotale >= 0 ? "#49FFA5" : "#f87171") + '">' + window.financesFormaterMontant(pmvTotale) + '<br><span style="font-size:.68rem">' + (pmvPctTotale > 0 ? "+" : "") + pmvPctTotale.toFixed(2).replace(".", ",") + ' %</span></td>' +
         '<td></td></tr>'
       : "";
     var elValeur = document.getElementById("kpi-valeur");
@@ -416,7 +416,7 @@
     if (infoR && nbMensuels > 0) infoR.textContent = fEuro(Math.round(totalMensuel * 100) / 100) + " / mois répartis sur " + nbMensuels + " support" + (nbMensuels > 1 ? "s" : "");
     if (elPmv) {
       elPmv.textContent = window.financesFormaterMontant(pmvTotale) + " (" + (pmvPctTotale > 0 ? "+" : "") + pmvPctTotale.toFixed(2).replace(".", ",") + " %)";
-      elPmv.style.color = pmvTotale > 0 ? "#15803d" : (pmvTotale < 0 ? "#dc2626" : "");
+      elPmv.style.color = pmvTotale > 0 ? "#49FFA5" : (pmvTotale < 0 ? "#f87171" : "");
       var box = document.getElementById("kpi-pmv-box");
       if (box) box.className = "kpi " + (pmvTotale > 0 ? "kpi-vert" : (pmvTotale < 0 ? "kpi-attente" : ""));
     }
@@ -499,7 +499,7 @@
       if (i % pas === 0 || dernier) {
         balises.push('<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + nom + '</text>');
       }
-      balises.push('<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.valeur).toFixed(1) + '" r="2.6" fill="#0a7d51"/>');
+      balises.push('<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.valeur).toFixed(1) + '" r="2.6" fill="#05070a" stroke="#49FFA5" stroke-width="1.5"/>');
     });
     zone.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="Évolution de la valeur du portefeuille">' +
