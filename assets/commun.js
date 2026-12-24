@@ -354,8 +354,9 @@
     return maj;
   }
 
-  // ----- Fusion depuis GitHub (avant publication) -----
+  // ----- Fusion depuis GitHub (au démarrage et avant publication) -----
   function fusionnerDepuisGitHub() {
+    var aRafraichi = false;
     return fetch("https://api.github.com/repos/" + REPO + "/contents/assets/data.js", { headers: { "Accept": "application/vnd.github+json" } })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); })
       .then(function (rep) {
@@ -386,7 +387,7 @@
         // cours actualisés par le robot : la version en ligne prime si sa date de cours est plus récente
         var locTitres = lireJson(CLE_TITRES, null);
         if (!(locTitres && locTitres.length !== undefined)) locTitres = (donnees().titres || []);
-        if (coursPlusRecent(locTitres, live.titres)) ecrireJson(CLE_TITRES, locTitres);
+        if (coursPlusRecent(locTitres, live.titres)) { ecrireJson(CLE_TITRES, locTitres); aRafraichi = true; }
         // visiteurs : noms présents en ligne mais pas localement
         (live.visiteurs || []).forEach(function (v) {
           if (!v || !v.nom || tombes["v:" + v.nom]) return;
@@ -397,7 +398,8 @@
         });
         // mouvements locaux qui n'existaient qu'ici : rien à faire (déjà en local)
       })
-      .catch(function () { /* hors ligne : on publiera la copie locale */ });
+      .then(function () { return aRafraichi; })
+      .catch(function () { return false; /* hors ligne : on publiera la copie locale */ });
   }
 
   // ----- Garde anti-écrasement -----
@@ -598,6 +600,12 @@
     var lien = document.getElementById("lien-deconnexion");
     if (lien) lien.addEventListener("click", function (e) { e.preventDefault(); deconnecter(); });
     if (connecte && window.demarrerApresConnexion) window.demarrerApresConnexion();
+    // Valeurs du portefeuille : récupération des cours actualisés par le robot, puis ré-affichage
+    if (connecte && window.financesFusionnerDepuisGitHub) {
+      window.financesFusionnerDepuisGitHub().then(function (rafraichi) {
+        if (rafraichi && window.demarrerApresConnexion) window.demarrerApresConnexion();
+      }).catch(function () {});
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);
   else auDemarrage();

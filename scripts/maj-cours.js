@@ -221,6 +221,7 @@ async function coursBoursorama(isin) {
   }
 
   if (maj > 0 || cibles.some(t => t.symboleYahoo)) {
+    data.dateMaj = new Date().toISOString(); // horodatage affiché sur le site
     ecrireDonnees(data);
     console.log("data.js mis à jour (" + maj + " cours, " + tauxChange + " hors € ignorés, " + echecs + " échecs)");
   } else {
