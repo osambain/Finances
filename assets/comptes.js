@@ -193,9 +193,15 @@
     return { montant: Math.round(np * 100) / 100, nb: nb };
   }
 
+  // Solde à date = solde initial + mouvements pointés uniquement
+  function soldeADateDe(c) {
+    if (c.type === "investissement") return valeurCompte(c);
+    return Math.round((valeurCompte(c) - nonPointeDe(c).montant) * 100) / 100;
+  }
+
   // Ligne d'un compte dans les listes (cliquable → opérations du compte)
   function ligneCompteMv(c) {
-    var s = valeurCompte(c);
+    var s = soldeADateDe(c);
     var np = nonPointeDe(c);
     return '<tr data-compte="' + esc(c.id) + '" style="cursor:pointer" title="Voir les opérations de ce compte">' +
       '<td>' + esc(c.nom) + '</td>' +
@@ -214,7 +220,7 @@
     ];
     var trie = comptes().slice().sort(function (a, b) {
       var va, vb;
-      if (triCompte.cle === "solde") { va = valeurCompte(a); vb = valeurCompte(b); }
+      if (triCompte.cle === "solde") { va = soldeADateDe(a); vb = soldeADateDe(b); }
       else if (triCompte.cle === "nonpointe") { va = nonPointeDe(a).montant; vb = nonPointeDe(b).montant; }
       else if (triCompte.cle === "banque") { va = String(a.banque || "").toLowerCase(); vb = String(b.banque || "").toLowerCase(); }
       else { va = String(a.nom || "").toLowerCase(); vb = String(b.nom || "").toLowerCase(); }
@@ -228,7 +234,7 @@
       var items = trie.filter(function (c) { return (c.type || "courant") === g.type; });
       corps.innerHTML = items.map(ligneCompteMv).join("") || '<tr><td colspan="4" class="vide">' + g.vide + '</td></tr>';
     });
-    majEntetes("data-tri-compte", triCompte, { nom: "Nom", banque: "Banque", solde: "Solde", nonpointe: "Non pointé" });
+    majEntetes("data-tri-compte", triCompte, { nom: "Nom", banque: "Banque", solde: "Solde", nonpointe: "Prévisionnel" });
   }
 
   function ouvrirCompte(id) {
