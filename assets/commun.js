@@ -16,6 +16,7 @@
   var CLE_VALEURS = "finances-valeurs";
   var CLE_TITRES = "finances-titres";      // portefeuille (codes ISIN)
   var CLE_ECHEANCES = "finances-echeances"; // opérations récurrentes
+  var CLE_HISTORIQUE = "finances-historique"; // relevés de valeur du portefeuille
   var CLE_VISITEURS = "finances-visiteurs";
   var CLE_SUPPR = "finances-suppr";
   var CLE_SUPPR_QUAND = "finances-suppr-quand";
@@ -95,6 +96,10 @@
     var loc = lireJson(CLE_ECHEANCES, null);
     return (loc && loc.length !== undefined) ? loc : (donnees().echeances || []);
   }
+  function historiqueBruts() {
+    var loc = lireJson(CLE_HISTORIQUE, null);
+    return (loc && loc.length !== undefined) ? loc : (donnees().historique || []);
+  }
   function visiteursBruts() {
     var loc = lireJson(CLE_VISITEURS, null);
     var pub = donnees().visiteurs || [];
@@ -147,6 +152,7 @@
   function valeursListe() { return sansTombes(valeursBruts()); }
   function titresListe() { return sansTombes(titresBruts()); }
   function echeancesListe() { return sansTombes(echeancesBruts()); }
+  function historiqueListe() { return historiqueBruts(); }
   function visiteursListe() {
     var tombes = tombeSuppr();
     return visiteursBruts().filter(function (v) { return v && v.nom && !tombes["v:" + v.nom]; });
@@ -321,6 +327,7 @@
       valeurs: valeursListe(),
       titres: titresListe(),
       echeances: echeancesListe(),
+      historique: historiqueListe(),
       suppr: (function () {
         var union = {};
         (donnees().suppr || []).forEach(function (k) { union[k] = true; });
@@ -352,6 +359,25 @@
       }
     });
     return maj;
+  }
+
+  // Historique de la valeur du portefeuille : union par date ; un relevé saisi
+  // à la main (source "manuel") reste prioritaire sur le relevé automatique du robot.
+  function fusionnerHistorique(local, live) {
+    var res = (local && local.length !== undefined) ? local.slice() : [];
+    var parDate = {};
+    res.forEach(function (h) { if (h && h.date) parDate[h.date] = h; });
+    (live || []).forEach(function (h) {
+      if (!h || !h.date) return;
+      var loc = parDate[h.date];
+      if (!loc) { res.push(h); parDate[h.date] = h; }
+      else if (loc.source !== "manuel" && h.source === "manuel") {
+        loc.valeur = h.valeur;
+        loc.source = "manuel";
+      }
+    });
+    res.sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : (String(a.date) > String(b.date) ? 1 : 0); });
+    return res;
   }
 
   // ----- Fusion depuis GitHub (au démarrage et avant publication) -----
@@ -388,6 +414,13 @@
         var locTitres = lireJson(CLE_TITRES, null);
         if (!(locTitres && locTitres.length !== undefined)) locTitres = (donnees().titres || []);
         if (coursPlusRecent(locTitres, live.titres)) { ecrireJson(CLE_TITRES, locTitres); aRafraichi = true; }
+        // relevés de valeur du portefeuille (graphique)
+        var histLoc = lireJson(CLE_HISTORIQUE, null);
+        if (!(histLoc && histLoc.length !== undefined)) histLoc = (donnees().historique || []);
+        var histFusion = fusionnerHistorique(histLoc, live.historique);
+        if (histFusion.length && JSON.stringify(histFusion) !== JSON.stringify(histLoc)) {
+          ecrireJson(CLE_HISTORIQUE, histFusion);
+        }
         // visiteurs : noms présents en ligne mais pas localement
         (live.visiteurs || []).forEach(function (v) {
           if (!v || !v.nom || tombes["v:" + v.nom]) return;
@@ -427,6 +460,8 @@
           // publication après un passage du robot : on ne régresse pas les cours du portefeuille
           if (cle === "titres") coursPlusRecent(local.titres, live.titres);
         });
+        // relevés de valeur du portefeuille : union + priorité au relevé manuel
+        local.historique = fusionnerHistorique(local.historique, live.historique);
         var nomsLocal = {};
         (local.visiteurs || []).forEach(function (v) { if (v && v.nom) nomsLocal[slugVisiteur(v.nom)] = true; });
         (live.visiteurs || []).forEach(function (v) {
@@ -572,6 +607,7 @@
   window.financesValeurs = valeursListe;
   window.financesTitres = titresListe;
   window.financesEcheances = echeancesListe;
+  window.financesHistorique = historiqueListe;
   window.financesVisiteurs = visiteursListe;
   window.financesFormaterEuro = formaterEuro;
   window.financesFormaterMontant = formaterMontant;

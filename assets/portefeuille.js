@@ -420,12 +420,138 @@
     }
   }
 
+  // ----- Évolution de la valeur du portefeuille (graphique + relevés) -----
+  function historique() {
+    return window.financesHistorique ? window.financesHistorique() : [];
+  }
+
+  function rendreReleves() {
+    var corps = document.getElementById("tbody-releves");
+    if (!corps) return;
+    var manuels = historique().filter(function (h) { return h && h.source === "manuel"; });
+    manuels.sort(function (a, b) { return String(b.date) > String(a.date) ? -1 : 1; });
+    if (!manuels.length) {
+      corps.innerHTML = '<tr><td colspan="3" class="vide">Aucun relevé saisi à la main pour l\'instant.</td></tr>';
+      return;
+    }
+    corps.innerHTML = manuels.map(function (h) {
+      return '<tr><td>' + window.financesFormaterDate(h.date) + '</td>' +
+        '<td class="num">' + window.financesFormaterEuro(h.valeur) + '</td>' +
+        '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer-releve" data-date="' + h.date + '" title="Supprimer ce relevé">\uD83D\uDDD1</button></td></tr>';
+    }).join("");
+  }
+
+  var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+  function rendreGraphique() {
+    var zone = document.getElementById("graphique-portefeuille");
+    if (!zone) return;
+    var hist = historique().slice().sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
+    if (!hist.length) {
+      zone.innerHTML = '<p class="aide">Aucun relevé pour l\'instant — la courbe démarrera avec les premiers relevés (automatiques chaque jour, ou saisis à la main ci-dessus).</p>';
+      return;
+    }
+    var auj = new Date();
+    var aujISO = auj.getFullYear() + "-" + String(auj.getMonth() + 1).padStart(2, "0") + "-" + String(auj.getDate()).padStart(2, "0");
+    // points : chaque lundi depuis le premier lundi de 2026 (05/01/2026), avec la
+    // dernière valeur connue à cette date (interpolation par palier)
+    var points = [];
+    var idx = 0;
+    for (var d = new Date(2026, 0, 5); d <= auj; d.setDate(d.getDate() + 7)) {
+      var iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      while (idx < hist.length && String(hist[idx].date) <= iso) idx++;
+      if (idx > 0) points.push({ date: iso, valeur: Number(hist[idx - 1].valeur) });
+    }
+    if (hist.length && String(hist[hist.length - 1].date) > aujISO) {
+      points.push({ date: String(hist[hist.length - 1].date), valeur: Number(hist[hist.length - 1].valeur) });
+    } else if (hist.length && (!points.length || String(hist[hist.length - 1].date) > points[points.length - 1].date)) {
+      points.push({ date: String(hist[hist.length - 1].date), valeur: Number(hist[hist.length - 1].valeur) });
+    }
+    if (!points.length) {
+      zone.innerHTML = '<p class="aide">Aucun relevé pour l\'instant — la courbe démarrera avec les premiers relevés (automatiques chaque jour, ou saisis à la main ci-dessus).</p>';
+      return;
+    }
+    if (points.length === 1) points.push({ date: points[0].date, valeur: points[0].valeur });
+    // échelle
+    var W = 660, H = 280, mg = 64, md = 16, mh = 18, mb = 30;
+    var vmin = Infinity, vmax = -Infinity;
+    points.forEach(function (p) { if (p.valeur < vmin) vmin = p.valeur; if (p.valeur > vmax) vmax = p.valeur; });
+    var span = Math.max(vmax - vmin, vmax * 0.08);
+    vmin = Math.max(0, vmin - span * 0.08);
+    vmax = vmax + span * 0.08;
+    var lg = W - mg - md, ht = H - mh - mb;
+    function x(i) { return mg + (lg * i) / (points.length - 1); }
+    function y(v) { return mh + ht - (ht * (v - vmin)) / (vmax - vmin); }
+    var balises = [];
+    for (var g = 0; g <= 4; g++) {
+      var vv = vmin + ((vmax - vmin) * g) / 4;
+      var yy = y(vv);
+      balises.push('<line x1="' + mg + '" y1="' + yy + '" x2="' + (W - md) + '" y2="' + yy + '" stroke="rgba(148,163,184,.25)" stroke-width="1"/>');
+      balises.push('<text x="' + (mg - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + (vv / 1000).toFixed(1).replace(".", ",") + ' k€</text>');
+    }
+    var chemin = points.map(function (p, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.valeur).toFixed(1); }).join(" ");
+    var pas = Math.ceil(points.length / 12);
+    points.forEach(function (p, i) {
+      var nom = MOIS_COURTS[Number(p.date.slice(5, 7)) - 1] + " " + p.date.slice(2, 4);
+      var dernier = i === points.length - 1;
+      if (i % pas === 0 || dernier) {
+        balises.push('<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + nom + '</text>');
+      }
+      balises.push('<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.valeur).toFixed(1) + '" r="2.6" fill="#0a7d51"/>');
+    });
+    zone.innerHTML =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="Évolution de la valeur du portefeuille">' +
+      '<path d="' + chemin + '" fill="none" stroke="#49FFA5" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
+      balises.join("") + '</svg>' +
+      '<div class="legende-courbes"><span class="trait" style="background:#49FFA5"></span> Valeur du portefeuille (point = un lundi)</div>';
+  }
+
+  (function installerReleves() {
+    var form = document.getElementById("form-releve");
+    if (form) {
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!window.financesAdminOk || !window.financesAdminOk()) return;
+        var elDate = document.getElementById("rel-date");
+        var elVal = document.getElementById("rel-valeur");
+        var dateS = (elDate.value || "").trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateS)) { alert("Merci de choisir une date valide."); return; }
+        var val = window.financesParserMontant(elVal.value);
+        if (!(val > 0)) { alert("Merci de saisir une valeur totale positive."); return; }
+        var liste = historique().filter(function (h) { return h && h.date !== dateS; });
+        liste.push({ date: dateS, valeur: Math.round(val * 100) / 100, source: "manuel" });
+        liste.sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
+        window.financesEnregistrer("finances-historique", liste);
+        elVal.value = "";
+        rendreReleves();
+        rendreGraphique();
+      });
+    }
+    var corps = document.getElementById("tbody-releves");
+    if (corps) {
+      corps.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-action='supprimer-releve']");
+        if (!btn) return;
+        if (!window.confirm("Supprimer ce relevé ?")) return;
+        var dateS = btn.getAttribute("data-date");
+        var liste = historique().filter(function (h) { return h && h.date !== dateS; });
+        window.financesEnregistrer("finances-historique", liste);
+        rendreReleves();
+        rendreGraphique();
+      });
+    }
+  })();
+
   window.demarrerApresConnexion = function () {
     var nom = document.getElementById("nom-visiteur");
     if (nom && window.financesNomConnecte && window.financesNomConnecte()) { nom.textContent = window.financesNomConnecte() + " · "; nom.hidden = false; }
     remplirComptesLies();
     viderFormulaire();
     rendreTable();
+    var elDate = document.getElementById("rel-date");
+    if (elDate && !elDate.value && window.financesAujourdhui) elDate.value = window.financesAujourdhui();
+    rendreReleves();
+    rendreGraphique();
   };
   if (window.financesAdminOk && window.financesAdminOk()) window.demarrerApresConnexion();
 })();

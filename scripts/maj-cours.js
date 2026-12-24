@@ -222,6 +222,17 @@ async function coursBoursorama(isin) {
 
   if (maj > 0 || cibles.some(t => t.symboleYahoo)) {
     data.dateMaj = new Date().toISOString(); // horodatage affiché sur le site
+    // Relevé quotidien de la valeur totale du portefeuille (graphique d'évolution)
+    const aujISO = new Date().toISOString().slice(0, 10);
+    let total = 0;
+    (data.titres || []).forEach(t => { total += Number(t.quantite || 0) * Number(t.cours || 0); });
+    let hist = (data.historique || []).filter(h => h && h.date && h.date !== aujISO);
+    const existant = (data.historique || []).find(h => h && h.date === aujISO);
+    if (!(existant && existant.source === "manuel")) {
+      hist.push({ date: aujISO, valeur: Math.round(total * 100) / 100, source: "robot" });
+    }
+    hist.sort((a, b) => (String(a.date) < String(b.date) ? -1 : 1));
+    data.historique = hist;
     ecrireDonnees(data);
     console.log("data.js mis à jour (" + maj + " cours, " + tauxChange + " hors € ignorés, " + echecs + " échecs)");
   } else {
