@@ -278,7 +278,9 @@
       var ma = a.m, mb = b.m, va, vb;
       if (cle === "date") {
         if (ma.date !== mb.date) return ma.date < mb.date ? -sens : sens;
-        return (a.idx || 0) - (b.idx || 0); // même date : ordre de saisie (jamais l'id aléatoire)
+        // même date : dernier mouvement saisi en premier en ordre décroissant,
+        // pour que la ligne du haut montre le solde final après la dernière op du jour
+        return ((a.idx || 0) - (b.idx || 0)) * sens;
       }
       if (cle === "montant") { va = a.effet; vb = b.effet; }
       else if (cle === "solde") { va = a.solde; vb = b.solde; }
@@ -287,9 +289,9 @@
       if (va < vb) return -sens;
       if (va > vb) return sens;
       // égalité sur la colonne : toujours le même ordre de secours,
-      // du plus récent au plus ancien puis par ordre de saisie
+      // du plus récent au plus ancien, dernier mouvement du jour d'abord
       if (ma.date !== mb.date) return ma.date < mb.date ? 1 : -1;
-      return (a.idx || 0) - (b.idx || 0);
+      return (b.idx || 0) - (a.idx || 0);
     });
     return res;
   }
