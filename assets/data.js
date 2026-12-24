@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-24T11:32:48.660Z",
+  "dateMaj": "2026-12-24T11:33:40.622Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -943,6 +943,18 @@ window.FINANCES = {
       "jour": 5,
       "debut": "2027-01",
       "categorie": "Santé",
+      "compte": "fmxx5kvxjhiffy1",
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1hgj8ogdpzda",
+      "libelle": "Thibault Lycée",
+      "type": "depense",
+      "montant": 220,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "debut": "2027-01",
+      "categorie": "Autre",
       "compte": "fmxx5kvxjhiffy1",
       "compteCible": ""
     }
