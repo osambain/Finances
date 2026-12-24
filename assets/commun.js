@@ -335,6 +335,25 @@
       "window.FINANCES = " + JSON.stringify(exportData, null, 2) + ";\n";
   }
 
+  // Cours du portefeuille : la version en ligne (robot des cours) prime si sa date de cours
+  // est plus récente. Ne touche qu'à cours/dateCours — jamais aux quantités ni versements.
+  // Renvoie true si au moins un titre local a été rafraîchi.
+  function coursPlusRecent(titresLocaux, titresLive) {
+    var parId = {};
+    (titresLive || []).forEach(function (x) { if (x && x.id) parId[x.id] = x; });
+    var maj = false;
+    (titresLocaux || []).forEach(function (t) {
+      if (!t || !t.id) return;
+      var lv = parId[t.id];
+      if (lv && String(lv.dateCours || "") > String(t.dateCours || "")) {
+        t.cours = lv.cours;
+        t.dateCours = lv.dateCours;
+        maj = true;
+      }
+    });
+    return maj;
+  }
+
   // ----- Fusion depuis GitHub (avant publication) -----
   function fusionnerDepuisGitHub() {
     return fetch("https://api.github.com/repos/" + REPO + "/contents/assets/data.js", { headers: { "Accept": "application/vnd.github+json" } })
@@ -364,6 +383,10 @@
         absorber(CLE_VALEURS, live.valeurs);
         absorber(CLE_TITRES, live.titres);
         absorber(CLE_ECHEANCES, live.echeances);
+        // cours actualisés par le robot : la version en ligne prime si sa date de cours est plus récente
+        var locTitres = lireJson(CLE_TITRES, null);
+        if (!(locTitres && locTitres.length !== undefined)) locTitres = (donnees().titres || []);
+        if (coursPlusRecent(locTitres, live.titres)) ecrireJson(CLE_TITRES, locTitres);
         // visiteurs : noms présents en ligne mais pas localement
         (live.visiteurs || []).forEach(function (v) {
           if (!v || !v.nom || tombes["v:" + v.nom]) return;
@@ -399,6 +422,8 @@
           (live[cle] || []).forEach(function (x) {
             if (x && x.id && !idsLocal[x.id]) { (local[cle] = local[cle] || []).push(x); idsLocal[x.id] = true; }
           });
+          // publication après un passage du robot : on ne régresse pas les cours du portefeuille
+          if (cle === "titres") coursPlusRecent(local.titres, live.titres);
         });
         var nomsLocal = {};
         (local.visiteurs || []).forEach(function (v) { if (v && v.nom) nomsLocal[slugVisiteur(v.nom)] = true; });

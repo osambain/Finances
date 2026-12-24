@@ -72,7 +72,7 @@
       try { navigator.serviceWorker.register("/sw.js"); } catch (e) { /* ignore */ }
     }
     try {
-      var VERSION_SITE = "2026.12.24-F";
+      var VERSION_SITE = "2026.12.24-G";
       var pied = document.querySelector("footer") || document.body;
       var span = document.createElement("span");
       span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";
