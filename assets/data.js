@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-24T11:33:40.622Z",
+  "dateMaj": "2026-12-24T18:11:22.683Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [],
   "comptes": [
@@ -337,7 +337,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 37,
       "pru": 129.37,
-      "cours": 169.26,
+      "cours": 169.2,
       "dateCours": "2026-12-24"
     },
     {
@@ -349,7 +349,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 8,
       "pru": 575.92,
-      "cours": 717.72,
+      "cours": 717.21,
       "dateCours": "2026-12-24"
     },
     {
@@ -397,7 +397,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 19.196,
       "pru": 224.79,
-      "cours": 133.75,
+      "cours": 136.5,
       "dateCours": "2026-12-24"
     },
     {
@@ -421,7 +421,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 17.47,
       "pru": 144.55,
-      "cours": 108.26,
+      "cours": 108.55,
       "dateCours": "2026-12-24"
     },
     {
@@ -517,7 +517,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 9.053,
       "pru": 92.98,
-      "cours": 87.25,
+      "cours": 88.83,
       "dateCours": "2026-12-24"
     },
     {
@@ -541,7 +541,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 0.0788,
       "pru": 76670.17,
-      "cours": 45079,
+      "cours": 45979,
       "dateCours": "2026-12-24",
       "achats": [
         {
@@ -561,8 +561,8 @@ window.FINANCES = {
       "versement": 54,
       "quantite": 51.8414,
       "pru": 135.18,
-      "cours": 162.93,
-      "dateCours": "2027-01-10",
+      "cours": 164.69,
+      "dateCours": "2026-12-24",
       "achats": [
         {
           "date": "2027-01-10",
@@ -599,7 +599,7 @@ window.FINANCES = {
       "versement": 22.5,
       "quantite": 32.2735,
       "pru": 102.05,
-      "cours": 110.52,
+      "cours": 111.67,
       "dateCours": "2026-12-24",
       "achats": [
         {
@@ -618,8 +618,8 @@ window.FINANCES = {
       "versement": 15,
       "quantite": 19.3569,
       "pru": 108.07,
-      "cours": 118.18,
-      "dateCours": "2027-01-10",
+      "cours": 122.07,
+      "dateCours": "2026-12-24",
       "achats": [
         {
           "date": "2027-01-10",
@@ -960,5 +960,12 @@ window.FINANCES = {
       "compteCible": ""
     }
   ],
-  "suppr": []
+  "suppr": [],
+  "historique": [
+    {
+      "date": "2026-12-24",
+      "valeur": 80622.02,
+      "source": "robot"
+    }
+  ]
 };
