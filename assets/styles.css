@@ -9,6 +9,7 @@
   --texte-doux: #97a6b6;
   --bordure: #223041;
   --rayon: 14px;
+  color-scheme: dark;
   --ombre: 0 1px 3px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.5);
 }
 
@@ -212,6 +213,9 @@ body:not(.admin-mode) .aide { display: none; }
   border-radius: 8px;
   font: inherit;
   font-size: 0.85rem;
+  background: #0d1319;
+  color: var(--texte);
+  -webkit-text-fill-color: var(--texte);
 }
 .form-rapide input[type="text"] { flex: 1; min-width: 100px; }
 .form-rapide select { flex: 0 1 auto; max-width: 150px; }
@@ -591,6 +595,8 @@ h3.clic:hover { filter: brightness(1.15); }
   font: inherit;
   font-size: 0.93rem;
   background: #0d1319;
+  color: var(--texte);
+  -webkit-text-fill-color: var(--texte);
 }
 .champ input:focus,
 .champ select:focus,
@@ -598,6 +604,13 @@ h3.clic:hover { filter: brightness(1.15); }
   outline: 2px solid var(--vert);
   border-color: transparent;
 }
+.champ input::placeholder,
+.champ textarea::placeholder {
+  color: #5b6b7d;
+  opacity: 1;
+}
+input, select, textarea { color: var(--texte); -webkit-text-fill-color: var(--texte); }
+input[type="checkbox"], input[type="radio"] { -webkit-text-fill-color: initial; accent-color: var(--vert); }
 .champ-ligne {
   display: grid;
   grid-template-columns: 1fr 1fr;
