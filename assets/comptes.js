@@ -333,7 +333,7 @@
         '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(m.id) + '">🗑</button></td>' +
         '</tr>';
     }).join("") || '<tr><td colspan="7" class="vide">' + (filtre.texte || filtre.type || filtre.pointe ? "Aucune opération ne correspond aux filtres." : "Aucune opération sur ce compte.") + '</td></tr>';
-    majEntetes("data-tri", tri, { date: "Date", type: "Type", libelle: "Libellé", montant: "Montant", solde: "Solde après" });
+    majEntetes("data-tri", tri, { type: "Type", libelle: "Libellé", montant: "Montant", solde: "Solde après" });
   }
 
   function rendreTable() {

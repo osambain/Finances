@@ -255,6 +255,32 @@
     return cleCycle(dNext);
   }
 
+  // Occurrence suivant strictement une date donnée (même périodicité)
+  function occurrenceApres(e, d) {
+    if (e.periodicite === "hebdomadaire") {
+      var d2 = new Date(d.getTime());
+      d2.setDate(d2.getDate() + 7);
+      return d2;
+    }
+    var pas = e.periodicite === "trimestriel" ? 3 : (e.periodicite === "annuel" ? 12 : 1);
+    var m = d.getMonth() + pas;
+    var y = d.getFullYear() + Math.floor(m / 12);
+    m = m % 12;
+    var j = Math.min(Number(e.jour) || 1, joursDansMois(y, m));
+    return new Date(y, m, j);
+  }
+
+  // Cycle à valider : le cycle courant s'il n'est pas encore fait, sinon le cycle
+  // suivant — permet d'anticiper (valider le mois d'avant, ou la semaine d'avant).
+  function cycleAValider(e, auj, faites) {
+    var cycle = cycleActuel(e, auj);
+    if (faites[e.id] !== cycle) return cycle;
+    var s = dateDuCycle(cycle, e.jour); // chaîne ISO « AAAA-MM-JJ »
+    var dRef = new Date(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)));
+    var dSuiv = occurrenceApres(e, dRef);
+    return e.periodicite === "hebdomadaire" ? "S" + iso(dSuiv) : cleCycle(dSuiv);
+  }
+
   var LIBELLE_PERIODE = { mensuel: "Mensuelle", hebdomadaire: "Chaque semaine", trimestriel: "Tous les 3 mois", annuel: "Annuelle" };
   var FACTEUR_MOIS = { mensuel: 1, hebdomadaire: 12 / 52, trimestriel: 3, annuel: 12 };
   var LIBELLES_JOURS = { 1: "lundi", 2: "mardi", 3: "mercredi", 4: "jeudi", 5: "vendredi", 6: "samedi", 7: "dimanche" };
@@ -416,6 +442,45 @@
       viderFormulaire();
       rendreTable();
     }
+  });
+
+  // Bouton « Tout valider » : coche Fait toutes les échéances d'un coup.
+  // Cycle courant pas encore fait → on le coche ; déjà fait → on anticipe le
+  // cycle suivant (le mois d'avant). Même choix OK/Annuler que pour une échance seule.
+  var btnToutFait = document.getElementById("btn-tout-fait");
+  if (btnToutFait) btnToutFait.addEventListener("click", function () {
+    var auj = new Date();
+    var faites = lireFaites();
+    var aValider = [];
+    liste().forEach(function (ec) {
+      var cycle = cycleAValider(ec, auj, faites);
+      if (cycle) aValider.push({ ec: ec, cycle: cycle });
+    });
+    if (!aValider.length) { alert("Rien à valider : toutes les échéances sont déjà à jour."); return; }
+    var total = 0, nbVir = 0;
+    aValider.forEach(function (x) {
+      total += Number(x.ec.montant || 0);
+      if (x.ec.type === "virement") nbVir++;
+    });
+    var msg = "Valider " + aValider.length + " échéance(s) pour un total de " + fEuro(Math.round(total * 100) / 100) + " ?";
+    if (nbVir > 0) msg += "\n\nDont " + nbVir + " virement(s) programmé(s).";
+    msg += "\n\nOK = cocher Fait ET enregistrer les opérations dans les Mouvements (+ répartition des virements du portefeuille)";
+    msg += "\nAnnuler = cocher Fait uniquement";
+    var enregistrer = confirm(msg);
+    aValider.forEach(function (x) {
+      marquerFait(x.ec.id, x.cycle);
+      if (enregistrer) {
+        var mvt = creerMouvementEcheance(x.ec, x.cycle);
+        if (mvt && x.ec.type === "virement" && window.financesTitres) {
+          var nbCibles = 0;
+          (window.financesTitres() || []).forEach(function (t) {
+            if (t.compte === x.ec.compteCible && Number(t.versement || 0) > 0) nbCibles++;
+          });
+          if (nbCibles > 0) repartirVirement(x.ec, x.cycle);
+        }
+      }
+    });
+    rendreTable();
   });
 
   function rendreTable() {
