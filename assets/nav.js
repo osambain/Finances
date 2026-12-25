@@ -71,8 +71,19 @@
     if ("serviceWorker" in navigator) {
       try { navigator.serviceWorker.register("sw.js"); } catch (e) { /* ignore */ }
     }
+    // Câble le bouton « 2b06 Publier sur GitHub » (il n'était relié à aucune
+    // action : le clic ne faisait rien).
     try {
-      var VERSION_SITE = "2026.12.24-W";
+      var btnExport = document.getElementById("btn-export");
+      if (btnExport && !btnExport.getAttribute("data-cable")) {
+        btnExport.setAttribute("data-cable", "1");
+        btnExport.addEventListener("click", function () {
+          if (window.publierFinances) window.publierFinances();
+        });
+      }
+    } catch (e0) { /* ignore */ }
+    try {
+      var VERSION_SITE = "2026.12.24-X";
       var pied = document.querySelector("footer") || document.body;
       var span = document.createElement("span");
       span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";
