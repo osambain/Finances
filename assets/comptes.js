@@ -2,6 +2,10 @@
 (function () {
   "use strict";
   var fEuro = window.financesFormaterEuro, fDate = window.financesFormaterDate, esc = window.financesEscapeHtml;
+  function fDateCourt(d) {
+    var p = String(d || "").split("-");
+    return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0].slice(2) : (d || "");
+  }
   var CLE = "finances-mouvements";
 
   // Tri et filtres de la vue opérations (mémorisés tant que la page est ouverte)
@@ -372,17 +376,17 @@
       var direction = "";
       if (m.type === "virement") direction = (m.compte === compteOuvert ? " → " + esc(c2 ? c2.nom : "?") : " ← " + esc(compteParId(m.compte) ? compteParId(m.compte).nom : "?"));
       var stylePointe = m.pointe ? 'opacity:.55;' : '';
-      return '<tr data-id="' + esc(m.id) + '" style="cursor:pointer;">' +
+      // le type n'a plus de colonne : la couleur de la ligne l'indique
+      return '<tr data-id="' + esc(m.id) + '" class="ligne-type ligne-' + esc(m.type) + '" title="' + esc(badge[0]) + '" style="cursor:pointer;">' +
         '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération"' + (m.pointe ? ' checked' : '') + ' style="width:18px;height:18px;cursor:pointer;"></td>' +
-        '<td style="' + stylePointe + '">' + fDate(m.date) + '</td>' +
-        '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
+        '<td style="' + stylePointe + '">' + fDateCourt(m.date) + '</td>' +
         '<td style="' + stylePointe + '">' + esc(m.libelle || "—") + direction + (m.categorie ? '<br><span style="opacity:.6;font-size:.8rem">' + esc(m.categorie) + '</span>' : "") + '</td>' +
         '<td style="text-align:right;color:' + (e < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + window.financesFormaterMontant(e) + '</strong></td>' +
         '<td style="text-align:right;color:' + (solde < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + fEuro(solde) + '</strong></td>' +
         '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(m.id) + '">🗑</button></td>' +
         '</tr>';
-    }).join("") || '<tr><td colspan="7" class="vide">' + (filtre.texte || filtre.type || filtre.pointe ? "Aucune opération ne correspond aux filtres." : "Aucune opération sur ce compte.") + '</td></tr>';
-    majEntetes("data-tri", tri, { type: "Type", libelle: "Libellé", montant: "Montant", solde: "Solde après" });
+    }).join("") || '<tr><td colspan="6" class="vide">' + (filtre.texte || filtre.type || filtre.pointe ? "Aucune opération ne correspond aux filtres." : "Aucune opération sur ce compte.") + '</td></tr>';
+    majEntetes("data-tri", tri, { libelle: "Libellé", montant: "Montant", solde: "Solde après" });
   }
 
   function rendreTable() {

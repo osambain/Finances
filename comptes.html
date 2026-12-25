@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Finances">
-  <link rel="stylesheet" href="assets/styles.css?v=9">
+  <link rel="stylesheet" href="assets/styles.css?v=10">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -142,11 +142,10 @@
       </div>
       <div style="overflow-x:auto">
         <table class="table-evenements" id="table-operations">
-          <thead><tr><th title="Pointer">✓</th><th>Date</th><th data-tri="type">Type</th><th data-tri="libelle">Libellé</th><th class="num" data-tri="montant">Montant</th><th class="num" data-tri="solde">Solde après</th><th></th></tr></thead>
+          <thead><tr><th title="Pointer">✓</th><th>Date</th><th data-tri="libelle">Libellé</th><th class="num" data-tri="montant">Montant</th><th class="num" data-tri="solde" title="Solde du compte une fois l'opération passée">Solde après</th><th></th></tr></thead>
           <tbody id="tbody-mouvements"></tbody>
         </table>
       </div>
-      <p class="aide">La liste va de la plus récente (en haut) à la plus ancienne : la première ligne « Solde après » est le solde final du compte ; en descendant, on remonte dans le temps. « Solde après » = solde du compte une fois l'opération de la ligne passée (c'est pour cela qu'entre deux lignes le solde évolue à l'inverse du sens de lecture).</p>
       <details class="calc-bloc" id="calc-bloc">
         <summary>🧮 Calculatrice</summary>
         <div class="calc">
@@ -185,6 +184,6 @@
   <script src="assets/commun.js?v=9"></script>
   <script src="assets/auto-publie.js?v=2"></script>
   <script src="assets/nav.js?v=10"></script>
-  <script src="assets/comptes.js?v=17"></script>
+  <script src="assets/comptes.js?v=18"></script>
 </body>
 </html>
