@@ -4,13 +4,18 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-24T18:11:22.683Z",
+  "dateMaj": "2026-12-25T14:47:02.299Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
-  "visiteurs": [],
+  "visiteurs": [
+    {
+      "nom": "Marie",
+      "codeHash": "51a5f31069bd27111982fdae82387b0ed0ead2f33da2fb65ad6057a5a81f210b"
+    }
+  ],
   "comptes": [
     {
       "id": "fmxx5ambw71oqd2",
-      "nom": "Olivier CA",
+      "nom": "Olivier Compte Courant",
       "type": "courant",
       "banque": "Crédit Agricole",
       "soldeInitial": 335.72,
@@ -21,12 +26,12 @@ window.FINANCES = {
       "nom": "Compte Commun",
       "type": "courant",
       "banque": "Hello Bank",
-      "soldeInitial": 229.59,
+      "soldeInitial": 22.13,
       "taux": 0
     },
     {
       "id": "fmxx60hfodtbfy4",
-      "nom": "Livret A Olivier",
+      "nom": "Olivier Livret A",
       "type": "epargne",
       "banque": "Crédit Agricole",
       "soldeInitial": 24417.14,
@@ -42,7 +47,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0lw34z30qdyg",
-      "nom": "Compte Pro",
+      "nom": "Olivier Compte Pro",
       "type": "courant",
       "banque": "Boursobank",
       "soldeInitial": 2858.49,
@@ -50,7 +55,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0m54i639zzgu",
-      "nom": "PER Olivier",
+      "nom": "Olivier PER",
       "type": "investissement",
       "banque": "Crédit Agricole",
       "soldeInitial": 0,
@@ -58,7 +63,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0obav8mgikkl",
-      "nom": "Bourso LDDS",
+      "nom": "Olivier LDDS",
       "type": "epargne",
       "banque": "Boursobank",
       "soldeInitial": 1200,
@@ -66,7 +71,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0oclmhwnw66v",
-      "nom": "Compte à Terme 12 mois",
+      "nom": "Olivier Compte à Terme 12 mois",
       "type": "epargne",
       "banque": "Boursobank",
       "soldeInitial": 5000,
@@ -74,7 +79,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0odqs2ii12uv",
-      "nom": "Compte à Terme 6 mois",
+      "nom": "Olivier Compte à Terme 6 mois",
       "type": "epargne",
       "banque": "Boursobank",
       "soldeInitial": 2000,
@@ -82,7 +87,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0oenylta9c6w",
-      "nom": "Compte perso Bourso",
+      "nom": "Olivier Compte Courant pro",
       "type": "courant",
       "banque": "Boursobank",
       "soldeInitial": 28.43,
@@ -90,7 +95,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0ofuwsjp1tqf",
-      "nom": "Livret A Marie",
+      "nom": "Marie Livret A",
       "type": "epargne",
       "banque": "Hello Bank",
       "soldeInitial": 10000,
@@ -98,7 +103,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0org2wwpb30m",
-      "nom": "PEA",
+      "nom": "Olivier PEA",
       "type": "investissement",
       "banque": "Boursobank",
       "soldeInitial": 0,
@@ -114,7 +119,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0p23e2vw6sa1",
-      "nom": "Compte Marie",
+      "nom": "Marie Compte Courant",
       "type": "courant",
       "banque": "Hello Bank",
       "soldeInitial": 2215.89,
@@ -122,7 +127,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy0pfg4yv5ruuv",
-      "nom": "Bitcoin",
+      "nom": "Olivier Bitcoin",
       "type": "investissement",
       "banque": "BTC",
       "soldeInitial": 0,
@@ -265,17 +270,6 @@ window.FINANCES = {
       "compteCible": ""
     },
     {
-      "id": "fmy1gpn5non98ow",
-      "date": "2026-12-24",
-      "compte": "fmy0lw34z30qdyg",
-      "type": "revenu",
-      "categorie": "Salaire",
-      "libelle": "Netkin",
-      "montant": 1416.85,
-      "compteCible": "",
-      "pointe": true
-    },
-    {
       "id": "ec-fmy0ozyqehr6cyl-202701",
       "date": "2027-01-01",
       "compte": "fmxx5ambw71oqd2",
@@ -324,6 +318,355 @@ window.FINANCES = {
       "libelle": "Récurrent — Mobile",
       "montant": 8.69,
       "compteCible": ""
+    },
+    {
+      "id": "rep-fmy0m54i639zzgu-2027-01-05",
+      "date": "2027-01-05",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "virement",
+      "categorie": "Épargne",
+      "libelle": "Répartition mensuelle — PER Olivier",
+      "montant": 150,
+      "compteCible": "fmy0m54i639zzgu",
+      "pointe": false
+    },
+    {
+      "id": "ec-fmy1hcosr7sd65x-202701",
+      "date": "2027-01-05",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Autre",
+      "libelle": "Récurrent — Mathilde",
+      "montant": 310,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy1hdwnn03564y-202701",
+      "date": "2027-01-05",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Santé",
+      "libelle": "Récurrent — Mutuelle",
+      "montant": 165.41,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy1hff50pohb1f-202701",
+      "date": "2027-01-05",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Santé",
+      "libelle": "Récurrent — Prevoyance",
+      "montant": 8.15,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy1hgj8ogdpzda-202701",
+      "date": "2027-01-05",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Autre",
+      "libelle": "Récurrent — Thibault Lycée",
+      "montant": 219,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy1hd5gyztr14i-202701",
+      "date": "2027-01-07",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Récurrent — EDF",
+      "montant": 155,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy1hc3u7clm0xl-202701",
+      "date": "2027-01-15",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Impôts",
+      "libelle": "Récurrent — Taxe Fonciere",
+      "montant": 240,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy1hbjdlzjo8tg-202701",
+      "date": "2027-01-17",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Récurrent — Nexecur",
+      "montant": 51.83,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy1hauk3wedwh9-202701",
+      "date": "2027-01-26",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Récurrent — Gerer mes comptes",
+      "montant": 2,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy1ha8wjf2dlid-202701",
+      "date": "2027-01-30",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Récurrent — Free",
+      "montant": 2,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy1lmdr02obd35-202701",
+      "date": "2027-01-01",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "virement",
+      "categorie": "",
+      "libelle": "Virement programmé — Compte Commun",
+      "montant": 1300,
+      "compteCible": "fmxx5kvxjhiffy1"
+    },
+    {
+      "id": "fmy1lq97un6nhfs",
+      "date": "2026-12-26",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Gerer mes comptes",
+      "montant": 2,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1lqk78mr90h5",
+      "date": "2026-12-28",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Free",
+      "montant": 2,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1m1a07gywrkd",
+      "date": "2026-12-24",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "revenu",
+      "categorie": "Salaire",
+      "libelle": "Netkin",
+      "montant": 1320,
+      "compteCible": "",
+      "pointe": true
+    },
+    {
+      "id": "fmy1m1rx6edbzbw",
+      "date": "2026-12-24",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "revenu",
+      "categorie": "Salaire",
+      "libelle": "Netkin",
+      "montant": 96.85,
+      "compteCible": "",
+      "pointe": true
+    },
+    {
+      "id": "ec-fmy1m3l3jzyol2j-202701",
+      "date": "2027-01-05",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Récurrent — Apple",
+      "montant": 2.99,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy1m4i0x47h91i-202701",
+      "date": "2027-01-05",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "depense",
+      "categorie": "Assurance",
+      "libelle": "Récurrent — RC PRO",
+      "montant": 41.74,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy1m55jq5044h7-202701",
+      "date": "2027-01-05",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "depense",
+      "categorie": "Assurance",
+      "libelle": "Récurrent — Assurance Perte de salaire",
+      "montant": 85.24,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1m6goqn41gsk",
+      "date": "2026-12-24",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "depense",
+      "categorie": "Alimentation",
+      "libelle": "Course",
+      "montant": 31.2,
+      "compteCible": "",
+      "pointe": true
+    },
+    {
+      "id": "fmy1o4bsvxf45xb",
+      "date": "2026-12-24",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Mistral",
+      "montant": 10,
+      "compteCible": "",
+      "pointe": true
+    },
+    {
+      "id": "fmy1o5ozfdejruf",
+      "date": "2026-12-28",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "depense",
+      "categorie": "Impôts",
+      "libelle": "CFE",
+      "montant": 510,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1pz3ei3ld08r",
+      "date": "2026-12-24",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "virement",
+      "categorie": "",
+      "libelle": "Virement",
+      "montant": 2300,
+      "compteCible": "fmy0obav8mgikkl",
+      "pointe": true
+    },
+    {
+      "id": "fmy1q2w3r75aiuo",
+      "date": "2026-12-24",
+      "compte": "fmy0oenylta9c6w",
+      "type": "depense",
+      "categorie": "Autre",
+      "libelle": "Thibault",
+      "montant": 23,
+      "compteCible": "",
+      "pointe": true
+    },
+    {
+      "id": "fmy1q5pfq5km29l",
+      "date": "2027-01-29",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "virement",
+      "categorie": "",
+      "libelle": "BTC",
+      "montant": 22.83,
+      "compteCible": "fmy0pfg4yv5ruuv",
+      "pointe": true
+    },
+    {
+      "id": "fmy1q6f8uoffysy",
+      "date": "2027-01-29",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Amazon",
+      "montant": 69.9,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1qazjr1y1ods",
+      "date": "2027-01-09",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "virement",
+      "categorie": "",
+      "libelle": "Janvier",
+      "montant": 1100,
+      "compteCible": "fmxx5kvxjhiffy1"
+    },
+    {
+      "id": "fmy1qbm2l82i70c",
+      "date": "2027-01-07",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "revenu",
+      "categorie": "Salaire",
+      "libelle": "Quizzbox",
+      "montant": 930,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1qc83g9hodu4",
+      "date": "2027-01-07",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "revenu",
+      "categorie": "Salaire",
+      "libelle": "Appcraft",
+      "montant": 212.7,
+      "compteCible": ""
+    },
+    {
+      "id": "ec-fmy2sl7xcl875i9-202701",
+      "date": "2027-01-05",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "depense",
+      "categorie": "Assurance",
+      "libelle": "Récurrent — Trotinnette",
+      "montant": 3.86,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy2sr56penqgug",
+      "date": "2027-01-29",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "depense",
+      "categorie": "Alimentation",
+      "libelle": "Restaurant",
+      "montant": 88,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy2su07in7efnc",
+      "date": "2027-01-09",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Mobile",
+      "montant": 36.98,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy2sukcwhrsh72",
+      "date": "2027-01-08",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Box",
+      "montant": 42.99,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy2syusb9ip6sd",
+      "date": "2027-01-05",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Abonnements",
+      "libelle": "Eau",
+      "montant": 3.67,
+      "compteCible": ""
+    },
+    {
+      "id": "fmy2t63m83ij42b",
+      "date": "2026-12-25",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "virement",
+      "categorie": "",
+      "libelle": "Virement",
+      "montant": 50,
+      "compteCible": "fmxx5kvxjhiffy1",
+      "pointe": true
     }
   ],
   "valeurs": [],
@@ -337,7 +680,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 37,
       "pru": 129.37,
-      "cours": 169.2,
+      "cours": 169.26,
       "dateCours": "2026-12-24"
     },
     {
@@ -349,7 +692,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 8,
       "pru": 575.92,
-      "cours": 717.21,
+      "cours": 717.72,
       "dateCours": "2026-12-24"
     },
     {
@@ -397,7 +740,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 19.196,
       "pru": 224.79,
-      "cours": 136.5,
+      "cours": 133.75,
       "dateCours": "2026-12-24"
     },
     {
@@ -421,7 +764,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 17.47,
       "pru": 144.55,
-      "cours": 108.55,
+      "cours": 108.26,
       "dateCours": "2026-12-24"
     },
     {
@@ -517,7 +860,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 9.053,
       "pru": 92.98,
-      "cours": 88.83,
+      "cours": 87.25,
       "dateCours": "2026-12-24"
     },
     {
@@ -541,7 +884,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 0.0788,
       "pru": 76670.17,
-      "cours": 45979,
+      "cours": 45079,
       "dateCours": "2026-12-24",
       "achats": [
         {
@@ -549,8 +892,7 @@ window.FINANCES = {
           "quantite": 0.00049988,
           "prix": 44670.72
         }
-      ],
-      "symboleYahoo": "cg:bitcoin"
+      ]
     },
     {
       "id": "fmxxet3pd9iv1y0",
@@ -561,8 +903,8 @@ window.FINANCES = {
       "versement": 54,
       "quantite": 51.8414,
       "pru": 135.18,
-      "cours": 164.69,
-      "dateCours": "2026-12-24",
+      "cours": 162.93,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
@@ -580,8 +922,8 @@ window.FINANCES = {
       "versement": 6,
       "quantite": 10.2457,
       "pru": 45.3,
-      "cours": 92.51,
-      "dateCours": "2026-12-24",
+      "cours": 91.27,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
@@ -599,8 +941,8 @@ window.FINANCES = {
       "versement": 22.5,
       "quantite": 32.2735,
       "pru": 102.05,
-      "cours": 111.67,
-      "dateCours": "2026-12-24",
+      "cours": 110.57,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
@@ -618,8 +960,8 @@ window.FINANCES = {
       "versement": 15,
       "quantite": 19.3569,
       "pru": 108.07,
-      "cours": 122.07,
-      "dateCours": "2026-12-24",
+      "cours": 118.18,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
@@ -637,8 +979,8 @@ window.FINANCES = {
       "versement": 22.5,
       "quantite": 5.5956,
       "pru": 626.04,
-      "cours": 653,
-      "dateCours": "2026-12-24",
+      "cours": 632.46,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
@@ -656,8 +998,8 @@ window.FINANCES = {
       "versement": 15,
       "quantite": 21.1682,
       "pru": 107.01,
-      "cours": 108.73,
-      "dateCours": "2026-12-24",
+      "cours": 108.53,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
@@ -958,14 +1300,109 @@ window.FINANCES = {
       "categorie": "Autre",
       "compte": "fmxx5kvxjhiffy1",
       "compteCible": ""
+    },
+    {
+      "id": "fmy1hi6ez8q6qcc",
+      "libelle": "EAU",
+      "type": "depense",
+      "montant": 38,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "debut": "2027-02",
+      "categorie": "Abonnements",
+      "compte": "fmxx5kvxjhiffy1",
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1lii3yx2sbp1",
+      "libelle": "Salaire",
+      "type": "revenu",
+      "montant": 2030,
+      "periodicite": "mensuel",
+      "jour": 1,
+      "debut": "2027-02",
+      "categorie": "Salaire",
+      "compte": "fmy0p23e2vw6sa1",
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1lmdr02obd35",
+      "libelle": "Compte Commun",
+      "type": "virement",
+      "montant": 1300,
+      "periodicite": "mensuel",
+      "jour": 1,
+      "debut": "2027-01",
+      "categorie": "",
+      "compte": "fmy0p23e2vw6sa1",
+      "compteCible": "fmxx5kvxjhiffy1"
+    },
+    {
+      "id": "fmy1m3l3jzyol2j",
+      "libelle": "Apple",
+      "type": "depense",
+      "montant": 2.99,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "jourSemaine": "",
+      "debut": "2027-01",
+      "categorie": "Abonnements",
+      "compte": "fmy0lw34z30qdyg",
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1m4i0x47h91i",
+      "libelle": "RC PRO",
+      "type": "depense",
+      "montant": 41.74,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "jourSemaine": "",
+      "debut": "2027-01",
+      "categorie": "Assurance",
+      "compte": "fmy0lw34z30qdyg",
+      "compteCible": ""
+    },
+    {
+      "id": "fmy1m55jq5044h7",
+      "libelle": "Assurance Perte de salaire",
+      "type": "depense",
+      "montant": 85.24,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "jourSemaine": "",
+      "debut": "2027-01",
+      "categorie": "Assurance",
+      "compte": "fmy0lw34z30qdyg",
+      "compteCible": ""
+    },
+    {
+      "id": "fmy2sl7xcl875i9",
+      "libelle": "Trotinnette",
+      "type": "depense",
+      "montant": 3.86,
+      "periodicite": "mensuel",
+      "jour": 5,
+      "jourSemaine": "",
+      "debut": "2027-01",
+      "categorie": "Assurance",
+      "compte": "fmy0lw34z30qdyg",
+      "compteCible": ""
     }
   ],
-  "suppr": [],
   "historique": [
     {
       "date": "2026-12-24",
       "valeur": 80622.02,
       "source": "robot"
     }
+  ],
+  "suppr": [
+    "fmy1gpn5non98ow",
+    "fmy1o2yt8vca0q6",
+    "fmy1lrztiz5xnkz",
+    "fmy1q6rpded1h22",
+    "ec-fmy1hi6ez8q6qcc-202702",
+    "fmy2t3ibksed98p"
   ]
 };
