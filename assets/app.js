@@ -135,11 +135,9 @@
     function ligneCompte(c, avecTaux, cliquable, deuxSoldes) {
       var solde = soldeCompte(c);
       var aDate = deuxSoldes ? soldeCompte(c, true) : null;
-      var interets = avecTaux && c.taux ? Math.round(solde * Number(c.taux) / 100 * 100) / 100 : null;
       var attributs = cliquable ? ' data-compte="' + esc(c.id) + '" title="Voir les mouvements de ce compte" style="cursor:pointer"' : '';
       return '<tr' + attributs + '><td>' + esc(c.nom) + '</td><td>' + esc(c.banque || "—") + '</td>' +
         (avecTaux ? '<td style="text-align:right">' + (c.taux ? Number(c.taux) + " %" : "—") + '</td>' : "") +
-        (avecTaux ? '<td style="text-align:right;color:#49FFA5">' + (interets != null ? fEuro(interets) : "—") + '</td>' : "") +
         (deuxSoldes
           ? '<td style="text-align:right"><strong>' + fEuro(aDate) + '</strong></td>' +
             '<td style="text-align:right">' + fEuro(solde) + '</td></tr>'
@@ -158,7 +156,7 @@
     var epargne = liste.filter(function (c) { return c.type === "epargne"; });
     var investissements = liste.filter(function (c) { return c.type === "investissement"; });
     remplirTbody("tbody-courants", courants, 4, false, "Aucun compte courant — créez-le sur la page « Comptes &amp; livrets ».", true, true);
-    remplirTbody("tbody-epargne", epargne, 6, true, "Aucun livret — créez-le sur la page « Comptes &amp; livrets ».", true, true);
+    remplirTbody("tbody-epargne", epargne, 5, true, "Aucun livret — créez-le sur la page « Comptes &amp; livrets ».", true, true);
     remplirTbody("tbody-investissements", investissements, 3, false, "Aucun investissement — créez-le sur la page « Comptes &amp; livrets », puis rattachez-y vos titres sur la page « Portefeuille ».");
 
     graphique(document.getElementById("graphique-mois"), parMois(dernieresMois(6)));
