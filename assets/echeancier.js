@@ -158,6 +158,38 @@
     return cibles.length;
   }
 
+  // Annule la répartition d'un virement validé par erreur : retire l'achat du
+  // cycle sur chaque support rattaché et recalcule quantité / PRU.
+  function annulerRepartition(ec, dateCycle) {
+    if (!window.financesTitres) return;
+    var titres = window.financesTitres().slice();
+    var touche = false;
+    titres.forEach(function (t) {
+      if (t.compte !== ec.compteCible || Number(t.versement || 0) <= 0) return;
+      var achats = t.achats || [];
+      var idx = -1;
+      achats.forEach(function (a, i) { if (a.date === dateCycle) idx = i; });
+      if (idx < 0) return;
+      var a = achats[idx];
+      var part = Math.round(Number(a.prix || 0) * Number(a.quantite || 0) * 100) / 100;
+      if (t.categorie === "fonds-euros") {
+        t.pru = Math.round((Number(t.pru || 0) - part) * 100) / 100;
+        t.cours = Math.round((Number(t.cours || 0) - part) * 100) / 100;
+        t.quantite = 1;
+      } else {
+        var qNew = Number(t.quantite || 0);
+        var pruNew = Number(t.pru || 0);
+        var qOld = Math.round((qNew - Number(a.quantite || 0)) * 10000) / 10000;
+        t.quantite = qOld;
+        t.pru = qOld > 0 ? Math.round(((qNew * pruNew - part) / qOld) * 100) / 100 : 0;
+      }
+      achats.splice(idx, 1);
+      t.achats = achats;
+      touche = true;
+    });
+    if (touche) window.financesEnregistrer("finances-titres", titres);
+  }
+
   function joursDansMois(y, m) { return new Date(y, m + 1, 0).getDate(); }
 
   // ===== Hebdomadaire =====
@@ -408,7 +440,7 @@
     if (action === "modifier") remplirFormulaire(ec);
     else if (action === "fait") {
       var auj = new Date();
-      var cycle = cycleActuel(ec, auj);
+      var cycle = cycleAValider(ec, auj, lireFaites());
       var possible = ec.compte && (ec.type !== "virement" || ec.compteCible);
       if (!possible) {
         marquerFait(ec.id, cycle);
@@ -434,6 +466,37 @@
         var mvtCree = creerMouvementEcheance(ec, cycle);
         if (mvtCree && nbCibles > 0) repartirVirement(ec, cycle);
       }
+      rendreTable();
+    } else if (action === "annuler-fait") {
+      var f0 = lireFaites();
+      var cycleFait = f0[ec.id];
+      if (!cycleFait) { rendreTable(); return; }
+      var dateF = dateDuCycle(cycleFait, ec.jour);
+      var idFixe = "ec-" + ec.id + "-" + cycleFait;
+      var prefixeF = ec.type === "virement" ? "Virement programmé — " : "Récurrent — ";
+      var mvtTrouve = null;
+      (window.financesMouvements ? window.financesMouvements() : []).forEach(function (m) {
+        if (m.id === idFixe) mvtTrouve = m;
+        else if (!mvtTrouve && m.type === ec.type && m.date === dateF && Number(m.montant) === Number(ec.montant) && String(m.libelle || "") === prefixeF + ec.libelle) mvtTrouve = m;
+      });
+      var nbRep = 0;
+      if (ec.type === "virement" && window.financesTitres) {
+        (window.financesTitres() || []).forEach(function (t) {
+          if (t.compte === ec.compteCible && Number(t.versement || 0) > 0) nbRep++;
+        });
+      }
+      var msgA = "Annuler la validation de « " + ec.libelle + " » du " + fDate(dateF) + " ?\n\nL'échéance redevient « À venir » à cette date.";
+      if (mvtTrouve) msgA += "\n\nLe mouvement correspondant (" + fDate(mvtTrouve.date) + ") sera également supprimé.";
+      if (nbRep > 0) msgA += "\nLa répartition du versement sur le portefeuille sera annulée.";
+      if (!confirm(msgA)) return;
+      delete f0[ec.id];
+      try { localStorage.setItem(CLE_FAITES, JSON.stringify(f0)); } catch (err) { /* stockage plein : ignorer */ }
+      if (mvtTrouve) {
+        var resteM = (window.financesMouvements ? window.financesMouvements() : []).filter(function (m) { return m.id !== mvtTrouve.id; });
+        window.marquerSupprime(mvtTrouve.id); // pierre tombale : ne ressuscitera pas à la fusion
+        window.financesEnregistrer("finances-mouvements", resteM);
+      }
+      if (nbRep > 0) annulerRepartition(ec, dateF);
       rendreTable();
     } else if (action === "supprimer") {
       if (!confirm("Supprimer « " + ec.libelle + " » de l'échéancier ?")) return;
@@ -486,7 +549,14 @@
     var auj = new Date();
     var faites = lireFaites();
     var items = liste().map(function (e) {
+      // Date affichée = celle du prochain cycle à valider : une fois « Fait »
+      // enregistré, la ligne se réactive et la date passe au mois suivant.
       var d = prochaineEcheance(e, auj);
+      var cycle0 = cycleAValider(e, auj, faites);
+      if (cycle0) {
+        var iso0 = dateDuCycle(cycle0, e.jour);
+        d = new Date(Number(iso0.slice(0, 4)), Number(iso0.slice(5, 7)) - 1, Number(iso0.slice(8, 10)));
+      }
       return { e: e, prochaine: d, compte: compteLabel(e) };
     });
 
@@ -506,12 +576,12 @@
       var joursRestants = Math.round((d - new Date(auj.getFullYear(), auj.getMonth(), auj.getDate())) / 86400000);
       var quand = fDate(d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2)) +
         (joursRestants === 0 ? " <strong>(aujourd'hui)</strong>" : ' <span style="font-size:.68rem;color:#8296aa">dans ' + joursRestants + ' j</span>');
-      var cycle = cycleActuel(e, auj);
-      var fait = faites[e.id] === cycle;
-      var etat = fait
-        ? '<span class="statut statut-paye">Fait ✓</span>'
-        : (joursRestants <= 0 ? '<span class="statut statut-attente">À faire</span>' : '<span class="statut statut-facture">À venir</span>');
-      var btnFait = fait ? "" : ' <button type="button" class="btn-secondaire" data-action="fait" data-id="' + esc(e.id) + '" title="Marquer cette échéance comme payée/reçue">✓ Fait</button>';
+      var cycle = cycleAValider(e, auj, faites);
+      var etat = joursRestants <= 0
+        ? '<span class="statut statut-attente">À faire</span>'
+        : '<span class="statut statut-facture">À venir</span>';
+      var btnFait = ' <button type="button" class="btn-secondaire" data-action="fait" data-id="' + esc(e.id) + '" title="Valider cette échéance : crée le mouvement à cette date">✓ Fait</button>';
+      var btnAnnuler = faites[e.id] ? ' <button type="button" class="btn-secondaire" data-action="annuler-fait" data-id="' + esc(e.id) + '" title="Annuler la dernière validation : réactive l\'échéance (et retire le mouvement créé)">↺ Annuler</button>' : "";
       return '<tr>' +
         '<td><strong>' + esc(e.libelle) + '</strong>' + infosLibelle + '</td>' +
         '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
@@ -520,7 +590,7 @@
         (e.periodicite !== "mensuel" ? '<br><span style="font-size:.68rem;color:#8296aa">≈ ' + fEuro(Math.round(equivalentMensuel(e) * 100) / 100) + ' / mois</span>' : "") + '</td>' +
         '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#8296aa">le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span></td>' +
         '<td>' + quand + '</td>' +
-        '<td>' + etat + btnFait + '</td>' +
+        '<td>' + etat + btnFait + btnAnnuler + '</td>' +
         '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(e.id) + '" title="Modifier">✎</button> ' +
         '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(e.id) + '" title="Supprimer">🗑</button></td>' +
         '</tr>';
