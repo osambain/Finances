@@ -4,8 +4,8 @@
 (function () {
   var PAGES = [
     { href: "comptes.html", label: "Opérations" },
-    { href: "patrimoine.html", label: "Comptes & livrets" },
     { href: "echeancier.html", label: "Échéancier" },
+    { href: "patrimoine.html", label: "Comptes & livrets" },
     { href: "index.html", label: "État" },
     { href: "portefeuille.html", label: "Portefeuille" },
     { href: "gestion.html", label: "MDP" }
@@ -72,7 +72,7 @@
       try { navigator.serviceWorker.register("sw.js"); } catch (e) { /* ignore */ }
     }
     try {
-      var VERSION_SITE = "2026.12.24-T";
+      var VERSION_SITE = "2026.12.24-U";
       var pied = document.querySelector("footer") || document.body;
       var span = document.createElement("span");
       span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";
