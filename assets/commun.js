@@ -256,10 +256,13 @@
   }
 
   // Après connexion : on atterrit sur la page Opérations (mouvements).
+  // Exception : index.html?direct=1 = navigation volontaire vers État.
   function redirigerApresConnexion() {
     var p = "";
     try { p = String(location.pathname.split("/").pop() || ""); } catch (e) { }
-    if (p === "" || p === "index.html") {
+    var direct = false;
+    try { direct = String(location.search || "").indexOf("direct=1") !== -1; } catch (e3) { }
+    if ((p === "" || p === "index.html") && !direct) {
       try { location.replace("comptes.html"); } catch (e2) { location.href = "comptes.html"; }
       return true;
     }

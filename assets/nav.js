@@ -6,7 +6,9 @@
     { href: "comptes.html", label: "Opérations" },
     { href: "echeancier.html", label: "Échéancier" },
     { href: "patrimoine.html", label: "Comptes & livrets" },
-    { href: "index.html", label: "État" },
+    // ?direct=1 : navigation volontaire vers État — sans ce marqueur,
+    // l'ouverture d'index.html redirige vers Opérations (page d'accueil).
+    { href: "index.html?direct=1", page: "index.html", label: "État" },
     { href: "portefeuille.html", label: "Portefeuille" },
     { href: "gestion.html", label: "MDP" }
   ];
@@ -33,7 +35,7 @@
     html += '<div class="nav-liens">';
     PAGES.forEach(function (p) {
       if (p.href === "gestion.html" && !adminOkNav()) return; // réservé au responsable
-      html += '<a href="' + p.href + '"' + (p.href === courante ? ' class="actif" aria-current="page"' : "") + '>' + p.label + '</a>';
+      html += '<a href="' + p.href + '"' + ((p.page || p.href) === courante ? ' class="actif" aria-current="page"' : "") + '>' + p.label + '</a>';
     });
     html += '</div><div class="nav-actions"></div>';
     nav.innerHTML = html;
