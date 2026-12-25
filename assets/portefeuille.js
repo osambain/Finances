@@ -487,65 +487,129 @@
   function rendreGraphique() {
     var zone = document.getElementById("graphique-portefeuille");
     if (!zone) return;
-    var hist = historique().slice().sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
-    if (!hist.length) {
-      zone.innerHTML = '<p class="aide">Aucun relevé pour l\'instant — la courbe démarrera avec les premiers relevés (automatiques chaque jour, ou saisis à la main ci-dessus).</p>';
+    var ts = titres();
+    if (!ts.length) {
+      zone.innerHTML = '<p class="aide">Aucun titre pour l\'instant \u2014 le graphique d\u00e9marrera avec vos premiers achats.</p>';
       return;
     }
+    // Type de placement d\u2019un titre, d\u00e9duit du compte rattach\u00e9 (ou de la cat\u00e9gorie).
+    function typeDe(t) {
+      var n = String(nomCompte(t.compte) || "").toLowerCase();
+      var cat = String(t.categorie || "").toLowerCase();
+      if (cat === "crypto" || n.indexOf("bitcoin") !== -1 || n.indexOf("crypto") !== -1) return "BTC";
+      if (/(^|\W)per(\W|$)/.test(n) || n.indexOf("retraite") !== -1) return "PER";
+      if (n.indexOf("pea") !== -1) return "PEA";
+      if (n.indexOf("assurance") !== -1 || n.indexOf(" vie") !== -1 || n.indexOf("vie ") !== -1) return "Assurance vie";
+      return "Autres";
+    }
+    // Valeur d\u2019un titre \u00e0 une date : quantit\u00e9 d\u00e9tenue \u00e0 cette date
+    // (quantit\u00e9 actuelle moins les achats post\u00e9rieurs) \u00d7 cours actuel ;
+    // fonds euros : cumul des versements \u00e0 cette date.
+    function valeurADate(t, iso) {
+      var achats = t.achats || [];
+      if (String(t.categorie || "") === "fonds-euros") {
+        var cumul = Number(t.pru || 0);
+        achats.forEach(function (a) { if (a && String(a.date) > iso) cumul -= Number(a.prix || 0); });
+        return Math.max(0, cumul);
+      }
+      var q = Number(t.quantite || 0);
+      achats.forEach(function (a) { if (a && String(a.date) > iso) q -= Number(a.quantite || 0); });
+      if (q < 0) q = 0;
+      return q * Number(t.cours || 0);
+    }
+    var TYPES = [
+      { cle: "PER", couleur: "#49FFA5" },
+      { cle: "PEA", couleur: "#60a5fa" },
+      { cle: "Assurance vie", couleur: "#fbbf24" },
+      { cle: "BTC", couleur: "#f7931a" },
+      { cle: "Autres", couleur: "#a78bfa" }
+    ];
     var auj = new Date();
     var aujISO = auj.getFullYear() + "-" + String(auj.getMonth() + 1).padStart(2, "0") + "-" + String(auj.getDate()).padStart(2, "0");
-    // points : chaque lundi depuis le premier lundi de 2026 (05/01/2026), avec la
-    // dernière valeur connue à cette date (interpolation par palier)
-    var points = [];
-    var idx = 0;
+    // un point par lundi depuis le premier lundi de 2026 (05/01/2026) + aujourd\u2019hui
+    var lundis = [];
     for (var d = new Date(2026, 0, 5); d <= auj; d.setDate(d.getDate() + 7)) {
       var iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-      while (idx < hist.length && String(hist[idx].date) <= iso) idx++;
-      if (idx > 0) points.push({ date: iso, valeur: Number(hist[idx - 1].valeur) });
+      lundis.push(iso);
     }
-    if (hist.length && String(hist[hist.length - 1].date) > aujISO) {
-      points.push({ date: String(hist[hist.length - 1].date), valeur: Number(hist[hist.length - 1].valeur) });
-    } else if (hist.length && (!points.length || String(hist[hist.length - 1].date) > points[points.length - 1].date)) {
-      points.push({ date: String(hist[hist.length - 1].date), valeur: Number(hist[hist.length - 1].valeur) });
+    if (lundis[lundis.length - 1] !== aujISO) lundis.push(aujISO);
+    // on retire les lundis o\u00f9 tout est encore \u00e0 z\u00e9ro (avant les premiers achats)
+    while (lundis.length > 2) {
+      var tot0 = 0;
+      ts.forEach(function (t) { tot0 += valeurADate(t, lundis[0]); });
+      if (tot0 > 0.005) break;
+      lundis.shift();
     }
-    if (!points.length) {
-      zone.innerHTML = '<p class="aide">Aucun relevé pour l\'instant — la courbe démarrera avec les premiers relevés (automatiques chaque jour, ou saisis à la main ci-dessus).</p>';
+    // valeurs par type \u00e0 chaque date
+    var series = {};
+    TYPES.forEach(function (ty) { series[ty.cle] = []; });
+    var totaux = [];
+    lundis.forEach(function (iso) {
+      var vals = {};
+      var total = 0;
+      ts.forEach(function (t) {
+        var v = valeurADate(t, iso);
+        if (!v) return;
+        var cle = typeDe(t);
+        vals[cle] = (vals[cle] || 0) + v;
+        total += v;
+      });
+      TYPES.forEach(function (ty) { series[ty.cle].push(Math.round((vals[ty.cle] || 0) * 100) / 100); });
+      totaux.push(Math.round(total * 100) / 100);
+    });
+    var vmax = Math.max.apply(null, totaux.concat([0]));
+    if (vmax <= 0) {
+      zone.innerHTML = '<p class="aide">Aucune valeur sur la p\u00e9riode \u2014 le graphique appara\u00eetra d\u00e8s les premiers achats.</p>';
       return;
     }
-    if (points.length === 1) points.push({ date: points[0].date, valeur: points[0].valeur });
-    // échelle
-    var W = 660, H = 280, mg = 64, md = 16, mh = 18, mb = 30;
-    var vmin = Infinity, vmax = -Infinity;
-    points.forEach(function (p) { if (p.valeur < vmin) vmin = p.valeur; if (p.valeur > vmax) vmax = p.valeur; });
-    var span = Math.max(vmax - vmin, vmax * 0.08);
-    vmin = Math.max(0, vmin - span * 0.08);
-    vmax = vmax + span * 0.08;
+    vmax = vmax * 1.08;
+    // \u00e9chelle
+    var W = 660, H = 300, mg = 64, md = 16, mh = 18, mb = 30;
     var lg = W - mg - md, ht = H - mh - mb;
-    function x(i) { return mg + (lg * i) / (points.length - 1); }
-    function y(v) { return mh + ht - (ht * (v - vmin)) / (vmax - vmin); }
+    function x(i) { return mg + (lg * i) / (lundis.length - 1); }
+    function y(v) { return mh + ht - (ht * v) / vmax; }
     var balises = [];
     for (var g = 0; g <= 4; g++) {
-      var vv = vmin + ((vmax - vmin) * g) / 4;
+      var vv = (vmax * g) / 4;
       var yy = y(vv);
       balises.push('<line x1="' + mg + '" y1="' + yy + '" x2="' + (W - md) + '" y2="' + yy + '" stroke="rgba(148,163,184,.25)" stroke-width="1"/>');
-      balises.push('<text x="' + (mg - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + (vv / 1000).toFixed(1).replace(".", ",") + ' k€</text>');
+      balises.push('<text x="' + (mg - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + (vv / 1000).toFixed(1).replace(".", ",") + ' k\u20ac</text>');
     }
-    var chemin = points.map(function (p, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.valeur).toFixed(1); }).join(" ");
-    var pas = Math.ceil(points.length / 12);
-    points.forEach(function (p, i) {
-      var nom = MOIS_COURTS[Number(p.date.slice(5, 7)) - 1] + " " + p.date.slice(2, 4);
-      var dernier = i === points.length - 1;
+    // aires empil\u00e9es (une par type de placement)
+    var bas = lundis.map(function () { return 0; });
+    TYPES.forEach(function (ty) {
+      var vals = series[ty.cle];
+      if (!vals.some(function (v) { return v > 0; })) return;
+      var haut = vals.map(function (v, i) { return bas[i] + v; });
+      var chemin = "";
+      for (var i = 0; i < lundis.length; i++) chemin += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(haut[i]).toFixed(1) + " ";
+      for (var j = lundis.length - 1; j >= 0; j--) chemin += "L" + x(j).toFixed(1) + " " + y(bas[j]).toFixed(1) + " ";
+      chemin += "Z";
+      balises.push('<path d="' + chemin + '" fill="' + ty.couleur + '" fill-opacity="0.4" stroke="' + ty.couleur + '" stroke-width="1.4" stroke-linejoin="round"/>');
+      bas = haut;
+    });
+    // \u00e9tiquettes de mois
+    var pas = Math.ceil(lundis.length / 12);
+    lundis.forEach(function (iso, i) {
+      var nom = MOIS_COURTS[Number(iso.slice(5, 7)) - 1] + " " + iso.slice(2, 4);
+      var dernier = i === lundis.length - 1;
       if (i % pas === 0 || dernier) {
         balises.push('<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + nom + '</text>');
       }
-      balises.push('<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.valeur).toFixed(1) + '" r="2.6" fill="#05070a" stroke="#49FFA5" stroke-width="1.5"/>');
     });
+    // l\u00e9gende : une pastille par type pr\u00e9sent, avec sa valeur actuelle
+    var legende = TYPES.filter(function (ty) { return series[ty.cle].some(function (v) { return v > 0; }); }).map(function (ty) {
+      var dern = series[ty.cle][series[ty.cle].length - 1];
+      return '<span class="trait" style="background:' + ty.couleur + '"></span> ' + ty.cle + " " + fEuro(dern);
+    }).join(" \u00b7 ");
     zone.innerHTML =
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="Évolution de la valeur du portefeuille">' +
-      '<path d="' + chemin + '" fill="none" stroke="#49FFA5" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution du portefeuille par type de placement">' +
       balises.join("") + '</svg>' +
-      '<div class="legende-courbes"><span class="trait" style="background:#49FFA5"></span> Valeur du portefeuille (point = un lundi)</div>';
+      '<div class="legende-courbes">' + legende + '</div>' +
+      '<p class="aide" style="margin-top:4px">Valeur d\u00e9tenue \u00e0 chaque date (cours actuels appliqu\u00e9s aux quantit\u00e9s de l\u2019\u00e9poque) \u00b7 un lundi par point.</p>';
   }
+  function titres() { return liste(); }
+  function nomCompte(id) { var c = compteParId(id); return c ? String(c.nom || "") : ""; }
 
   (function installerReleves() {
     var form = document.getElementById("form-releve");
