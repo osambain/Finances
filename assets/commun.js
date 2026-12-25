@@ -255,6 +255,17 @@
     return res;
   }
 
+  // Après connexion : on atterrit sur la page Opérations (mouvements).
+  function redirigerApresConnexion() {
+    var p = "";
+    try { p = String(location.pathname.split("/").pop() || ""); } catch (e) { }
+    if (p === "" || p === "index.html") {
+      try { location.replace("comptes.html"); } catch (e2) { location.href = "comptes.html"; }
+      return true;
+    }
+    return false;
+  }
+
   function traiterConnexion(nomSaisi, codeSaisi) {
     var hashSaisi = window.hacherCode ? window.hacherCode(codeSaisi) : "";
     var premier = !codeAdminValeur(); // première utilisation : création du compte responsable
@@ -267,6 +278,7 @@
       ecrire(CLE_ACCES, codeSaisi);
       ecrire(CLE_NOM, v.nom || "");
       cacherVerrou();
+      if (redirigerApresConnexion()) return true;
       demarrerApresConnexion();
       return true;
     }
@@ -278,6 +290,7 @@
       ecrire(CLE_ADMIN, hashSaisi || codeSaisi);
       effacer(CLE_NOM);
       cacherVerrou();
+      if (redirigerApresConnexion()) return true;
       demarrerApresConnexion();
       return true;
     }
@@ -635,6 +648,7 @@
         cacherVerrou();
         demarrerApresConnexion();
         if (window.publierFinances) window.publierFinances(); // publie l'empreinte
+        redirigerApresConnexion();
         return;
       }
       erreurConnexion(nom);
@@ -670,6 +684,7 @@
 
   function auDemarrage() {
     var connecte = restaurerSession();
+    if (connecte && redirigerApresConnexion()) return;
     if (!connecte) montrerVerrou();
     else cacherVerrou();
     majClasseAdmin();
