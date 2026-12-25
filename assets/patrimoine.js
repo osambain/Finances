@@ -148,7 +148,7 @@
     });
     var tbody = document.getElementById("tbody-comptes");
     if (!liste.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="vide">Aucun compte — ajoutez votre compte courant, vos livrets et vos placements.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="vide">Aucun compte — ajoutez votre compte courant, vos livrets et vos placements.</td></tr>';
     } else {
       tbody.innerHTML = liste.map(function (c) {
         var badge = c.type === "courant" ? ["Compte courant", "statut-attente"] : (c.type === "epargne" ? ["Livret", "statut-facture"] : ["Investissement", "statut-paye"]);
@@ -161,14 +161,12 @@
         } else {
           col = fEuro(soldeCompte(c));
         }
-        var interets = c.type === "epargne" && c.taux ? fEuro(soldeCompte(c) * Number(c.taux) / 100) : "—";
         return '<tr data-id="' + esc(c.id) + '">' +
           '<td>' + esc(c.nom) + '</td>' +
           '<td>' + esc(c.banque || "—") + '</td>' +
           '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
           '<td>' + (c.taux ? Number(c.taux) + " %" : "—") + '</td>' +
           '<td style="text-align:right">' + col + '</td>' +
-          '<td style="text-align:right">' + interets + '</td>' +
           '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(c.id) + '">\u270f\ufe0f</button> ' +
           '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(c.id) + '">\ud83d\uddd1</button></td>' +
           '</tr>';
