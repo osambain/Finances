@@ -57,9 +57,9 @@
     return Math.round(s * 100) / 100;
   }
 
-  function soldesParType() {
+  function soldesParType(pointeSeul) {
     var res = { courant: 0, epargne: 0, investissement: 0 };
-    comptes().forEach(function (c) { res[c.type] = (res[c.type] || 0) + soldeCompte(c); });
+    comptes().forEach(function (c) { res[c.type] = (res[c.type] || 0) + soldeCompte(c, pointeSeul); });
     return res;
   }
 
@@ -122,10 +122,12 @@
   }
 
   function afficher() {
-    var s = soldesParType();
+    // Indicateurs = valeur à date (opérations pointées uniquement)
+    var s = soldesParType(true);
     var el;
     el = document.getElementById("kpi-courants"); if (el) el.textContent = fEuro(s.courant || 0);
     el = document.getElementById("kpi-epargne"); if (el) el.textContent = fEuro(s.epargne || 0);
+    el = document.getElementById("kpi-investissements"); if (el) el.textContent = fEuro(s.investissement || 0);
     el = document.getElementById("kpi-patrimoine"); if (el) el.textContent = fEuro((s.courant || 0) + (s.epargne || 0) + (s.investissement || 0));
 
     // Listes de comptes par famille (courants / livrets / investissements), alphabétique
