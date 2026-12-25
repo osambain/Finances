@@ -533,14 +533,24 @@
     return token;
   }
 
+  // Traduit les erreurs GitHub en messages compréhensibles.
+  function expliquerErreur(err) {
+    var m = String((err && err.message) || err || "");
+    if (m.indexOf("Bad credentials") !== -1) return "Jeton invalide ou expiré — cliquez à nouveau sur Publier : un nouveau jeton vous sera demandé.";
+    if (m.indexOf("Not Found") !== -1) return "Le jeton n'a pas accès au dépôt " + REPO + ". Recréez-le sur github.com/settings/personal-access-tokens/new avec « Only select repositories → " + REPO + " » et « Contents → Read and write », puis republiez.";
+    if (m.indexOf("Forbidden") !== -1 || m.indexOf("rate limit") !== -1) return "GitHub a refusé la publication (limite d'usage ou permission manquante). Réessayez dans une minute.";
+    return m || "Échec de la publication.";
+  }
+
   function publierSurGitHub(silencieux) {
     if (!adminOk()) {
-      if (silencieux && window.autoPublieTermine) window.autoPublieTermine("ignore");
+      if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("ignore"); }
+      else alert("Publication réservée au responsable : connectez-vous avec le code responsable.");
       return;
     }
     var token = obtenirToken(!!silencieux);
     if (!token) {
-      if (silencieux && window.autoPublieTermine) window.autoPublieTermine("ignore");
+      if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("jeton"); }
       return;
     }
     var contenu = construireContenuData();
@@ -570,12 +580,16 @@
       .then(function (rep) {
         if (!rep.ok) throw new Error(rep.json.message || "Échec de la publication");
         if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("ok"); }
-        else alert("\u2705 Publié sur GitHub !");
+        else alert("\u2705 Publi\u00e9 sur GitHub !\n\nLes autres appareils verront la mise \u00e0 jour dans environ 1 minute.");
       })
       .catch(function (err) {
-        if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("erreur", err && err.message); }
-        else alert("Publication impossible : " + (err && err.message));
-        if (!(err && err.message && err.message.indexOf("périmée") !== -1)) effacer(CLE_TOKEN);
+        var msg = expliquerErreur(err);
+        if (silencieux) { if (window.autoPublieTermine) window.autoPublieTermine("erreur", msg); }
+        else alert("\u26a0\ufe0f Publication impossible\n\n" + msg);
+        // On n'efface le jeton que si c'est lui le problème (pas sur un
+        // simple échec réseau ou un conflit d'empreinte).
+        var brut = String((err && err.message) || "");
+        if (brut.indexOf("Bad credentials") !== -1 || brut.indexOf("Not Found") !== -1 || brut.indexOf("Forbidden") !== -1) effacer(CLE_TOKEN);
       })
       .then(function () {
         if (bouton) { bouton.disabled = false; bouton.textContent = "\u2b06 Publier sur GitHub"; }

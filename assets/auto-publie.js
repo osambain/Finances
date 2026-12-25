@@ -68,6 +68,7 @@
     enCours = false;
     if (etat === "ok") majPastille("ok");
     else if (etat === "erreur") majPastille("erreur", detail);
+    else if (etat === "jeton") majPastille("jeton");
     else if (etat === "ignore") majPastille(actif() ? "" : "off");
   };
 
