@@ -199,16 +199,41 @@
     return Math.round((valeurCompte(c) - nonPointeDe(c).montant) * 100) / 100;
   }
 
+  // Somme des mouvements non pointés dont la date est passée ou tombant avant la limite (ISO)
+  function nonPointeAvant(c, isoLimite) {
+    var s = 0, nb = 0;
+    liste().forEach(function (m) {
+      if (m.pointe) return;
+      if ((m.date || "") > isoLimite) return;
+      var e = effetCompte(m, c.id);
+      if (e != null) { s += e; nb++; }
+    });
+    return { montant: Math.round(s * 100) / 100, nb: nb };
+  }
+
+  function finDeMoisIso() {
+    var auj = new Date();
+    return auj.getFullYear() + "-" + ("0" + (auj.getMonth() + 1)).slice(-2) + "-" + ("0" + new Date(auj.getFullYear(), auj.getMonth() + 1, 0).getDate()).slice(-2);
+  }
+
+  // Solde projeté à la fin du mois en cours : à date + non pointés du mois (passés et à venir)
+  function finDeMoisDe(c) {
+    if (c.type === "investissement") return valeurCompte(c);
+    return Math.round((soldeADateDe(c) + nonPointeAvant(c, finDeMoisIso()).montant) * 100) / 100;
+  }
+
   // Ligne d'un compte dans les listes (cliquable → opérations du compte)
   function ligneCompteMv(c) {
     var s = soldeADateDe(c);
     var np = nonPointeDe(c);
+    var fdm = finDeMoisDe(c);
     var prev = Math.round((s + np.montant) * 100) / 100; // solde prévu = à date + tout ce qui reste à pointer
     return '<tr data-compte="' + esc(c.id) + '" style="cursor:pointer" title="Voir les opérations de ce compte">' +
       '<td>' + esc(c.nom) + '</td>' +
       '<td>' + esc(c.banque || "—") + '</td>' +
       '<td style="text-align:right"><strong>' + fEuro(s) + '</strong></td>' +
-      '<td style="text-align:right;color:' + (prev < 0 ? "#f87171" : "#97a6b6") + '" title="Solde à date + opérations à pointer">' + fEuro(prev) + (np.nb ? ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : '') + '</td>' +
+      '<td style="text-align:right;color:' + (fdm < 0 ? "#f87171" : "#97a6b6") + '" title="Solde à date + opérations non pointées jusqu\'à la fin du mois en cours">' + fEuro(fdm) + '</td>' +
+      '<td style="text-align:right;color:' + (prev < 0 ? "#f87171" : "#97a6b6") + '" title="Solde à date + toutes les opérations à pointer">' + fEuro(prev) + (np.nb ? ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : '') + '</td>' +
       '</tr>';
   }
 
@@ -222,6 +247,7 @@
     var trie = comptes().slice().sort(function (a, b) {
       var va, vb;
       if (triCompte.cle === "solde") { va = soldeADateDe(a); vb = soldeADateDe(b); }
+      else if (triCompte.cle === "finmois") { va = finDeMoisDe(a); vb = finDeMoisDe(b); }
       else if (triCompte.cle === "nonpointe") { va = soldeADateDe(a) + nonPointeDe(a).montant; vb = soldeADateDe(b) + nonPointeDe(b).montant; }
       else if (triCompte.cle === "banque") { va = String(a.banque || "").toLowerCase(); vb = String(b.banque || "").toLowerCase(); }
       else { va = String(a.nom || "").toLowerCase(); vb = String(b.nom || "").toLowerCase(); }
@@ -233,9 +259,9 @@
       var corps = document.getElementById(g.tbody);
       if (!corps) return;
       var items = trie.filter(function (c) { return (c.type || "courant") === g.type; });
-      corps.innerHTML = items.map(ligneCompteMv).join("") || '<tr><td colspan="4" class="vide">' + g.vide + '</td></tr>';
+      corps.innerHTML = items.map(ligneCompteMv).join("") || '<tr><td colspan="5" class="vide">' + g.vide + '</td></tr>';
     });
-    majEntetes("data-tri-compte", triCompte, { nom: "Nom", banque: "Banque", solde: "Solde", nonpointe: "Prévisionnel" });
+    majEntetes("data-tri-compte", triCompte, { nom: "Nom", banque: "Banque", solde: "Solde", finmois: "Fin du mois", nonpointe: "Prévisionnel" });
   }
 
   function ouvrirCompte(id) {
