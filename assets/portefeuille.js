@@ -333,6 +333,7 @@
         break;
       }
       window.financesEnregistrer(CLE, l);
+      proposerMouvementAchat(t, dateS, montant, true);
       viderFormulaire();
       rendreTable();
       return;
@@ -359,8 +360,46 @@
       break;
     }
     window.financesEnregistrer(CLE, nouvelleListe);
+    proposerMouvementAchat(t, dateS, total, false);
     viderFormulaire();
     rendreTable();
+  }
+
+  // Après un achat/versement : propose d'enregistrer la sortie d'argent
+  // correspondante depuis un compte (virement vers le compte d'investissement
+  // si le titre y est rattaché, sinon dépense).
+  function proposerMouvementAchat(t, dateS, montant, fonds) {
+    var tous = window.financesComptes ? window.financesComptes() : [];
+    var comptes = tous.filter(function (c) { return c.type !== "investissement"; });
+    if (!comptes.length) return;
+    var choix = "";
+    for (var i = 0; i < comptes.length; i++) choix += "\n  " + (i + 1) + " = " + comptes[i].nom + (comptes[i].banque ? " (" + comptes[i].banque + ")" : "");
+    var rep = prompt((fonds ? "Versement" : "Achat") + " de " + fEuro(montant) + " enregistré.\n\nDepuis quel compte l'argent sort-il ?" + choix + "\n\nNuméro du compte (laisser vide = ne pas enregistrer de mouvement d'argent) :", "");
+    if (rep == null || !rep.trim()) return;
+    var idx = Number(rep.trim()) - 1;
+    if (isNaN(idx) || idx < 0 || idx >= comptes.length) { alert("Numéro invalide : mouvement d'argent non enregistré."); return; }
+    var src = comptes[idx];
+    var cible = null;
+    tous.forEach(function (c) { if (c.id === t.compte) cible = c; });
+    var estVir = !!cible;
+    var mvt = {
+      id: "achat-" + t.id + "-" + dateS,
+      date: dateS,
+      compte: src.id,
+      type: estVir ? "virement" : "depense",
+      categorie: "Investissement",
+      libelle: (fonds ? "Versement — " : "Achat — ") + t.nom,
+      montant: montant,
+      compteCible: estVir ? cible.id : ""
+    };
+    var ml = (window.financesMouvements ? window.financesMouvements() : []);
+    for (var k = 0; k < ml.length; k++) {
+      if (ml[k].id === mvt.id) { alert("Le mouvement d'argent a déjà été enregistré pour cette date."); return; }
+    }
+    var reste = ml.slice();
+    reste.push(mvt);
+    window.financesEnregistrer("finances-mouvements", reste);
+    alert("Mouvement d'argent enregistré : " + fEuro(montant) + (estVir ? " virés depuis « " + src.nom + " » vers « " + cible.nom + " »." : " débités de « " + src.nom + " »."));
   }
 
   function rendreTable() {
@@ -388,7 +427,7 @@
         '<td style="text-align:right">' + fEuro(v) + '<br><span style="font-size:.68rem;color:#8296aa">' + fDate(t.dateCours || "") + '</span></td>' +
         '<td style="text-align:right"><strong>' + fEuro(valeur) + '</strong></td>' +
         '<td style="text-align:right;color:' + couleurPmv + '"><strong>' + window.financesFormaterMontant(pmv) + '</strong><br><span style="font-size:.68rem">' + signePct + pmvPct.toFixed(2).replace(".", ",") + ' %</span></td>' +
-        '<td class="actions"><button type="button" class="btn-secondaire" data-action="achat" data-id="' + esc(t.id) + '" title="Enregistrer un achat (quantité et prix de revient recalculés)">+ Achat</button> ' +
+        '<td class="actions"><button type="button" class="btn-secondaire" data-action="achat" data-id="' + esc(t.id) + '" title="Enregistrer un achat : quantités recalculées + sortie d’argent proposée depuis un compte">+ Achat</button> ' +
         '<button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(t.id) + '" title="Modifier le titre">✎</button> ' +
         '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(t.id) + '" title="Supprimer le titre">🗑</button></td>' +
         '</tr>';
