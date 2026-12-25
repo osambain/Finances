@@ -72,7 +72,7 @@
       try { navigator.serviceWorker.register("sw.js"); } catch (e) { /* ignore */ }
     }
     try {
-      var VERSION_SITE = "2026.12.24-V";
+      var VERSION_SITE = "2026.12.24-W";
       var pied = document.querySelector("footer") || document.body;
       var span = document.createElement("span");
       span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";
@@ -88,6 +88,8 @@
   // publiée en ligne ; si elle a changé, on recharge la page immédiatement.
   function surveillerMiseAJour(version) {
     var CLE = "finances-version-site";
+    var CLE_LM = "finances-version-site-lm";
+    var majEnCours = false;
     try {
       var connue = localStorage.getItem(CLE);
       if (connue && connue !== version) {
@@ -97,8 +99,38 @@
       }
       localStorage.setItem(CLE, version);
     } catch (e) { /* stockage indisponible : ignorer */ }
+
+    // Chaque publication (bouton Publier, un autre appareil, le robot des
+    // cours) met à jour data.js en ligne : son en-tête Last-Modified change.
+    // On compare cet en-tête à la dernière valeur vue : si elle a changé,
+    // l’app se recharge — code comme données, sur tous les appareils.
+    function verifierPublication() {
+      if (majEnCours) return;
+      try {
+        fetch("assets/data.js", { method: "HEAD", cache: "no-store" }).then(function (r) {
+          var lm = r.headers.get("last-modified");
+          if (!lm) return;
+          var vue = null;
+          try { vue = localStorage.getItem(CLE_LM); } catch (e2) { /* ignore */ }
+          if (vue && vue !== lm) {
+            majEnCours = true;
+            try {
+              localStorage.setItem(CLE_LM, lm);
+            } catch (e3) { majEnCours = false; return; }
+            location.reload();
+            return;
+          }
+          if (vue !== lm) {
+            try { localStorage.setItem(CLE_LM, lm); } catch (e4) { /* ignore */ }
+          }
+        }).catch(function () { /* hors ligne : ignorer */ });
+      } catch (e5) { /* ignore */ }
+    }
+
+    verifierPublication();
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState !== "visible") return;
+      verifierPublication();
       try {
         fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" }).then(function (r) {
           return r.ok ? r.text() : null;
@@ -110,7 +142,7 @@
             location.reload();
           }
         }).catch(function () { /* hors ligne : ignorer */ });
-      } catch (e3) { /* ignore */ }
+      } catch (e6) { /* ignore */ }
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);
