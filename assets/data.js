@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-25T14:51:53.715Z",
+  "dateMaj": "2026-12-25T14:53:16.497Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -667,16 +667,6 @@ window.FINANCES = {
       "montant": 50,
       "compteCible": "fmxx5kvxjhiffy1",
       "pointe": true
-    },
-    {
-      "id": "fmy33xjj8toala0",
-      "date": "2026-12-25",
-      "compte": "fmxx5kvxjhiffy1",
-      "type": "depense",
-      "categorie": "Test",
-      "libelle": "Auchan",
-      "montant": 20,
-      "compteCible": ""
     }
   ],
   "valeurs": [],
@@ -690,7 +680,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 37,
       "pru": 129.37,
-      "cours": 169.2,
+      "cours": 169.26,
       "dateCours": "2026-12-24"
     },
     {
@@ -702,7 +692,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 8,
       "pru": 575.92,
-      "cours": 717.21,
+      "cours": 717.72,
       "dateCours": "2026-12-24"
     },
     {
@@ -750,7 +740,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 19.196,
       "pru": 224.79,
-      "cours": 136.5,
+      "cours": 133.75,
       "dateCours": "2026-12-24"
     },
     {
@@ -774,7 +764,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 17.47,
       "pru": 144.55,
-      "cours": 108.55,
+      "cours": 108.26,
       "dateCours": "2026-12-24"
     },
     {
@@ -870,7 +860,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 9.053,
       "pru": 92.98,
-      "cours": 88.83,
+      "cours": 87.25,
       "dateCours": "2026-12-24"
     },
     {
@@ -894,7 +884,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 0.0788,
       "pru": 76670.17,
-      "cours": 45979,
+      "cours": 45079,
       "dateCours": "2026-12-24",
       "achats": [
         {
@@ -902,8 +892,7 @@ window.FINANCES = {
           "quantite": 0.00049988,
           "prix": 44670.72
         }
-      ],
-      "symboleYahoo": "cg:bitcoin"
+      ]
     },
     {
       "id": "fmxxet3pd9iv1y0",
@@ -1414,6 +1403,7 @@ window.FINANCES = {
     "fmy1lrztiz5xnkz",
     "fmy1q6rpded1h22",
     "ec-fmy1hi6ez8q6qcc-202702",
-    "fmy2t3ibksed98p"
+    "fmy2t3ibksed98p",
+    "fmy33xjj8toala0"
   ]
 };
