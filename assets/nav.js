@@ -72,13 +72,46 @@
       try { navigator.serviceWorker.register("sw.js"); } catch (e) { /* ignore */ }
     }
     try {
-      var VERSION_SITE = "2026.12.24-U";
+      var VERSION_SITE = "2026.12.24-V";
       var pied = document.querySelector("footer") || document.body;
       var span = document.createElement("span");
       span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";
       span.textContent = "\u00b7 version " + VERSION_SITE;
       pied.appendChild(span);
+      surveillerMiseAJour(VERSION_SITE);
     } catch (e) { /* ignore */ }
+  }
+
+  // ===== Mise à jour automatique =====
+  // iPhone garde l'application en mémoire et réaffiche l'ancienne page sans
+  // la recharger. On vérifie donc, à chaque retour sur l'app, la version
+  // publiée en ligne ; si elle a changé, on recharge la page immédiatement.
+  function surveillerMiseAJour(version) {
+    var CLE = "finances-version-site";
+    try {
+      var connue = localStorage.getItem(CLE);
+      if (connue && connue !== version) {
+        localStorage.setItem(CLE, version);
+        location.reload();
+        return;
+      }
+      localStorage.setItem(CLE, version);
+    } catch (e) { /* stockage indisponible : ignorer */ }
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "visible") return;
+      try {
+        fetch(location.pathname + "?maj=" + Date.now(), { cache: "no-store" }).then(function (r) {
+          return r.ok ? r.text() : null;
+        }).then(function (t) {
+          if (!t) return;
+          var m = t.match(/version\s+(\d{4}\.\d{2}\.\d{2}-[A-Z])/);
+          if (m && m[1] !== version) {
+            try { localStorage.setItem(CLE, m[1]); } catch (e2) { /* ignore */ }
+            location.reload();
+          }
+        }).catch(function () { /* hors ligne : ignorer */ });
+      } catch (e3) { /* ignore */ }
+    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);
   else auDemarrage();

@@ -7,7 +7,7 @@
 // la copie en cache n'est utilisée que si l'appareil est hors ligne.
 // Les requêtes vers l'API GitHub (publications) ne sont jamais interceptées.
 
-var CACHE = "finances-reseau-dabord-v1";
+var CACHE = "finances-reseau-dabord-v2";
 
 self.addEventListener("install", function () {
   self.skipWaiting(); // prend effet immédiatement
