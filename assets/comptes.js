@@ -203,11 +203,12 @@
   function ligneCompteMv(c) {
     var s = soldeADateDe(c);
     var np = nonPointeDe(c);
+    var prev = Math.round((s + np.montant) * 100) / 100; // solde prévu = à date + tout ce qui reste à pointer
     return '<tr data-compte="' + esc(c.id) + '" style="cursor:pointer" title="Voir les opérations de ce compte">' +
       '<td>' + esc(c.nom) + '</td>' +
       '<td>' + esc(c.banque || "—") + '</td>' +
       '<td style="text-align:right"><strong>' + fEuro(s) + '</strong></td>' +
-      '<td style="text-align:right;color:' + (np.montant < 0 ? "#f87171" : "#97a6b6") + '">' + (np.nb ? window.financesFormaterMontant(np.montant) + ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : "—") + '</td>' +
+      '<td style="text-align:right;color:' + (prev < 0 ? "#f87171" : "#97a6b6") + '" title="Solde à date + opérations à pointer">' + fEuro(prev) + (np.nb ? ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : '') + '</td>' +
       '</tr>';
   }
 
@@ -221,7 +222,7 @@
     var trie = comptes().slice().sort(function (a, b) {
       var va, vb;
       if (triCompte.cle === "solde") { va = soldeADateDe(a); vb = soldeADateDe(b); }
-      else if (triCompte.cle === "nonpointe") { va = nonPointeDe(a).montant; vb = nonPointeDe(b).montant; }
+      else if (triCompte.cle === "nonpointe") { va = soldeADateDe(a) + nonPointeDe(a).montant; vb = soldeADateDe(b) + nonPointeDe(b).montant; }
       else if (triCompte.cle === "banque") { va = String(a.banque || "").toLowerCase(); vb = String(b.banque || "").toLowerCase(); }
       else { va = String(a.nom || "").toLowerCase(); vb = String(b.nom || "").toLowerCase(); }
       if (va < vb) return -triCompte.sens;
