@@ -11,6 +11,6 @@
   "theme_color": "#05070a",
   "icons": [
     { "src": "assets/icone.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "assets/icone.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "assets/icone-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
