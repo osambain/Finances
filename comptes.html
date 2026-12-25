@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Finances">
-  <link rel="stylesheet" href="assets/styles.css?v=8">
+  <link rel="stylesheet" href="assets/styles.css?v=9">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -147,6 +147,34 @@
         </table>
       </div>
       <p class="aide">La liste va de la plus récente (en haut) à la plus ancienne : la première ligne « Solde après » est le solde final du compte ; en descendant, on remonte dans le temps. « Solde après » = solde du compte une fois l'opération de la ligne passée (c'est pour cela qu'entre deux lignes le solde évolue à l'inverse du sens de lecture).</p>
+      <details class="calc-bloc" id="calc-bloc">
+        <summary>🧮 Calculatrice</summary>
+        <div class="calc">
+          <input type="text" id="calc-ecran" readonly inputmode="none" value="0" aria-label="Écran de la calculatrice">
+          <div class="calc-touches">
+            <button type="button" data-calc="C" class="calc-fn">C</button>
+            <button type="button" data-calc="ret" class="calc-fn">⌫</button>
+            <button type="button" data-calc="%" class="calc-fn">%</button>
+            <button type="button" data-calc="/" class="calc-op">÷</button>
+            <button type="button" data-calc="7">7</button>
+            <button type="button" data-calc="8">8</button>
+            <button type="button" data-calc="9">9</button>
+            <button type="button" data-calc="*" class="calc-op">×</button>
+            <button type="button" data-calc="4">4</button>
+            <button type="button" data-calc="5">5</button>
+            <button type="button" data-calc="6">6</button>
+            <button type="button" data-calc="-" class="calc-op">−</button>
+            <button type="button" data-calc="1">1</button>
+            <button type="button" data-calc="2">2</button>
+            <button type="button" data-calc="3">3</button>
+            <button type="button" data-calc="+" class="calc-op">+</button>
+            <button type="button" data-calc="0" class="calc-zero">0</button>
+            <button type="button" data-calc=",">,</button>
+            <button type="button" data-calc="=" class="calc-egal">=</button>
+          </div>
+          <button type="button" id="calc-vers-montant" class="btn btn-secondaire" title="Copier le résultat dans le champ Montant du formulaire">→ Mettre dans Montant</button>
+        </div>
+      </details>
     </section>
   </main>
 
@@ -157,6 +185,6 @@
   <script src="assets/commun.js?v=7"></script>
   <script src="assets/auto-publie.js?v=1"></script>
   <script src="assets/nav.js?v=6"></script>
-  <script src="assets/comptes.js?v=15"></script>
+  <script src="assets/comptes.js?v=16"></script>
 </body>
 </html>

@@ -1138,3 +1138,47 @@ th[data-tri]:hover, th[data-tri-compte]:hover { color: #49FFA5; }
 /* Sous-titres des groupes de comptes (page Comptes) */
 #section-comptes h3 { margin: 1.1rem 0 .4rem; font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #8296aa; }
 #section-comptes h3:first-of-type { margin-top: .3rem; }
+
+/* Calculatrice (page Opérations) */
+.calc-bloc { margin-top: 0.8rem; border: 1px solid var(--bordure); border-radius: var(--rayon); background: #0d1319; }
+.calc-bloc summary {
+  cursor: pointer;
+  padding: 0.6rem 0.9rem;
+  font-weight: 600;
+  color: var(--texte);
+  user-select: none;
+  list-style: none;
+}
+.calc-bloc summary::-webkit-details-marker { display: none; }
+.calc-bloc summary::before { content: "▸ "; color: var(--vert); }
+.calc-bloc[open] summary::before { content: "▾ "; }
+.calc { padding: 0.4rem 0.9rem 0.9rem; }
+.calc #calc-ecran {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  margin-bottom: 0.6rem;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  background: #05070a;
+  color: var(--texte);
+  -webkit-text-fill-color: var(--texte);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: right;
+}
+.calc-touches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; }
+.calc-touches button {
+  min-height: 46px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 1px solid var(--bordure);
+  background: #161e27;
+  color: var(--texte);
+  cursor: pointer;
+}
+.calc-touches button:hover { background: #1d2733; }
+.calc-touches .calc-op { background: rgba(73, 255, 165, 0.14); color: var(--vert); border-color: rgba(73, 255, 165, 0.35); }
+.calc-touches .calc-fn { background: #1f2a36; color: var(--texte-doux); }
+.calc-touches .calc-egal { background: var(--vert); color: #06301f; border-color: var(--vert); }
+#calc-vers-montant { margin-top: 0.6rem; width: 100%; }

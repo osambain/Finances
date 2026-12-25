@@ -425,6 +425,73 @@
   brancherFiltre("filtre-type", "type");
   brancherFiltre("filtre-pointe", "pointe");
 
+  // ===== Calculatrice simple =====
+  var calcEcran = document.getElementById("calc-ecran");
+  var calcAccum = null, calcOp = null, calcFresh = true;
+  function calcAffiche(v) {
+    var s = String(v);
+    if (s === "Erreur") { calcEcran.value = "Erreur"; return; }
+    if (s !== "" && !isNaN(Number(s))) {
+      var n = Math.round(Number(s) * 1e10) / 1e10;
+      s = String(n);
+    }
+    calcEcran.value = s.replace(".", ",");
+  }
+  function calcNombre() { return parseFloat(String(calcEcran.value).replace(",", ".")) || 0; }
+  function calcApplique(a, op, b) {
+    if (op === "+") return a + b;
+    if (op === "-") return a - b;
+    if (op === "*") return a * b;
+    if (op === "/") return b === 0 ? "Erreur" : a / b;
+    return b;
+  }
+  function calculatrice(touche) {
+    if (calcEcran.value === "Erreur") { calcAccum = null; calcOp = null; calcFresh = true; calcEcran.value = "0"; }
+    if (touche === "C") { calcAccum = null; calcOp = null; calcFresh = true; calcEcran.value = "0"; return; }
+    if (touche === "ret") {
+      var t = calcEcran.value.slice(0, -1);
+      if (t === "" || t === "-") t = "0";
+      calcEcran.value = t; return;
+    }
+    if (touche === "%") { calcAffiche(calcNombre() / 100); calcFresh = false; return; }
+    if (touche === "+" || touche === "-" || touche === "*" || touche === "/") {
+      if (calcOp !== null && !calcFresh) {
+        var r = calcApplique(calcAccum, calcOp, calcNombre());
+        if (r === "Erreur") { calcAffiche("Erreur"); calcAccum = null; calcOp = null; calcFresh = true; return; }
+        calcAccum = r; calcAffiche(r);
+      } else {
+        calcAccum = calcNombre();
+      }
+      calcOp = touche; calcFresh = true; return;
+    }
+    if (touche === "=") {
+      if (calcOp !== null) {
+        var r2 = calcApplique(calcAccum, calcOp, calcNombre());
+        calcAffiche(r2);
+        calcAccum = null; calcOp = null; calcFresh = true;
+      }
+      return;
+    }
+    // chiffres et virgule
+    if (calcFresh) { calcEcran.value = "0"; calcFresh = false; }
+    if (touche === ",") {
+      if (calcEcran.value.indexOf(",") < 0) calcEcran.value += ",";
+      return;
+    }
+    if (calcEcran.value === "0") calcEcran.value = touche;
+    else if (calcEcran.value.length < 14) calcEcran.value += touche;
+  }
+  var calcTouches = document.querySelector(".calc-touches");
+  if (calcTouches) calcTouches.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button[data-calc]") : null;
+    if (b) calculatrice(b.getAttribute("data-calc"));
+  });
+  var calcVers = document.getElementById("calc-vers-montant");
+  if (calcVers) calcVers.addEventListener("click", function () {
+    var champ = document.getElementById("mv-montant");
+    if (champ && calcEcran.value !== "Erreur") champ.value = calcEcran.value;
+  });
+
   window.demarrerApresConnexion = function () {
     var nom = document.getElementById("nom-visiteur");
     if (nom && window.financesNomConnecte && window.financesNomConnecte()) { nom.textContent = window.financesNomConnecte() + " · "; nom.hidden = false; }
