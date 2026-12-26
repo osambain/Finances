@@ -34,6 +34,24 @@
     var options = window.financesOptionsComptes ? window.financesOptionsComptes("", true) : "";
     selCompte.innerHTML = '<option value="">— Choisir —</option>' + options;
     selCible.innerHTML = '<option value="">— Choisir —</option>' + options;
+    remplirCategories();
+  }
+
+  // Liste déroulante Catégorie : liste fixe + catégories déjà utilisées
+  // (mouvements et échéances), pour toujours pouvoir rouvrir/modifier une fiche.
+  var CATEGORIES_FIXES = ["Alimentation", "Logement", "Transport", "Santé", "Loisirs", "Abonnements", "Impôts", "Salaire", "Remboursement", "Assurance", "Frais Carte", "Gestion compte", "Épargne", "Investissement", "Autre"];
+  function remplirCategories() {
+    var sel = document.getElementById("mv-categorie");
+    if (!sel) return;
+    var presentes = {};
+    CATEGORIES_FIXES.forEach(function (c) { presentes[c] = true; });
+    liste().forEach(function (m) { if (m.categorie) presentes[m.categorie] = true; });
+    if (window.financesEcheances) window.financesEcheances().forEach(function (e2) { if (e2.categorie) presentes[e2.categorie] = true; });
+    var extras = Object.keys(presentes).filter(function (c) { return CATEGORIES_FIXES.indexOf(c) === -1; }).sort();
+    var html = '<option value="">— Aucune —</option>';
+    CATEGORIES_FIXES.forEach(function (c) { html += '<option value="' + esc(c) + '">' + esc(c) + '</option>'; });
+    extras.forEach(function (c) { html += '<option value="' + esc(c) + '">' + esc(c) + '</option>'; });
+    sel.innerHTML = html;
   }
 
   function majChampCible() {
@@ -70,6 +88,7 @@
     document.getElementById("mv-date").value = m.date || "";
     document.getElementById("mv-compte").value = m.compte || "";
     document.getElementById("mv-cible").value = m.compteCible || "";
+    remplirCategories(); // garantit que la catégorie de la fiche existe dans la liste
     document.getElementById("mv-categorie").value = m.categorie || "";
     document.getElementById("mv-libelle").value = m.libelle || "";
     document.getElementById("mv-montant").value = String(m.montant || "").replace(".", ",");
