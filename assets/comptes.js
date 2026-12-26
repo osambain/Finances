@@ -97,6 +97,7 @@
       date: date, compte: compte, type: type,
       categorie: type === "virement" ? "" : categorie,
       libelle: libelle, montant: montant,
+      par: (window.financesNomConnecte && window.financesNomConnecte()) || "",
       compteCible: type === "virement" ? cible : ""
     };
     var listeLoc = liste();
@@ -377,10 +378,14 @@
       if (m.type === "virement") direction = (m.compte === compteOuvert ? " → " + esc(c2 ? c2.nom : "?") : " ← " + esc(compteParId(m.compte) ? compteParId(m.compte).nom : "?"));
       var stylePointe = m.pointe ? 'opacity:.55;' : '';
       // le type n'a plus de colonne : la couleur de la ligne l'indique
-      return '<tr data-id="' + esc(m.id) + '" class="ligne-type ligne-' + esc(m.type) + '" title="' + esc(badge[0]) + '" style="cursor:pointer;">' +
+      // sous-libellé discret : catégorie et/ou « par Prénom » (qui a créé l'opération)
+      var sous = "";
+      if (m.categorie) sous += esc(m.categorie);
+      if (m.par) sous += (sous ? " · " : "") + "par " + esc(m.par);
+      return '<tr data-id="' + esc(m.id) + '" class="ligne-type ligne-' + esc(m.type) + '" title="' + esc(badge[0]) + (m.par ? ' · par ' + esc(m.par) : '') + '" style="cursor:pointer;">' +
         '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération"' + (m.pointe ? ' checked' : '') + ' style="width:18px;height:18px;cursor:pointer;"></td>' +
         '<td style="' + stylePointe + '">' + fDateCourt(m.date) + '</td>' +
-        '<td style="' + stylePointe + '">' + esc(m.libelle || "—") + direction + (m.categorie ? '<br><span style="opacity:.6;font-size:.8rem">' + esc(m.categorie) + '</span>' : "") + '</td>' +
+        '<td style="' + stylePointe + '">' + esc(m.libelle || "—") + direction + (sous ? '<br><span style="opacity:.6;font-size:.8rem">' + sous + '</span>' : "") + '</td>' +
         '<td style="text-align:right;color:' + (e < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + window.financesFormaterMontant(e) + '</strong></td>' +
         '<td style="text-align:right;color:' + (solde < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + fEuro(solde) + '</strong></td>' +
         '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(m.id) + '">🗑</button></td>' +

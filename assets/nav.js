@@ -85,7 +85,7 @@
       }
     } catch (e0) { /* ignore */ }
     try {
-      var VERSION_SITE = "2026.12.24-X";
+      var VERSION_SITE = "2026.12.26-Y";
       var pied = document.querySelector("footer") || document.body;
       var span = document.createElement("span");
       span.style.cssText = "opacity:.55;font-size:.72rem;margin-left:8px;";

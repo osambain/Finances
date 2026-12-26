@@ -291,7 +291,16 @@
       // Le code responsable suffit (le nom saisi n'est pas vérifié).
       ecrire(CLE_ACCES, codeSaisi);
       ecrire(CLE_ADMIN, hashSaisi || codeSaisi);
-      effacer(CLE_NOM);
+      // On garde le prénom saisi (ex. « Marie » avec le code responsable)
+      // pour identifier qui est connecté ; s'il correspond à un visiteur
+      // connu, on retient sa forme exacte.
+      var nomGarde = "";
+      if (nomSaisi) {
+        var vConnu = visiteurParNom(nomSaisi);
+        nomGarde = (vConnu && vConnu.nom) || nomSaisi;
+      }
+      if (nomGarde) ecrire(CLE_NOM, nomGarde);
+      else effacer(CLE_NOM);
       cacherVerrou();
       if (redirigerApresConnexion()) return true;
       demarrerApresConnexion();
