@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-26T12:20:36.961Z",
+  "dateMaj": "2026-12-26T14:18:10.844Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -267,8 +267,7 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "SFR",
       "montant": 10.67,
-      "compteCible": "",
-      "pointe": true
+      "compteCible": ""
     },
     {
       "id": "ec-fmy0ozyqehr6cyl-202701",
@@ -307,7 +306,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "",
       "libelle": "Récurrent — Mobile",
-      "montant": 7.17,
+      "montant": 5.69,
       "compteCible": ""
     },
     {
@@ -317,7 +316,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "Abonnements",
       "libelle": "Récurrent — Mobile",
-      "montant": 10.67,
+      "montant": 8.69,
       "compteCible": ""
     },
     {
@@ -439,7 +438,8 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "Gerer mes comptes",
       "montant": 2,
-      "compteCible": ""
+      "compteCible": "",
+      "pointe": true
     },
     {
       "id": "fmy1lqk78mr90h5",
@@ -893,8 +893,7 @@ window.FINANCES = {
           "quantite": 0.00049988,
           "prix": 44670.72
         }
-      ],
-      "symboleYahoo": "cg:bitcoin"
+      ]
     },
     {
       "id": "fmxxet3pd9iv1y0",
@@ -905,8 +904,8 @@ window.FINANCES = {
       "versement": 54,
       "quantite": 51.8414,
       "pru": 135.18,
-      "cours": 165.84,
-      "dateCours": "2026-12-25",
+      "cours": 162.93,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
@@ -924,8 +923,8 @@ window.FINANCES = {
       "versement": 6,
       "quantite": 10.2457,
       "pru": 45.3,
-      "cours": 92.51,
-      "dateCours": "2026-12-25",
+      "cours": 91.27,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
@@ -943,8 +942,8 @@ window.FINANCES = {
       "versement": 22.5,
       "quantite": 32.2735,
       "pru": 102.05,
-      "cours": 111.67,
-      "dateCours": "2026-12-25",
+      "cours": 110.57,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
@@ -962,8 +961,8 @@ window.FINANCES = {
       "versement": 15,
       "quantite": 19.3569,
       "pru": 108.07,
-      "cours": 122.07,
-      "dateCours": "2026-12-25",
+      "cours": 118.18,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
@@ -981,8 +980,8 @@ window.FINANCES = {
       "versement": 22.5,
       "quantite": 5.5956,
       "pru": 626.04,
-      "cours": 653,
-      "dateCours": "2026-12-25",
+      "cours": 632.46,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1000,8 +999,8 @@ window.FINANCES = {
       "versement": 15,
       "quantite": 21.1682,
       "pru": 107.01,
-      "cours": 108.84,
-      "dateCours": "2026-12-25",
+      "cours": 108.53,
+      "dateCours": "2027-01-10",
       "achats": [
         {
           "date": "2027-01-10",
