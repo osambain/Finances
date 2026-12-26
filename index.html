@@ -49,38 +49,16 @@
     </section>
 
     <section class="panneau">
-      <h2>Comptes courants</h2>
-      <div style="overflow-x:auto">
-        <table class="table-evenements">
-          <thead><tr><th>Nom</th><th>Banque</th><th class="num">Solde à date</th><th class="num">Solde prévu</th></tr></thead>
-          <tbody id="tbody-courants"></tbody>
-        </table>
-      </div>
-      <p class="aide"><strong>Solde à date</strong> = avec les opérations pointées uniquement (comme sur votre relevé bancaire) · <strong>Solde prévu</strong> = avec toutes les opérations, y compris celles restant à pointer. Cliquez sur une ligne pour ouvrir les opérations de ce compte.</p>
+      <h2>Ce mois-ci — comptes courants</h2>
+      <div id="graphique-mois-courant" aria-live="polite"></div>
     </section>
 
     <section class="panneau">
-      <h2>Livrets d'épargne</h2>
-      <div style="overflow-x:auto">
-        <table class="table-evenements">
-          <thead><tr><th>Nom</th><th>Banque</th><th class="num">Taux</th><th class="num">Solde à date</th><th class="num">Solde prévu</th></tr></thead>
-          <tbody id="tbody-epargne"></tbody>
-        </table>
-      </div>
-      <p class="aide"><strong>Solde à date</strong> = opérations pointées · <strong>Solde prévu</strong> = toutes les opérations. Cliquez sur une ligne pour ouvrir les opérations de ce compte.</p>
+      <h2>Portefeuille</h2>
+      <div id="graphique-portefeuille" aria-live="polite"></div>
     </section>
 
-    <section class="panneau">
-      <h2>Investissements</h2>
-      <div style="overflow-x:auto">
-        <table class="table-evenements">
-          <thead><tr><th>Nom</th><th>Banque</th><th class="num">Valeur</th></tr></thead>
-          <tbody id="tbody-investissements"></tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
+    </main>
 
   <footer class="site"></footer>
 
@@ -89,6 +67,7 @@
   <script src="assets/commun.js?v=10"></script>
   <script src="assets/auto-publie.js?v=2"></script>
   <script src="assets/nav.js?v=11"></script>
-  <script src="assets/app.js?v=9"></script>
+  <script src="assets/app.js?v=10"></script>
+  <script src="assets/graphique-portefeuille.js?v=1"></script>
 </body>
 </html>

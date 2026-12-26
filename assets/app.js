@@ -2,18 +2,11 @@
 (function () {
   "use strict";
   var fEuro = window.financesFormaterEuro, fDate = window.financesFormaterDate, esc = window.financesEscapeHtml;
-  var MOIS_COURTS = ["Janv", "Févr", "Mars", "Avril", "Mai", "Juin", "Juil", "Août", "Sept", "Oct", "Nov", "Déc"];
 
   function mouvements() { return window.financesMouvements ? window.financesMouvements() : []; }
   function comptes() { return window.financesComptes ? window.financesComptes() : []; }
   function valeurs() { return window.financesValeurs ? window.financesValeurs() : []; }
   function titres() { return window.financesTitres ? window.financesTitres() : []; }
-
-  function compteParId(id) {
-    var res = null;
-    comptes().forEach(function (c) { if (c.id === id) res = c; });
-    return res;
-  }
 
   // Effet d'un mouvement sur un compte (+ si entrant, − si sortant, null si sans effet).
   function effetCompte(m, idCompte) {
@@ -26,11 +19,8 @@
     return null;
   }
 
-  // Solde d'un compte = solde initial + revenus − dépenses ± virements.
-  // pointeSeul = vrai → ne compter que les opérations pointées (solde à date,
-  // comme sur le relevé bancaire) ; sinon toutes les opérations (solde prévu).
-  // Pour un investissement : si des titres du portefeuille lui sont rattachés,
-  // la valeur = somme (quantité × cours) de ces titres ; sinon dernière valorisation saisie.
+  // Solde d'un compte : pour un investissement, valeur des titres rattachés
+  // (quantité × cours) ; sinon solde initial + opérations (pointées seul si pointeSeul).
   function soldeCompte(compte, pointeSeul) {
     if (compte.type === "investissement") {
       var totalTitres = 0, nbTitres = 0;
@@ -57,68 +47,102 @@
     return Math.round(s * 100) / 100;
   }
 
+  // Indicateurs = valeur à date (opérations pointées uniquement pour les comptes bancaires)
   function soldesParType(pointeSeul) {
     var res = { courant: 0, epargne: 0, investissement: 0 };
     comptes().forEach(function (c) { res[c.type] = (res[c.type] || 0) + soldeCompte(c, pointeSeul); });
     return res;
   }
 
-  function dernieresMois(n) {
-    var res = [], d = new Date();
-    for (var i = n - 1; i >= 0; i--) {
-      var dt = new Date(d.getFullYear(), d.getMonth() - i, 1);
-      res.push({ an: dt.getFullYear(), mois: dt.getMonth() + 1, label: MOIS_COURTS[dt.getMonth()] });
-    }
-    return res;
-  }
-
-  // Dépenses / revenus par mois (virements exclus : ce ne sont ni des dépenses ni des revenus)
-  function parMois(liste) {
-    var mv = mouvements();
-    return liste.map(function (m) {
-      var dep = 0, rev = 0;
-      mv.forEach(function (t) {
-        if (!t.date) return;
-        var p = t.date.split("-");
-        if (Number(p[0]) !== m.an || Number(p[1]) !== m.mois) return;
-        if (t.type === "depense") dep += Number(t.montant || 0);
-        else if (t.type === "revenu") rev += Number(t.montant || 0);
-      });
-      return { label: m.label, dep: dep, rev: rev };
-    });
-  }
-
-  function graphique(el, donnees) {
+  // Évolution du solde total des comptes courants, jour par jour, sur le mois en cours.
+  function graphiqueMoisCourant() {
+    var el = document.getElementById("graphique-mois-courant");
     if (!el) return;
-    var maxV = 0;
-    donnees.forEach(function (d) { maxV = Math.max(maxV, d.dep, d.rev); });
-    if (!maxV) {
-      el.innerHTML = '<p class="aide">Aucun mouvement pour l\u2019instant — enregistrez vos premières dépenses et recettes.</p>';
-      return;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    var auj = new Date();
+    var an = auj.getFullYear(), mois = auj.getMonth() + 1;
+    var aujJour = auj.getDate();
+    var nbJoursMois = new Date(an, mois, 0).getDate();
+    var debutISO = an + "-" + pad(mois) + "-01";
+    var typesCourant = {};
+    comptes().forEach(function (c) { if ((c.type || "courant") === "courant") typesCourant[c.id] = true; });
+    // effet d'une opération sur le TOTAL des comptes courants (null : sans effet)
+    function effetCourant(m) {
+      var e = 0, touche = false;
+      if (m.type === "depense") { if (typesCourant[m.compte]) { e -= Number(m.montant || 0); touche = true; } }
+      else if (m.type === "revenu") { if (typesCourant[m.compte]) { e += Number(m.montant || 0); touche = true; } }
+      else if (m.type === "virement") {
+        if (typesCourant[m.compte]) { e -= Number(m.montant || 0); touche = true; }
+        if (typesCourant[m.compteCible]) { e += Number(m.montant || 0); touche = true; }
+      }
+      return touche ? e : null;
     }
-    maxV = maxV * 1.1;
-    var W = 640, H = 240, B = 210, marge = 34;
-    var bande = (W - 2 * marge) / donnees.length;
-    function y(v) { return H - 28 - (H - 28 - 16) * (v / maxV); }
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">';
-    // grille
-    for (var g = 1; g <= 4; g++) {
-      var vv = maxV * g / 4, yy = y(vv).toFixed(1);
-      svg += '<line x1="' + marge + '" y1="' + yy + '" x2="' + (W - marge) + '" y2="' + yy + '" stroke="#223041"></line>' +
-        '<text x="' + (marge - 6) + '" y="' + (Number(yy) + 4) + '" text-anchor="end" font-size="11" fill="#8296aa">' + Math.round(vv / 100) / 10 + 'k</text>';
-    }
-    svg += '<line x1="' + marge + '" y1="' + y(0) + '" x2="' + (W - marge) + '" y2="' + y(0) + '" stroke="#94a3b8" stroke-width="1.4"></line>';
-    donnees.forEach(function (d, i) {
-      var x0 = marge + i * bande;
-      var bw = Math.min(20, bande / 2.6);
-      var cx = x0 + bande / 2;
-      if (d.rev > 0) svg += '<rect x="' + (cx - bw - 2).toFixed(1) + '" y="' + y(d.rev).toFixed(1) + '" width="' + bw + '" height="' + (y(0) - y(d.rev)).toFixed(1) + '" fill="#49FFA5" stroke="#0a7d51" stroke-width="1" opacity="0.95" rx="2"></rect>';
-      if (d.dep > 0) svg += '<rect x="' + (cx + 2).toFixed(1) + '" y="' + y(d.dep).toFixed(1) + '" width="' + bw + '" height="' + (y(0) - y(d.dep)).toFixed(1) + '" fill="#dc2626" opacity="0.8" rx="2"></rect>';
-      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#8296aa">' + d.label + '</text>';
+    // point de départ : soldes initiaux + toutes les opérations antérieures au mois
+    var base = 0;
+    comptes().forEach(function (c) { if (typesCourant[c.id]) base += Number(c.soldeInitial || 0); });
+    mouvements().forEach(function (m) {
+      if (String(m.date || "") >= debutISO) return;
+      var e = effetCourant(m);
+      if (e != null) base += e;
     });
-    svg += '</svg>';
-    el.innerHTML = '<div class="legende-courbes"><span><span class="trait" style="background:#49FFA5"></span>Revenus</span>' +
-      '<span><span class="trait" style="background:#dc2626"></span>Dépenses</span></div>' + svg;
+    // variation par jour du mois
+    var deltas = [];
+    for (var j = 1; j <= nbJoursMois; j++) deltas.push(0);
+    mouvements().forEach(function (m) {
+      var p = String(m.date || "").split("-");
+      if (p.length !== 3) return;
+      if (Number(p[0]) !== an || Number(p[1]) !== mois) return;
+      var e = effetCourant(m);
+      if (e == null) return;
+      deltas[Number(p[2]) - 1] += e;
+    });
+    // points du 1er au jour actuel
+    var jours = [], valeurs = [];
+    var v = base;
+    for (var j2 = 1; j2 <= aujJour; j2++) {
+      v = Math.round((v + deltas[j2 - 1]) * 100) / 100;
+      jours.push(j2);
+      valeurs.push(v);
+    }
+    if (!jours.length) { el.innerHTML = ""; return; }
+    // échelle
+    var vmin = Math.min.apply(null, valeurs), vmax = Math.max.apply(null, valeurs);
+    var span = Math.max(vmax - vmin, Math.abs(vmax) * 0.06, 1);
+    vmin = vmin - span * 0.15;
+    vmax = vmax + span * 0.15;
+    var W = 660, H = 260, mg = 64, md = 16, mh = 16, mb = 28;
+    var lg = W - mg - md, ht = H - mh - mb;
+    var nb = jours.length;
+    function x(i) { return mg + (nb > 1 ? (lg * i) / (nb - 1) : lg / 2); }
+    function y(v2) { return mh + ht - (ht * (v2 - vmin)) / (vmax - vmin); }
+    var balises = [];
+    for (var g = 0; g <= 4; g++) {
+      var vv = vmin + ((vmax - vmin) * g) / 4;
+      var yy = y(vv);
+      balises.push('<line x1="' + mg + '" y1="' + yy + '" x2="' + (W - md) + '" y2="' + yy + '" stroke="rgba(148,163,184,.25)" stroke-width="1"/>');
+      balises.push('<text x="' + (mg - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + (vv / 1000).toFixed(1).replace(".", ",") + ' k\u20ac</text>');
+    }
+    // aire remplie + courbe
+    var chemin = "";
+    for (var i = 0; i < nb; i++) chemin += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(valeurs[i]).toFixed(1) + " ";
+    var aire = chemin + "L" + x(nb - 1).toFixed(1) + " " + y(vmin).toFixed(1) + " L" + x(0).toFixed(1) + " " + y(vmin).toFixed(1) + " Z";
+    balises.push('<path d="' + aire + '" fill="#49FFA5" fill-opacity="0.14"/>');
+    balises.push('<path d="' + chemin + '" fill="none" stroke="#49FFA5" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>');
+    // étiquettes de jours + point du jour
+    var pas = Math.max(1, Math.ceil(nb / 10));
+    for (var i2 = 0; i2 < nb; i2++) {
+      if (i2 % pas === 0 || i2 === nb - 1) {
+        balises.push('<text x="' + x(i2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + pad(jours[i2]) + '</text>');
+      }
+      if (i2 === nb - 1) {
+        balises.push('<circle cx="' + x(i2).toFixed(1) + '" cy="' + y(valeurs[i2]).toFixed(1) + '" r="3.4" fill="#05070a" stroke="#49FFA5" stroke-width="2"/>');
+      }
+    }
+    el.innerHTML =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution des comptes courants ce mois-ci">' +
+      balises.join("") + '</svg>' +
+      '<div class="legende-courbes"><span class="trait" style="background:#49FFA5"></span> Solde total des comptes courants \u00b7 aujourd\'hui ' + fEuro(valeurs[nb - 1]) + '</div>' +
+      '<p class="aide" style="margin-top:4px">Toutes les op\u00e9rations enregistr\u00e9es (point\u00e9es et non point\u00e9es) \u00b7 un point par jour.</p>';
   }
 
   function afficher() {
@@ -130,44 +154,10 @@
     el = document.getElementById("kpi-investissements"); if (el) el.textContent = fEuro(s.investissement || 0);
     el = document.getElementById("kpi-patrimoine"); if (el) el.textContent = fEuro((s.courant || 0) + (s.epargne || 0) + (s.investissement || 0));
 
-    // Listes de comptes par famille (courants / livrets / investissements), alphabétique
-    var liste = window.financesComptesTriees ? window.financesComptesTriees() : comptes();
-    function ligneCompte(c, avecTaux, cliquable, deuxSoldes) {
-      var solde = soldeCompte(c);
-      var aDate = deuxSoldes ? soldeCompte(c, true) : null;
-      var attributs = cliquable ? ' data-compte="' + esc(c.id) + '" title="Voir les mouvements de ce compte" style="cursor:pointer"' : '';
-      return '<tr' + attributs + '><td>' + esc(c.nom) + '</td><td>' + esc(c.banque || "—") + '</td>' +
-        (avecTaux ? '<td style="text-align:right">' + (c.taux ? Number(c.taux) + " %" : "—") + '</td>' : "") +
-        (deuxSoldes
-          ? '<td style="text-align:right"><strong>' + fEuro(aDate) + '</strong></td>' +
-            '<td style="text-align:right">' + fEuro(solde) + '</td></tr>'
-          : '<td style="text-align:right"><strong>' + fEuro(solde) + '</strong></td></tr>');
-    }
-    function remplirTbody(id, sousListe, colonnes, avecTaux, messageVide, cliquable, deuxSoldes) {
-      var corps = document.getElementById(id);
-      if (!corps) return;
-      if (!sousListe.length) {
-        corps.innerHTML = '<tr><td colspan="' + colonnes + '" class="vide">' + messageVide + '</td></tr>';
-        return;
-      }
-      corps.innerHTML = sousListe.map(function (c) { return ligneCompte(c, avecTaux, cliquable, deuxSoldes); }).join("");
-    }
-    var courants = liste.filter(function (c) { return c.type === "courant"; });
-    var epargne = liste.filter(function (c) { return c.type === "epargne"; });
-    var investissements = liste.filter(function (c) { return c.type === "investissement"; });
-    remplirTbody("tbody-courants", courants, 4, false, "Aucun compte courant — créez-le sur la page « Comptes &amp; livrets ».", true, true);
-    remplirTbody("tbody-epargne", epargne, 5, true, "Aucun livret — créez-le sur la page « Comptes &amp; livrets ».", true, true);
-    remplirTbody("tbody-investissements", investissements, 3, false, "Aucun investissement — créez-le sur la page « Comptes &amp; livrets », puis rattachez-y vos titres sur la page « Portefeuille ».");
-
-    graphique(document.getElementById("graphique-mois"), parMois(dernieresMois(6)));
+    graphiqueMoisCourant();
+    if (window.rendreGraphiquePortefeuille) window.rendreGraphiquePortefeuille("graphique-portefeuille");
     if (window.financesAfficherDateMaj) window.financesAfficherDateMaj();
   }
-
-  // Cliquer une ligne « Comptes courants » ou « Livrets » ouvre les Mouvements filtrés sur le compte
-  document.addEventListener("click", function (e) {
-    var tr = e.target.closest ? e.target.closest("tr[data-compte]") : null;
-    if (tr) window.location.href = "comptes.html?compte=" + encodeURIComponent(tr.getAttribute("data-compte"));
-  });
 
   window.demarrerApresConnexion = function () {
     var nom = document.getElementById("nom-visiteur");
