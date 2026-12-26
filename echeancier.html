@@ -89,6 +89,10 @@
           <input type="month" id="ec-debut" required>
         </div>
         <div class="champ">
+          <label for="ec-fin">Jusqu'au (facultatif)</label>
+          <input type="date" id="ec-fin" title="Date de fin : après cette date, l'échéance s'arrête d'elle-même (laisser vide = sans fin)">
+        </div>
+        <div class="champ">
           <label for="ec-categorie">Catégorie (facultatif)</label>
           <input type="text" id="ec-categorie" list="liste-categories" placeholder="Ex. Logement">
           <datalist id="liste-categories">
@@ -158,6 +162,6 @@
   <script src="assets/commun.js?v=11"></script>
   <script src="assets/auto-publie.js?v=2"></script>
   <script src="assets/nav.js?v=11"></script>
-  <script src="assets/echeancier.js?v=11"></script>
+  <script src="assets/echeancier.js?v=12"></script>
 </body>
 </html>

@@ -312,13 +312,23 @@
 
   // Cycle à valider : le cycle courant s'il n'est pas encore fait, sinon le cycle
   // suivant — permet d'anticiper (valider le mois d'avant, ou la semaine d'avant).
+  // Retourne null si l'échéance a une date de fin dépassée : plus rien à valider.
+  // (le dernier cycle « Fait » fait foi, même validé en avance : l'ancien cycle
+  // déjà traité ne réapparaît pas comme à faire)
   function cycleAValider(e, auj, faites) {
     var cycle = cycleActuel(e, auj);
-    if (faites[e.id] !== cycle) return cycle;
-    var s = dateDuCycle(cycle, e.jour); // chaîne ISO « AAAA-MM-JJ »
+    var f = faites[e.id];
+    var dejaFait = !!f && (f === cycle || dateDuCycle(f, e.jour) >= dateDuCycle(cycle, e.jour));
+    if (!dejaFait) {
+      if (e.dateFin && dateDuCycle(cycle, e.jour) > e.dateFin) return null;
+      return cycle;
+    }
+    var s = dateDuCycle(f, e.jour); // chaîne ISO « AAAA-MM-JJ » du dernier cycle fait
     var dRef = new Date(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)));
     var dSuiv = occurrenceApres(e, dRef);
-    return e.periodicite === "hebdomadaire" ? "S" + iso(dSuiv) : cleCycle(dSuiv);
+    var suivant = e.periodicite === "hebdomadaire" ? "S" + iso(dSuiv) : cleCycle(dSuiv);
+    if (e.dateFin && dateDuCycle(suivant, e.jour) > e.dateFin) return null;
+    return suivant;
   }
 
   var LIBELLE_PERIODE = { mensuel: "Mensuelle", hebdomadaire: "Chaque semaine", trimestriel: "Tous les 3 mois", annuel: "Annuelle" };
@@ -337,6 +347,7 @@
     majChampCible();
     var auj = new Date();
     document.getElementById("ec-debut").value = auj.getFullYear() + "-" + ("0" + (auj.getMonth() + 1)).slice(-2);
+    document.getElementById("ec-fin").value = "";
     document.getElementById("btn-annuler").hidden = true;
     majChampPeriode();
   }
@@ -350,6 +361,7 @@
     document.getElementById("ec-periodicite").value = e.periodicite || "mensuel";
     document.getElementById("ec-jour").value = e.jour || "";
     document.getElementById("ec-debut").value = e.debut || "";
+    document.getElementById("ec-fin").value = e.dateFin || "";
     document.getElementById("ec-jour-semaine").value = String(Number(e.jourSemaine) || 1);
     majChampPeriode();
     document.getElementById("ec-categorie").value = e.categorie || "";
@@ -402,6 +414,8 @@
     var jour = Number(document.getElementById("ec-jour").value);
     var jourSemaine = Number(document.getElementById("ec-jour-semaine").value) || 1;
     var debut = document.getElementById("ec-debut").value;
+    var fin = document.getElementById("ec-fin").value;
+    if (fin && !/^\d{4}-\d{2}-\d{2}$/.test(fin)) { alert("La date de fin est invalide."); return; }
     var categorie = document.getElementById("ec-categorie").value.trim();
     var compte = document.getElementById("ec-compte").value;
     var cible = document.getElementById("ec-cible").value;
@@ -420,6 +434,7 @@
       jour: periodicite === "hebdomadaire" ? 1 : Math.round(jour),
       jourSemaine: periodicite === "hebdomadaire" ? jourSemaine : "",
       debut: debut,
+      dateFin: fin || "",
       categorie: type === "virement" ? "" : categorie,
       compte: compte,
       compteCible: type === "virement" ? cible : ""
@@ -449,6 +464,7 @@
     else if (action === "fait") {
       var auj = new Date();
       var cycle = cycleAValider(ec, auj, lireFaites());
+      if (!cycle) { rendreTable(); return; } // échéance terminée (date de fin dépassée)
       var possible = ec.compte && (ec.type !== "virement" || ec.compteCible);
       if (!possible) {
         marquerFait(ec.id, cycle);
@@ -565,11 +581,15 @@
         var iso0 = dateDuCycle(cycle0, e.jour);
         d = new Date(Number(iso0.slice(0, 4)), Number(iso0.slice(5, 7)) - 1, Number(iso0.slice(8, 10)));
       }
-      return { e: e, prochaine: d, compte: compteLabel(e) };
+      // échéance bornée par une date de fin dépassée : plus rien à valider
+      var terminee = !cycle0 && !!e.dateFin;
+      if (terminee) d = new Date(Number(e.dateFin.slice(0, 4)), Number(e.dateFin.slice(5, 7)) - 1, Number(e.dateFin.slice(8, 10)));
+      return { e: e, prochaine: d, compte: compteLabel(e), terminee: terminee };
     });
 
     var totalDep = 0, totalRev = 0, totalVir = 0;
     items.forEach(function (x) {
+      if (x.terminee) return; // une échéance terminée ne compte plus dans les totaux
       var eq = equivalentMensuel(x.e);
       if (x.e.type === "virement") totalVir += eq;
       else if (x.e.type === "revenu") totalRev += eq;
@@ -584,7 +604,21 @@
       var joursRestants = Math.round((d - new Date(auj.getFullYear(), auj.getMonth(), auj.getDate())) / 86400000);
       var quand = fDate(d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2)) +
         (joursRestants === 0 ? " <strong>(aujourd'hui)</strong>" : ' <span style="font-size:.68rem;color:#8296aa">dans ' + joursRestants + ' j</span>');
+      var mentionFin = e.dateFin ? '<br><span style="font-size:.68rem;color:#8296aa">jusqu\'au ' + fDate(e.dateFin) + '</span>' : "";
       var cycle = cycleAValider(e, auj, faites);
+      if (x.terminee) {
+        return '<tr style="opacity:.55">' +
+          '<td><strong>' + esc(e.libelle) + '</strong>' + infosLibelle + '</td>' +
+          '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
+          '<td style="font-size:.85rem">' + esc(x.compte) + '</td>' +
+          '<td style="text-align:right"><strong>' + fEuro(e.montant) + '</strong></td>' +
+          '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#8296aa">le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span></td>' +
+          '<td>terminée le ' + fDate(e.dateFin) + '</td>' +
+          '<td><span class="statut" style="opacity:.7">Terminée</span>' + (faites[e.id] ? ' <button type="button" class="btn-secondaire" data-action="annuler-fait" data-id="' + esc(e.id) + '" title="Annuler la dernière validation : réactive l\'échéance (et retire le mouvement créé)">↺ Annuler</button>' : "") + '</td>' +
+          '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(e.id) + '" title="Modifier">✎</button> ' +
+          '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(e.id) + '" title="Supprimer">🗑</button></td>' +
+          '</tr>';
+      }
       var etat = joursRestants <= 0
         ? '<span class="statut statut-attente">À faire</span>'
         : '<span class="statut statut-facture">À venir</span>';
@@ -597,7 +631,7 @@
         '<td style="text-align:right"><strong>' + fEuro(e.montant) + '</strong>' +
         (e.periodicite !== "mensuel" ? '<br><span style="font-size:.68rem;color:#8296aa">≈ ' + fEuro(Math.round(equivalentMensuel(e) * 100) / 100) + ' / mois</span>' : "") + '</td>' +
         '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#8296aa">le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span></td>' +
-        '<td>' + quand + '</td>' +
+        '<td>' + quand + mentionFin + '</td>' +
         '<td>' + etat + btnFait + btnAnnuler + '</td>' +
         '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(e.id) + '" title="Modifier">✎</button> ' +
         '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(e.id) + '" title="Supprimer">🗑</button></td>' +
