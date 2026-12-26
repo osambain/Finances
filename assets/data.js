@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-25T18:07:24.002Z",
+  "dateMaj": "2026-12-26T12:20:27.139Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -267,7 +267,8 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "SFR",
       "montant": 10.67,
-      "compteCible": ""
+      "compteCible": "",
+      "pointe": true
     },
     {
       "id": "ec-fmy0ozyqehr6cyl-202701",
@@ -306,7 +307,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "",
       "libelle": "Récurrent — Mobile",
-      "montant": 5.69,
+      "montant": 7.17,
       "compteCible": ""
     },
     {
@@ -316,7 +317,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "Abonnements",
       "libelle": "Récurrent — Mobile",
-      "montant": 8.69,
+      "montant": 10.67,
       "compteCible": ""
     },
     {
