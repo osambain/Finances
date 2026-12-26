@@ -128,6 +128,14 @@
       var v = Number(t.versement || 0);
       if (t.compte === ec.compteCible && v > 0) { cibles.push({ t: t, v: v }); totalRep += v; }
     });
+    if (!cibles.length) {
+      // Repli : aucun versement mensuel déclaré → répartition à parts égales
+      // sur les supports simplement rattachés au compte de destination
+      // (ex. virement hebdo vers le compte Bitcoin : 100 % sur le titre Bitcoin).
+      (window.financesTitres() || []).forEach(function (t) {
+        if (t.compte === ec.compteCible) { cibles.push({ t: t, v: 1 }); totalRep += 1; }
+      });
+    }
     if (!cibles.length) return 0;
     var dateS = dateDuCycle(cycle, ec.jour);
     var titres = window.financesTitres().slice();
