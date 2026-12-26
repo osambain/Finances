@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-26T18:33:29.668Z",
+  "dateMaj": "2026-12-26T18:35:36.671Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -26,7 +26,7 @@ window.FINANCES = {
       "nom": "Compte Commun",
       "type": "courant",
       "banque": "Hello Bank",
-      "soldeInitial": 22.31,
+      "soldeInitial": 22.13,
       "taux": 0
     },
     {
@@ -694,6 +694,16 @@ window.FINANCES = {
       "par": "Sambain",
       "compteCible": "",
       "pointe": true
+    },
+    {
+      "id": "ec-fmy4kynshiwofsb-S2026-12-23",
+      "date": "2026-12-23",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "virement",
+      "categorie": "",
+      "libelle": "Virement programmé — Btc",
+      "montant": 20,
+      "compteCible": "fmy0pfg4yv5ruuv"
     }
   ],
   "valeurs": [],
@@ -919,8 +929,7 @@ window.FINANCES = {
           "quantite": 0.00049988,
           "prix": 44670.72
         }
-      ],
-      "symboleYahoo": "cg:bitcoin"
+      ]
     },
     {
       "id": "fmxxet3pd9iv1y0",
@@ -1413,7 +1422,7 @@ window.FINANCES = {
       "periodicite": "hebdomadaire",
       "jour": 1,
       "jourSemaine": 3,
-      "debut": "2027-12",
+      "debut": "2026-12",
       "categorie": "",
       "compte": "fmxx5ambw71oqd2",
       "compteCible": "fmy0pfg4yv5ruuv"
