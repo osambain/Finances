@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Finances">
-  <link rel="stylesheet" href="assets/styles.css?v=10">
+  <link rel="stylesheet" href="assets/styles.css?v=11">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -97,21 +97,21 @@
       <h2>Mes comptes</h2>
       <h3>Comptes courants</h3>
       <div style="overflow-x:auto">
-        <table class="table-evenements">
+        <table class="table-evenements table-comptes">
           <thead><tr><th data-tri-compte="nom">Nom</th><th data-tri-compte="banque">Banque</th><th class="num" data-tri-compte="solde">Solde</th><th class="num" data-tri-compte="finmois" title="Solde à date + opérations non pointées jusqu'à la fin du mois en cours">Fin du mois</th><th class="num" data-tri-compte="nonpointe">Prévisionnel</th></tr></thead>
           <tbody id="tbody-courants"></tbody>
         </table>
       </div>
       <h3>Livrets d'épargne</h3>
       <div style="overflow-x:auto">
-        <table class="table-evenements">
+        <table class="table-evenements table-comptes">
           <thead><tr><th data-tri-compte="nom">Nom</th><th data-tri-compte="banque">Banque</th><th class="num" data-tri-compte="solde">Solde</th><th class="num" data-tri-compte="finmois" title="Solde à date + opérations non pointées jusqu'à la fin du mois en cours">Fin du mois</th><th class="num" data-tri-compte="nonpointe">Prévisionnel</th></tr></thead>
           <tbody id="tbody-epargne"></tbody>
         </table>
       </div>
       <h3>Investissements</h3>
       <div style="overflow-x:auto">
-        <table class="table-evenements">
+        <table class="table-evenements table-comptes">
           <thead><tr><th data-tri-compte="nom">Nom</th><th data-tri-compte="banque">Banque</th><th class="num" data-tri-compte="solde">Solde</th><th class="num" data-tri-compte="finmois" title="Solde à date + opérations non pointées jusqu'à la fin du mois en cours">Fin du mois</th><th class="num" data-tri-compte="nonpointe">Prévisionnel</th></tr></thead>
           <tbody id="tbody-investissements"></tbody>
         </table>

@@ -1190,3 +1190,11 @@ th[data-tri]:hover, th[data-tri-compte]:hover { color: #49FFA5; }
 .table-evenements tr.ligne-depense td:first-child { box-shadow: inset 3px 0 0 #f87171; }
 .table-evenements tr.ligne-revenu td:first-child { box-shadow: inset 3px 0 0 #49FFA5; }
 .table-evenements tr.ligne-virement td:first-child { box-shadow: inset 3px 0 0 #60a5fa; }
+
+/* Page Opérations : colonnes alignées entre les 3 tableaux de comptes */
+.table-comptes { table-layout: fixed; width: 100%; }
+.table-comptes th:nth-child(1) { width: 32%; }
+.table-comptes th:nth-child(2) { width: 24%; }
+.table-comptes th:nth-child(3) { width: 14%; }
+.table-comptes th:nth-child(4) { width: 15%; }
+.table-comptes th:nth-child(5) { width: 15%; }
