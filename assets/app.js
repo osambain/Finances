@@ -145,6 +145,105 @@
       '<p class="aide" style="margin-top:4px">Toutes les op\u00e9rations enregistr\u00e9es (point\u00e9es et non point\u00e9es) \u00b7 un point par jour.</p>';
   }
 
+  var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+  // Barres mensuelles : répartition des dépenses par catégorie sur les comptes
+  // courants (ou le compte choisi dans le filtre), 6 derniers mois.
+  function graphiqueDepensesCategories() {
+    var el = document.getElementById("graphique-depenses");
+    if (!el) return;
+    var sel = document.getElementById("filtre-compte-depenses");
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    var auj = new Date();
+    // 6 derniers mois (dont le mois en cours)
+    var moisListe = [];
+    for (var i = 5; i >= 0; i--) {
+      var dt = new Date(auj.getFullYear(), auj.getMonth() - i, 1);
+      moisListe.push({ an: dt.getFullYear(), mois: dt.getMonth() + 1, cle: dt.getFullYear() + "-" + pad(dt.getMonth() + 1), label: MOIS_COURTS[dt.getMonth()] });
+    }
+    // filtre : tous les comptes courants, ou un seul compte
+    var compteChoisi = sel ? sel.value : "";
+    var estCourant = {};
+    comptes().forEach(function (c) { if ((c.type || "courant") === "courant") estCourant[c.id] = true; });
+    if (sel) {
+      var garde = sel.value;
+      var opts = '<option value="">Tous les comptes courants</option>';
+      comptes().forEach(function (c) { if (estCourant[c.id]) opts += '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>'; });
+      sel.innerHTML = opts;
+      sel.value = garde;
+      compteChoisi = sel.value || ""; // valeur réellement présente
+    }
+    // totaux par mois et par catégorie
+    var parMois = {};
+    moisListe.forEach(function (m) { parMois[m.cle] = {}; });
+    mouvements().forEach(function (t) {
+      if (t.type !== "depense") return;
+      if (compteChoisi) { if (t.compte !== compteChoisi) return; }
+      else if (!estCourant[t.compte]) return;
+      var p = String(t.date || "").split("-");
+      if (p.length !== 3) return;
+      var cle = p[0] + "-" + p[1];
+      if (!parMois[cle]) return;
+      var cat = t.categorie || "Sans catégorie";
+      parMois[cle][cat] = Math.round((Number(parMois[cle][cat] || 0) + Number(t.montant || 0)) * 100) / 100;
+    });
+    // catégories classées par total décroissant
+    var totauxCat = {}, totalGlobal = 0, maxMois = 0;
+    moisListe.forEach(function (m) {
+      var totalM = 0;
+      Object.keys(parMois[m.cle]).forEach(function (cat) {
+        var v = parMois[m.cle][cat];
+        totauxCat[cat] = Math.round((Number(totauxCat[cat] || 0) + v) * 100) / 100;
+        totalM = Math.round((totalM + v) * 100) / 100;
+      });
+      if (totalM > maxMois) maxMois = totalM;
+      totalGlobal = Math.round((totalGlobal + totalM) * 100) / 100;
+    });
+    var cats = Object.keys(totauxCat).sort(function (a, b) { return totauxCat[b] - totauxCat[a]; });
+    var PALETTE = ["#49FFA5", "#60a5fa", "#fbbf24", "#f7931a", "#a78bfa", "#f87171", "#34d399", "#38bdf8", "#fb923c", "#e879f9", "#a3e635", "#f472b6"];
+    var couleurDe = {};
+    cats.forEach(function (cat, idx) { couleurDe[cat] = PALETTE[idx % PALETTE.length]; });
+    if (!cats.length || totalGlobal === 0) {
+      el.innerHTML = '<p class="aide">Aucune dépense sur les 6 derniers mois pour ce compte.</p>';
+      return;
+    }
+    // dessin SVG : barres empilées
+    var W = 660, H = 280, mg = 64, md = 16, mh = 12, mb = 28;
+    var lg = W - mg - md, ht = H - mh - mb;
+    var nb = moisListe.length;
+    var vmax = maxMois > 0 ? maxMois * 1.12 : 1;
+    function xC(i) { return mg + (lg * (i + 0.5)) / nb; }
+    function y(v) { return mh + ht - (ht * v) / vmax; }
+    var largeur = Math.min(64, (lg / nb) * 0.55);
+    var b = [];
+    for (var g = 0; g <= 4; g++) {
+      var vv = (vmax * g) / 4;
+      var yy = y(vv);
+      b.push('<line x1="' + mg + '" y1="' + yy + '" x2="' + (W - md) + '" y2="' + yy + '" stroke="rgba(148,163,184,.25)" stroke-width="1"/>');
+      b.push('<text x="' + (mg - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + (vv / 1000).toFixed(1).replace(".", ",") + ' k\u20ac</text>');
+    }
+    moisListe.forEach(function (m, i) {
+      var cumul = 0, x0 = xC(i) - largeur / 2;
+      cats.forEach(function (cat) {
+        var v = Number(parMois[m.cle][cat] || 0);
+        if (v <= 0) return;
+        var y1 = y(cumul + v), y0 = y(cumul);
+        b.push('<rect x="' + x0.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + largeur.toFixed(1) + '" height="' + Math.max(1, (y0 - y1)).toFixed(1) + '" fill="' + couleurDe[cat] + '" fill-opacity="0.85" rx="2"><title>' + esc(cat) + ' \u2014 ' + m.label + ' : ' + fEuro(v) + '</title></rect>');
+        cumul = Math.round((cumul + v) * 100) / 100;
+      });
+      b.push('<text x="' + xC(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#94a3b8">' + m.label + '</text>');
+      if (cumul > 0) b.push('<text x="' + xC(i) + '" y="' + (y(cumul) - 5) + '" text-anchor="middle" font-size="10" fill="#97a6b6">' + Math.round(cumul) + '</text>');
+    });
+    // légende (par catégorie, avec total des 6 mois)
+    var legende = cats.map(function (cat) {
+      return '<span style="display:inline-flex;align-items:center;gap:5px"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:' + couleurDe[cat] + '"></span>' + esc(cat) + ' <span style="color:#8296aa">' + fEuro(totauxCat[cat]) + '</span></span>';
+    }).join("");
+    el.innerHTML =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="Dépenses par catégorie, mois par mois">' + b.join("") + '</svg>' +
+      '<div class="legende-courbes" style="margin-top:6px">' + legende + '</div>' +
+      '<p class="aide" style="margin-top:4px">Dépenses ' + (compteChoisi ? "du compte choisi" : "des comptes courants") + ' \u00b7 6 derniers mois \u00b7 total : ' + fEuro(totalGlobal) + ' \u00b7 survolez une barre pour le détail.</p>';
+  }
+
   function afficher() {
     // Indicateurs = valeur à date (opérations pointées uniquement)
     var s = soldesParType(true);
@@ -155,6 +254,7 @@
     el = document.getElementById("kpi-patrimoine"); if (el) el.textContent = fEuro((s.courant || 0) + (s.epargne || 0) + (s.investissement || 0));
 
     graphiqueMoisCourant();
+    graphiqueDepensesCategories();
     if (window.rendreGraphiquePortefeuille) window.rendreGraphiquePortefeuille("graphique-portefeuille");
     if (window.financesAfficherDateMaj) window.financesAfficherDateMaj();
   }
@@ -164,6 +264,9 @@
     if (nom && window.financesNomConnecte && window.financesNomConnecte()) { nom.textContent = window.financesNomConnecte() + " \u00b7 "; nom.hidden = false; }
     afficher();
   };
+  var selFiltreDepenses = document.getElementById("filtre-compte-depenses");
+  if (selFiltreDepenses) selFiltreDepenses.addEventListener("change", graphiqueDepensesCategories);
+
   if (window.financesAdminOk && window.financesAdminOk()) window.demarrerApresConnexion();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { if (window.financesAdminOk && window.financesAdminOk()) afficher(); });
 })();
