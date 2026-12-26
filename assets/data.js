@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-26T14:19:09.833Z",
+  "dateMaj": "2026-12-26T18:33:29.668Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -26,7 +26,7 @@ window.FINANCES = {
       "nom": "Compte Commun",
       "type": "courant",
       "banque": "Hello Bank",
-      "soldeInitial": 22.13,
+      "soldeInitial": 22.31,
       "taux": 0
     },
     {
@@ -401,16 +401,6 @@ window.FINANCES = {
       "compteCible": ""
     },
     {
-      "id": "ec-fmy1hauk3wedwh9-202701",
-      "date": "2027-01-26",
-      "compte": "fmxx5kvxjhiffy1",
-      "type": "depense",
-      "categorie": "Abonnements",
-      "libelle": "Récurrent — Gerer mes comptes",
-      "montant": 2,
-      "compteCible": ""
-    },
-    {
       "id": "ec-fmy1ha8wjf2dlid-202701",
       "date": "2027-01-30",
       "compte": "fmxx5kvxjhiffy1",
@@ -668,6 +658,42 @@ window.FINANCES = {
       "montant": 50,
       "compteCible": "fmxx5kvxjhiffy1",
       "pointe": true
+    },
+    {
+      "id": "fmy4mb6orjm32wh",
+      "date": "2026-12-26",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Alimentation",
+      "libelle": "Kf",
+      "montant": 10.8,
+      "par": "Sambain",
+      "compteCible": "",
+      "pointe": true
+    },
+    {
+      "id": "fmy4mc42do2hh69",
+      "date": "2026-12-26",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Alimentation",
+      "libelle": "Auchan",
+      "montant": 23.3,
+      "par": "Sambain",
+      "compteCible": "",
+      "pointe": true
+    },
+    {
+      "id": "fmy4mdjzl3jftxd",
+      "date": "2026-12-26",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Alimentation",
+      "libelle": "Carrefour",
+      "montant": 7.44,
+      "par": "Sambain",
+      "compteCible": "",
+      "pointe": true
     }
   ],
   "valeurs": [],
@@ -893,7 +919,8 @@ window.FINANCES = {
           "quantite": 0.00049988,
           "prix": 44670.72
         }
-      ]
+      ],
+      "symboleYahoo": "cg:bitcoin"
     },
     {
       "id": "fmxxet3pd9iv1y0",
@@ -1207,18 +1234,6 @@ window.FINANCES = {
       "compteCible": ""
     },
     {
-      "id": "fmy1hauk3wedwh9",
-      "libelle": "Gerer mes comptes",
-      "type": "depense",
-      "montant": 2,
-      "periodicite": "mensuel",
-      "jour": 26,
-      "debut": "2027-01",
-      "categorie": "Abonnements",
-      "compte": "fmxx5kvxjhiffy1",
-      "compteCible": ""
-    },
-    {
       "id": "fmy1hbjdlzjo8tg",
       "libelle": "Nexecur",
       "type": "depense",
@@ -1389,6 +1404,19 @@ window.FINANCES = {
       "categorie": "Assurance",
       "compte": "fmy0lw34z30qdyg",
       "compteCible": ""
+    },
+    {
+      "id": "fmy4kynshiwofsb",
+      "libelle": "Btc",
+      "type": "virement",
+      "montant": 20,
+      "periodicite": "hebdomadaire",
+      "jour": 1,
+      "jourSemaine": 3,
+      "debut": "2027-12",
+      "categorie": "",
+      "compte": "fmxx5ambw71oqd2",
+      "compteCible": "fmy0pfg4yv5ruuv"
     }
   ],
   "historique": [
@@ -1410,6 +1438,8 @@ window.FINANCES = {
     "fmy1q6rpded1h22",
     "ec-fmy1hi6ez8q6qcc-202702",
     "fmy2t3ibksed98p",
-    "fmy33xjj8toala0"
+    "fmy33xjj8toala0",
+    "fmy1hauk3wedwh9",
+    "ec-fmy1hauk3wedwh9-202701"
   ]
 };
