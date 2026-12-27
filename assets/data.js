@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-27T18:28:05.081Z",
+  "dateMaj": "2026-12-27T18:28:59.873Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -554,9 +554,9 @@ window.FINANCES = {
       "type": "virement",
       "categorie": "",
       "libelle": "BTC",
-      "montant": 22.83,
-      "compteCible": "fmy0pfg4yv5ruuv",
-      "pointe": true
+      "montant": 20,
+      "par": "Sambain",
+      "compteCible": "fmy0pfg4yv5ruuv"
     },
     {
       "id": "fmy1q6f8uoffysy",
@@ -702,7 +702,8 @@ window.FINANCES = {
       "type": "virement",
       "categorie": "",
       "libelle": "Virement programmé — Btc",
-      "montant": 20,
+      "montant": 22.83,
+      "par": "Sambain",
       "compteCible": "fmy0pfg4yv5ruuv",
       "pointe": true
     },
