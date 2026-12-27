@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-27T10:48:55.067Z",
+  "dateMaj": "2026-12-27T11:24:27.987Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -704,6 +704,18 @@ window.FINANCES = {
       "libelle": "Virement programmé — Btc",
       "montant": 20,
       "compteCible": "fmy0pfg4yv5ruuv"
+    },
+    {
+      "id": "fmy5rg6k07pl3b6",
+      "date": "2026-12-27",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Alimentation",
+      "libelle": "Carrefour",
+      "montant": 18,
+      "par": "Sambain",
+      "compteCible": "",
+      "pointe": true
     }
   ],
   "valeurs": [],
