@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-27T11:24:27.987Z",
+  "dateMaj": "2026-12-27T18:05:03.722Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -716,6 +716,17 @@ window.FINANCES = {
       "par": "Sambain",
       "compteCible": "",
       "pointe": true
+    },
+    {
+      "id": "fmy65jvm983xjso",
+      "date": "2027-01-29",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "depense",
+      "categorie": "Transport",
+      "libelle": "Carburant",
+      "montant": 69.25,
+      "par": "Sambain",
+      "compteCible": ""
     }
   ],
   "valeurs": [],
