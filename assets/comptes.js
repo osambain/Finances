@@ -122,7 +122,13 @@
     var listeLoc = liste();
     var remplace = false;
     for (var i = 0; i < listeLoc.length; i++) {
-      if (listeLoc[i].id === mv.id) { listeLoc[i] = mv; remplace = true; break; }
+      if (listeLoc[i].id === mv.id) {
+        // conserver l'état de pointage lors d'une modification
+        mv.pointe = listeLoc[i].pointe;
+        mv.pointeSrc = listeLoc[i].pointeSrc;
+        mv.pointeDst = listeLoc[i].pointeDst;
+        listeLoc[i] = mv; remplace = true; break;
+      }
     }
     if (!remplace) listeLoc.push(mv);
     window.financesEnregistrer(CLE, listeLoc);
@@ -136,7 +142,11 @@
   function basculerPointe(id) {
     var loc = liste();
     var trouve = false;
-    loc.forEach(function (m) { if (m.id === id) { m.pointe = !m.pointe; trouve = true; } });
+    loc.forEach(function (m) {
+      if (m.id !== id) return;
+      pointerCote(m, compteOuvert, !cotePointee(m, compteOuvert));
+      trouve = true;
+    });
     if (trouve) {
       window.financesEnregistrer(CLE, loc);
       rendreTable();
@@ -207,10 +217,31 @@
     return Math.round(s * 100) / 100;
   }
 
+  // Pointage indépendant des deux côtés d'un virement :
+  // pointeSrc = côté du compte de départ, pointeDst = côté du compte d'arrivée.
+  // Anciens enregistrements (une seule case « pointe ») : les deux côtés ensemble.
+  function cotePointee(m, idCompte) {
+    if (m.type !== "virement") return !!m.pointe;
+    var src = (m.pointeSrc === undefined) ? !!m.pointe : !!m.pointeSrc;
+    var dst = (m.pointeDst === undefined) ? !!m.pointe : !!m.pointeDst;
+    if (m.compte === idCompte) return src;
+    if (m.compteCible === idCompte) return dst;
+    return !!m.pointe;
+  }
+  function pointerCote(m, idCompte, valeur) {
+    if (m.type !== "virement") { m.pointe = valeur; return; }
+    if (m.pointeSrc === undefined) m.pointeSrc = !!m.pointe;
+    if (m.pointeDst === undefined) m.pointeDst = !!m.pointe;
+    if (m.compte === idCompte) m.pointeSrc = valeur;
+    else if (m.compteCible === idCompte) m.pointeDst = valeur;
+    else m.pointe = valeur;
+    m.pointe = !!(m.pointeSrc && m.pointeDst); // compat : vrai seulement quand les deux côtés sont pointés
+  }
+
   function nonPointeDe(c) {
     var np = 0, nb = 0;
     liste().forEach(function (m) {
-      if (m.pointe) return;
+      if (cotePointee(m, c.id)) return;
       var e = effetCompte(m, c.id);
       if (e != null) { np += e; nb++; }
     });
@@ -227,7 +258,7 @@
   function nonPointeAvant(c, isoLimite) {
     var s = 0, nb = 0;
     liste().forEach(function (m) {
-      if (m.pointe) return;
+      if (cotePointee(m, c.id)) return;
       if ((m.date || "") > isoLimite) return;
       var e = effetCompte(m, c.id);
       if (e != null) { s += e; nb++; }
@@ -343,8 +374,8 @@
     var res = items.filter(function (it) {
       var m = it.m;
       if (filtres.type && m.type !== filtres.type) return false;
-      if (filtres.pointe === "pointe" && !m.pointe) return false;
-      if (filtres.pointe === "non" && m.pointe) return false;
+      if (filtres.pointe === "pointe" && !cotePointee(m, compteOuvert)) return false;
+      if (filtres.pointe === "non" && cotePointee(m, compteOuvert)) return false;
       if (filtres.texte) {
         var texte = ((m.libelle || "") + " " + (m.categorie || "")).toLowerCase();
         if (texte.indexOf(filtres.texte.toLowerCase()) === -1) return false;
@@ -398,7 +429,7 @@
     var infos = document.getElementById("infos-solde-compte");
     if (infos) {
       var aDate = Number((c && c.soldeInitial) || 0);
-      items.forEach(function (it) { if (it.m.pointe) aDate = Math.round((aDate + it.effet) * 100) / 100; });
+      items.forEach(function (it) { if (cotePointee(it.m, compteOuvert)) aDate = Math.round((aDate + it.effet) * 100) / 100; });
       infos.innerHTML = "Solde à date (pointées ✓) : <strong>" + fEuro(aDate) + "</strong> · Solde prévu (tout compris) : <strong>" + fEuro(cumul) + "</strong>";
     }
     items = trierFiltrer(items, tri, filtre);
@@ -408,14 +439,14 @@
       var c2 = m.type === "virement" ? compteParId(m.compteCible) : null;
       var direction = "";
       if (m.type === "virement") direction = (m.compte === compteOuvert ? " → " + esc(c2 ? c2.nom : "?") : " ← " + esc(compteParId(m.compte) ? compteParId(m.compte).nom : "?"));
-      var stylePointe = m.pointe ? 'opacity:.55;' : '';
+      var stylePointe = cotePointee(m, compteOuvert) ? 'opacity:.55;' : '';
       // le type n'a plus de colonne : la couleur de la ligne l'indique
       // sous-libellé discret : catégorie et/ou « par Prénom » (qui a créé l'opération)
       var sous = "";
       if (m.categorie) sous += esc(m.categorie);
       if (m.par) sous += (sous ? " · " : "") + "par " + esc(m.par);
       return '<tr data-id="' + esc(m.id) + '" class="ligne-type ligne-' + esc(m.type) + '" title="' + esc(badge[0]) + (m.par ? ' · par ' + esc(m.par) : '') + '" style="cursor:pointer;">' +
-        '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération"' + (m.pointe ? ' checked' : '') + ' style="width:18px;height:18px;cursor:pointer;"></td>' +
+        '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération côté ' + esc((compteParId(compteOuvert) || {}).nom || "") + '"' + (cotePointee(m, compteOuvert) ? ' checked' : '') + ' style="width:18px;height:18px;cursor:pointer;"></td>' +
         '<td style="' + stylePointe + '">' + fDateCourt(m.date) + '</td>' +
         '<td style="' + stylePointe + '">' + esc(m.libelle || "—") + direction + (sous ? '<br><span style="opacity:.6;font-size:.8rem">' + sous + '</span>' : "") + '</td>' +
         '<td style="text-align:right;color:' + (e < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + window.financesFormaterMontant(e) + '</strong></td>' +
@@ -449,9 +480,9 @@
     var loc = liste();
     var modifie = false;
     loc.forEach(function (m) {
-      if (m.pointe) return;
+      if (cotePointee(m, compteOuvert)) return;
       if (effetCompte(m, compteOuvert) == null) return;
-      m.pointe = true;
+      pointerCote(m, compteOuvert, true);
       modifie = true;
     });
     if (modifie) {
