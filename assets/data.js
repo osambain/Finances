@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-27T18:28:59.873Z",
+  "dateMaj": "2026-12-27T18:35:40.902Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -556,7 +556,10 @@ window.FINANCES = {
       "libelle": "BTC",
       "montant": 20,
       "par": "Sambain",
-      "compteCible": "fmy0pfg4yv5ruuv"
+      "compteCible": "fmy0pfg4yv5ruuv",
+      "pointeSrc": false,
+      "pointeDst": true,
+      "pointe": false
     },
     {
       "id": "fmy1q6f8uoffysy",
