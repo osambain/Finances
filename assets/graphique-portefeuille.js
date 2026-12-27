@@ -140,42 +140,11 @@
       '<p class="aide" style="margin-top:4px">Valeur d\u00e9tenue \u00e0 chaque date (cours actuels appliqu\u00e9s aux quantit\u00e9s de l\u2019\u00e9poque) \u00b7 un lundi par point.</p>';
   }
 
-  // Tableau « détail par famille » : chaque famille de placement (PER, PEA,
-  // Assurance vie, BTC…) avec ses titres et un sous-total, puis le total général.
-  window.rendreFamillesInvestissements = function (idZone) {
-    var zone = document.getElementById(idZone || "tableau-familles");
-    if (!zone) return;
-    var fEuro = window.financesFormaterEuro || function (v) { return v; };
-    var ts = (window.financesTitres ? window.financesTitres() : []).filter(function (t) { return t && !t._supprime; });
-    var familles = {};
-    var total = 0;
-    ts.forEach(function (t) {
-      var cle = typeDe(t);
-      var v = Math.round(Number(t.quantite || 0) * Number(t.cours || 0) * 100) / 100;
-      if (!familles[cle]) familles[cle] = [];
-      familles[cle].push({ nom: t.nom || "Sans nom", valeur: v });
-      total = Math.round((total + v) * 100) / 100;
-    });
-    if (!ts.length) { zone.innerHTML = '<p class="aide">Aucun titre dans le portefeuille.</p>'; return; }
-    var html = '<table style="width:100%;border-collapse:collapse">';
-    TYPES.forEach(function (ty) {
-      var liste = familles[ty.cle];
-      if (!liste || !liste.length) return;
-      liste.sort(function (a, b) { return b.valeur - a.valeur; });
-      var sousTotal = Math.round(liste.reduce(function (s, t) { return s + t.valeur; }, 0) * 100) / 100;
-      var pct = total > 0 ? Math.round(sousTotal / total * 1000) / 10 : 0;
-      html += '<tr><td colspan="2" style="padding:10px 4px 4px;border-bottom:1px solid var(--bordure)"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:' + ty.couleur + ';margin-right:7px;vertical-align:middle"></span><strong>' + ty.cle + '</strong></td>' +
-        '<td style="padding:10px 4px 4px;border-bottom:1px solid var(--bordure);text-align:right"><strong>' + fEuro(sousTotal) + '</strong> <span style="color:#8296aa;font-size:.8rem">(' + String(pct).replace(".", ",") + ' %)</span></td></tr>';
-      liste.forEach(function (t) {
-        html += '<tr><td style="padding:5px 4px 5px 24px;color:#c8d4df;font-size:.92rem">' + (window.financesEscapeHtml ? window.financesEscapeHtml(t.nom) : t.nom) + '</td>' +
-          '<td style="padding:5px 4px;text-align:right;color:#97a6b6;font-size:.85rem">' + fEuro(t.valeur) + '</td><td></td></tr>';
-      });
-    });
-    html += '<tr><td colspan="2" style="padding:12px 4px 2px;border-top:2px solid var(--bordure)"><strong>Total investissements</strong></td>' +
-      '<td style="padding:12px 4px 2px;border-top:2px solid var(--bordure);text-align:right"><strong style="color:#49FFA5">' + fEuro(total) + '</strong></td></tr>';
-    html += '</table>';
-    zone.innerHTML = html;
-  };
+  // Famille de placement d'un titre + liste ordonnée des familles (avec
+  // couleurs) : utilisés par le tableau des titres de la page Portefeuille,
+  // qui regroupe ses lignes par famille avec sous-totaux.
+  window.familleDeTitre = typeDe;
+  window.famillesTypes = TYPES;
 
   window.rendreGraphiquePortefeuille = rendre;
 })();

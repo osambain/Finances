@@ -402,41 +402,73 @@
     alert("Mouvement d'argent enregistré : " + fEuro(montant) + (estVir ? " virés depuis « " + src.nom + " » vers « " + cible.nom + " »." : " débités de « " + src.nom + " »."));
   }
 
+  function ligneTitre(t) {
+    var q = Number(t.quantite || 0), v = Number(t.cours || 0), p = Number(t.pru || 0);
+    var valeur = q * v, investi = q * p, pmv = valeur - investi;
+    var pmvPct = investi > 0 ? (pmv / investi) * 100 : 0;
+    var couleurPmv = pmv > 0 ? "#49FFA5" : (pmv < 0 ? "#f87171" : "#8296aa");
+    var signePct = pmvPct > 0 ? "+" : "";
+    var cat = LIBELLES_CATEGORIE[t.categorie] || t.categorie || "";
+    var code = t.isin ? '<strong>' + esc(t.isin) + '</strong><br>' : '';
+    var cp = t.compte ? compteParId(t.compte) : null;
+    var mensuel = Number(t.versement || 0) > 0 ? '<br><span style="font-size:.68rem;color:#49FFA5">→ ' + fEuro(Number(t.versement)) + ' / mois</span>' : '';
+    var rattachement = cp ? '<br><span style="font-size:.68rem;color:#49FFA5">rattaché à ' + esc(cp.nom) + '</span>' : '';
+    var nbAchats = (t.achats && t.achats.length) ? '<br><span style="font-size:.68rem;color:#8296aa">' + t.achats.length + ' achat' + (t.achats.length > 1 ? "s" : "") + ' enregistré' + (t.achats.length > 1 ? "s" : "") + '</span>' : '';
+    return '<tr>' +
+      '<td>' + code + '<span style="color:#97a6b6">' + esc(t.nom) + '</span>' + nbAchats + mensuel + rattachement + '<br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
+      '<td style="text-align:right">' + String(q).replace(".", ",") + '</td>' +
+      '<td style="text-align:right">' + fEuro(p) + '</td>' +
+      '<td style="text-align:right">' + fEuro(v) + '<br><span style="font-size:.68rem;color:#8296aa">' + fDate(t.dateCours || "") + '</span></td>' +
+      '<td style="text-align:right"><strong>' + fEuro(valeur) + '</strong></td>' +
+      '<td style="text-align:right;color:' + couleurPmv + '"><strong>' + window.financesFormaterMontant(pmv) + '</strong><br><span style="font-size:.68rem">' + signePct + pmvPct.toFixed(2).replace(".", ",") + ' %</span></td>' +
+      '<td class="actions"><button type="button" class="btn-secondaire" data-action="achat" data-id="' + esc(t.id) + '" title="Enregistrer un achat : quantités recalculées + sortie d’argent proposée depuis un compte">+ Achat</button> ' +
+      '<button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(t.id) + '" title="Modifier le titre">✎</button> ' +
+      '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(t.id) + '" title="Supprimer le titre">🗑</button></td>' +
+      '</tr>';
+  }
+
   function rendreTable() {
-    var listeTriee = liste().slice().sort(function (a, b) {
-      return (a.categorie || "").localeCompare(b.categorie || "") || (a.nom || "").localeCompare(b.nom || "");
-    });
-    var totalValeur = 0, totalInvesti = 0;
-    tbody.innerHTML = listeTriee.map(function (t) {
-      var q = Number(t.quantite || 0), v = Number(t.cours || 0), p = Number(t.pru || 0);
-      var valeur = q * v, investi = q * p, pmv = valeur - investi;
+    var famillesTypes = window.famillesTypes || [
+      { cle: "PER", couleur: "#49FFA5" },
+      { cle: "PEA", couleur: "#60a5fa" },
+      { cle: "Assurance vie", couleur: "#fbbf24" },
+      { cle: "BTC", couleur: "#f7931a" },
+      { cle: "Autres", couleur: "#a78bfa" }
+    ];
+    var familleDe = window.familleDeTitre || function () { return "Autres"; };
+    var groupes = [], parCle = {}, totalValeur = 0, totalInvesti = 0;
+    liste().forEach(function (t) {
+      if (!t) return;
+      var valeur = Number(t.quantite || 0) * Number(t.cours || 0);
+      var investi = Number(t.quantite || 0) * Number(t.pru || 0);
       totalValeur += valeur; totalInvesti += investi;
-      var pmvPct = investi > 0 ? (pmv / investi) * 100 : 0;
-      var couleurPmv = pmv > 0 ? "#49FFA5" : (pmv < 0 ? "#f87171" : "#8296aa");
-      var signePct = pmvPct > 0 ? "+" : "";
-      var cat = LIBELLES_CATEGORIE[t.categorie] || t.categorie || "";
-      var code = t.isin ? '<strong>' + esc(t.isin) + '</strong><br>' : '';
-      var cp = t.compte ? compteParId(t.compte) : null;
-      var mensuel = Number(t.versement || 0) > 0 ? '<br><span style="font-size:.68rem;color:#49FFA5">→ ' + fEuro(Number(t.versement)) + ' / mois</span>' : '';
-      var rattachement = cp ? '<br><span style="font-size:.68rem;color:#49FFA5">rattaché à ' + esc(cp.nom) + '</span>' : '';
-      var nbAchats = (t.achats && t.achats.length) ? '<br><span style="font-size:.68rem;color:#8296aa">' + t.achats.length + ' achat' + (t.achats.length > 1 ? "s" : "") + ' enregistré' + (t.achats.length > 1 ? "s" : "") + '</span>' : '';
-      return '<tr>' +
-        '<td>' + code + '<span style="color:#97a6b6">' + esc(t.nom) + '</span>' + nbAchats + mensuel + rattachement + '<br><span class="statut statut-attente" style="font-size:.68rem">' + esc(cat) + '</span></td>' +
-        '<td style="text-align:right">' + String(q).replace(".", ",") + '</td>' +
-        '<td style="text-align:right">' + fEuro(p) + '</td>' +
-        '<td style="text-align:right">' + fEuro(v) + '<br><span style="font-size:.68rem;color:#8296aa">' + fDate(t.dateCours || "") + '</span></td>' +
-        '<td style="text-align:right"><strong>' + fEuro(valeur) + '</strong></td>' +
-        '<td style="text-align:right;color:' + couleurPmv + '"><strong>' + window.financesFormaterMontant(pmv) + '</strong><br><span style="font-size:.68rem">' + signePct + pmvPct.toFixed(2).replace(".", ",") + ' %</span></td>' +
-        '<td class="actions"><button type="button" class="btn-secondaire" data-action="achat" data-id="' + esc(t.id) + '" title="Enregistrer un achat : quantités recalculées + sortie d’argent proposée depuis un compte">+ Achat</button> ' +
-        '<button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(t.id) + '" title="Modifier le titre">✎</button> ' +
-        '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(t.id) + '" title="Supprimer le titre">🗑</button></td>' +
-        '</tr>';
-    }).join("") || '<tr><td colspan="7" class="vide">Aucun titre — ajoutez votre premier placement avec son code ISIN.</td></tr>';
+      var cle = familleDe(t) || "Autres";
+      if (!parCle[cle]) { parCle[cle] = { cle: cle, titres: [], valeur: 0 }; groupes.push(parCle[cle]); }
+      parCle[cle].titres.push({ t: t, valeur: valeur });
+      parCle[cle].valeur += valeur;
+    });
+    groupes.sort(function (a, b) {
+      var ia = 99, ib = 99;
+      famillesTypes.forEach(function (ft, i) { if (ft.cle === a.cle) ia = i; if (ft.cle === b.cle) ib = i; });
+      return ia - ib;
+    });
+    var html = "";
+    groupes.forEach(function (g) {
+      var couleur = "#a78bfa";
+      famillesTypes.forEach(function (ft) { if (ft.cle === g.cle) couleur = ft.couleur; });
+      g.titres.sort(function (a, b) { return b.valeur - a.valeur; });
+      var pct = totalValeur > 0 ? Math.round(g.valeur / totalValeur * 1000) / 10 : 0;
+      html += '<tr><td colspan="7" style="background:#161e27;font-weight:700"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:' + couleur + ';margin-right:7px;vertical-align:middle"></span>' + esc(g.cle) + ' \u2014 ' + fEuro(g.valeur) + ' <span style="color:#8296aa;font-weight:400;font-size:.8rem">(' + String(pct).replace(".", ",") + ' %)</span></td></tr>';
+      g.titres.forEach(function (x) { html += ligneTitre(x.t); });
+    });
+    tbody.innerHTML = html || '<tr><td colspan="7" class="vide">Aucun titre \u2014 ajoutez votre premier placement avec son code ISIN.</td></tr>';
 
     var pmvTotale = totalValeur - totalInvesti;
     var pmvPctTotale = totalInvesti > 0 ? (pmvTotale / totalInvesti) * 100 : 0;
-    tfoot.innerHTML = listeTriee.length
-      ? '<tr style="font-weight:700;background:#161e27"><td>TOTAL (' + listeTriee.length + ' titre' + (listeTriee.length > 1 ? "s" : "") + ')</td><td></td><td></td><td></td>' +
+    var nbTitres = 0;
+    groupes.forEach(function (g) { nbTitres += g.titres.length; });
+    tfoot.innerHTML = nbTitres
+      ? '<tr style="font-weight:700;background:#161e27"><td>TOTAL (' + nbTitres + ' titre' + (nbTitres > 1 ? "s" : "") + ')</td><td></td><td></td><td></td>' +
         '<td style="text-align:right">' + fEuro(totalValeur) + '</td>' +
         '<td style="text-align:right;color:' + (pmvTotale >= 0 ? "#49FFA5" : "#f87171") + '">' + window.financesFormaterMontant(pmvTotale) + '<br><span style="font-size:.68rem">' + (pmvPctTotale > 0 ? "+" : "") + pmvPctTotale.toFixed(2).replace(".", ",") + ' %</span></td>' +
         '<td></td></tr>'
@@ -448,11 +480,10 @@
     if (elInvesti) elInvesti.textContent = fEuro(totalInvesti);
     // zone « répartition mensuelle »
     var totalMensuel = 0, nbMensuels = 0;
-    listeTriee.forEach(function (t) { var v = Number(t.versement || 0); if (v > 0) { totalMensuel += v; nbMensuels++; } });
+    liste().forEach(function (t) { var v = t ? Number(t.versement || 0) : 0; if (v > 0) { totalMensuel += v; nbMensuels++; } });
     var zoneR = document.getElementById("zone-repartition");
     if (zoneR) zoneR.hidden = nbMensuels === 0;
     var infoR = document.getElementById("info-repartition");
-    if (window.rendreFamillesInvestissements) window.rendreFamillesInvestissements("tableau-familles");
     if (infoR && nbMensuels > 0) infoR.textContent = fEuro(Math.round(totalMensuel * 100) / 100) + " / mois répartis sur " + nbMensuels + " support" + (nbMensuels > 1 ? "s" : "");
     if (elPmv) {
       elPmv.textContent = window.financesFormaterMontant(pmvTotale) + " (" + (pmvPctTotale > 0 ? "+" : "") + pmvPctTotale.toFixed(2).replace(".", ",") + " %)";
