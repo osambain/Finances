@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-27T09:09:07.880Z",
+  "dateMaj": "2026-12-27T10:48:55.067Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -26,7 +26,7 @@ window.FINANCES = {
       "nom": "Compte Commun",
       "type": "courant",
       "banque": "Hello Bank",
-      "soldeInitial": 22.13,
+      "soldeInitial": 22.31,
       "taux": 0
     },
     {
@@ -929,7 +929,8 @@ window.FINANCES = {
           "quantite": 0.00049988,
           "prix": 44670.72
         }
-      ]
+      ],
+      "symboleYahoo": "cg:bitcoin"
     },
     {
       "id": "fmxxet3pd9iv1y0",
@@ -1422,7 +1423,7 @@ window.FINANCES = {
       "periodicite": "hebdomadaire",
       "jour": 1,
       "jourSemaine": 3,
-      "debut": "2026-12",
+      "debut": "2027-12",
       "categorie": "",
       "compte": "fmxx5ambw71oqd2",
       "compteCible": "fmy0pfg4yv5ruuv"
@@ -1449,6 +1450,7 @@ window.FINANCES = {
     "fmy2t3ibksed98p",
     "fmy33xjj8toala0",
     "fmy1hauk3wedwh9",
-    "ec-fmy1hauk3wedwh9-202701"
+    "ec-fmy1hauk3wedwh9-202701",
+    "ec-fmy1lii3yx2sbp1-202702"
   ]
 };
