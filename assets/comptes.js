@@ -262,12 +262,14 @@
   }
 
   function rendreComptes() {
-    // Distinction par type de compte, comme sur la page Bilan
+    // Distinction par type de compte ; les investissements ne sont pas listés
+    // ici (redondants avec la page « Portefeuille ») mais restent disponibles
+    // dans les listes déroulantes du formulaire (dont les virements).
     var groupes = [
       { type: "courant", tbody: "tbody-courants", vide: "Aucun compte courant — créez-en sur la page « Comptes &amp; livrets »." },
-      { type: "epargne", tbody: "tbody-epargne", vide: "Aucun livret — créez-en sur la page « Comptes &amp; livrets »." },
-      { type: "investissement", tbody: "tbody-investissements", vide: "Aucun investissement — créez-en sur la page « Comptes &amp; livrets », puis rattachez-y vos titres sur la page « Portefeuille »." }
+      { type: "epargne", tbody: "tbody-epargne", vide: "Aucun livret — créez-en sur la page « Comptes &amp; livrets »." }
     ];
+
     var trie = comptes().slice().sort(function (a, b) {
       var va, vb;
       if (triCompte.cle === "solde") { va = soldeADateDe(a); vb = soldeADateDe(b); }
@@ -455,7 +457,7 @@
     else { tri.cle = cle; tri.sens = 1; }
     rendreTable();
   });
-  // Tri : les en-têtes des 3 tableaux de comptes (courants / livrets / investissements)
+  // Tri : les en-têtes des 2 tableaux de comptes (courants / livrets)
   var sectionCpt = document.getElementById("section-comptes");
   if (sectionCpt) sectionCpt.addEventListener("click", function (e) {
     var th = e.target.closest ? e.target.closest("th[data-tri-compte]") : null;
