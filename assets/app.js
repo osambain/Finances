@@ -146,6 +146,7 @@
   }
 
   var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  var MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
   // Barres mensuelles : répartition des dépenses par catégorie sur les comptes
   // courants (ou le compte choisi dans le filtre), 6 derniers mois.
@@ -155,11 +156,30 @@
     var sel = document.getElementById("filtre-compte-depenses");
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     var auj = new Date();
-    // 6 derniers mois (dont le mois en cours)
+    // fin de la fenêtre : mois choisi dans le sélecteur (par défaut : mois en cours)
+    var finAn = auj.getFullYear(), finMois = auj.getMonth() + 1;
+    var selMois = document.getElementById("filtre-mois-depenses");
+    if (selMois) {
+      // remplir la liste une seule fois : 12 mois avant → 12 mois après
+      if (!(selMois.options && selMois.options.length)) {
+        var optsM = "", cleFin0 = finAn + "-" + pad(finMois);
+        for (var k = -12; k <= 12; k++) {
+          var dtM = new Date(auj.getFullYear(), auj.getMonth() + k, 1);
+          var vM = dtM.getFullYear() + "-" + pad(dtM.getMonth() + 1);
+          optsM += '<option value="' + vM + '"' + (vM === cleFin0 ? " selected" : "") + '>' + MOIS_LONGS[dtM.getMonth()] + " " + dtM.getFullYear() + '</option>';
+        }
+        selMois.innerHTML = optsM;
+      }
+      if (/^\d{4}-\d{2}$/.test(selMois.value || "")) {
+        var pp = selMois.value.split("-");
+        finAn = Number(pp[0]); finMois = Number(pp[1]);
+      }
+    }
+    // 6 mois se terminant au mois choisi
     var moisListe = [];
     for (var i = 5; i >= 0; i--) {
-      var dt = new Date(auj.getFullYear(), auj.getMonth() - i, 1);
-      moisListe.push({ an: dt.getFullYear(), mois: dt.getMonth() + 1, cle: dt.getFullYear() + "-" + pad(dt.getMonth() + 1), label: MOIS_COURTS[dt.getMonth()] });
+      var dt = new Date(finAn, finMois - 1 - i, 1);
+      moisListe.push({ an: dt.getFullYear(), mois: dt.getMonth() + 1, cle: dt.getFullYear() + "-" + pad(dt.getMonth() + 1), label: MOIS_COURTS[dt.getMonth()] + (dt.getFullYear() !== finAn ? " " + String(dt.getFullYear()).slice(2) : "") });
     }
     // filtre : tous les comptes courants, ou un seul compte
     var compteChoisi = sel ? sel.value : "";
@@ -204,7 +224,7 @@
     var couleurDe = {};
     cats.forEach(function (cat, idx) { couleurDe[cat] = PALETTE[idx % PALETTE.length]; });
     if (!cats.length || totalGlobal === 0) {
-      el.innerHTML = '<p class="aide">Aucune dépense sur les 6 derniers mois pour ce compte.</p>';
+      el.innerHTML = '<p class="aide">Aucune dépense sur cette période pour ce compte.</p>';
       return;
     }
     // dessin SVG : barres empilées
@@ -241,7 +261,7 @@
     el.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="Dépenses par catégorie, mois par mois">' + b.join("") + '</svg>' +
       '<div class="legende-courbes" style="margin-top:6px">' + legende + '</div>' +
-      '<p class="aide" style="margin-top:4px">Dépenses ' + (compteChoisi ? "du compte choisi" : "des comptes courants") + ' \u00b7 6 derniers mois \u00b7 total : ' + fEuro(totalGlobal) + ' \u00b7 survolez une barre pour le détail.</p>';
+      '<p class="aide" style="margin-top:4px">Dépenses ' + (compteChoisi ? "du compte choisi" : "des comptes courants") + ' \u00b7 6 mois jusqu\u2019à ' + MOIS_LONGS[finMois - 1] + " " + finAn + ' \u00b7 total : ' + fEuro(totalGlobal) + ' \u00b7 survolez une barre pour le détail.</p>';
   }
 
   function afficher() {
@@ -266,6 +286,8 @@
   };
   var selFiltreDepenses = document.getElementById("filtre-compte-depenses");
   if (selFiltreDepenses) selFiltreDepenses.addEventListener("change", graphiqueDepensesCategories);
+  var selMoisDepenses = document.getElementById("filtre-mois-depenses");
+  if (selMoisDepenses) selMoisDepenses.addEventListener("change", graphiqueDepensesCategories);
 
   if (window.financesAdminOk && window.financesAdminOk()) window.demarrerApresConnexion();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { if (window.financesAdminOk && window.financesAdminOk()) afficher(); });
