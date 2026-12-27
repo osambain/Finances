@@ -57,6 +57,7 @@
   function majChampCible() {
     var type = document.getElementById("mv-type").value;
     document.getElementById("ligne-cible").hidden = type !== "virement";
+    document.getElementById("ligne-date-cible").hidden = type !== "virement";
     if (type === "virement") {
       document.getElementById("mv-categorie").parentElement.hidden = true;
       document.getElementById("libelle-libelle").textContent = "Motif";
@@ -70,6 +71,7 @@
     form.reset();
     document.getElementById("mv-id").value = "";
     document.getElementById("mv-date").value = window.financesAujourdhui();
+    document.getElementById("mv-date-cible").value = "";
     document.getElementById("btn-annuler").hidden = true;
     document.getElementById("titre-formulaire").textContent = "Nouveau mouvement";
     majChampCible();
@@ -88,6 +90,7 @@
     document.getElementById("mv-date").value = m.date || "";
     document.getElementById("mv-compte").value = m.compte || "";
     document.getElementById("mv-cible").value = m.compteCible || "";
+    document.getElementById("mv-date-cible").value = m.dateDst || "";
     remplirCategories(); // garantit que la catégorie de la fiche existe dans la liste
     document.getElementById("mv-categorie").value = m.categorie || "";
     document.getElementById("mv-libelle").value = m.libelle || "";
@@ -109,15 +112,18 @@
     var libelle = document.getElementById("mv-libelle").value.trim();
     var montant = window.financesParserMontant(document.getElementById("mv-montant").value);
     if (!date || !compte || montant == null || montant <= 0) { alert("Date, compte et montant (positif) sont obligatoires."); return; }
+    var dateCible = type === "virement" ? (document.getElementById("mv-date-cible").value || "") : "";
     if (type === "virement" && !cible) { alert("Choisissez le compte de destination du virement."); return; }
     if (type === "virement" && cible === compte) { alert("Le compte de départ et d'arrivée doivent être différents."); return; }
+    if (type === "virement" && dateCible && dateCible < date) { alert("La date d'arrivée ne peut pas être antérieure à la date du virement."); return; }
     var mv = {
       id: idEnCours() || window.financesNouvelId(),
       date: date, compte: compte, type: type,
       categorie: type === "virement" ? "" : categorie,
       libelle: libelle, montant: montant,
       par: (window.financesNomConnecte && window.financesNomConnecte()) || "",
-      compteCible: type === "virement" ? cible : ""
+      compteCible: type === "virement" ? cible : "",
+      dateDst: (type === "virement" && dateCible && dateCible !== date) ? dateCible : ""
     };
     var listeLoc = liste();
     var remplace = false;
@@ -217,6 +223,13 @@
     return Math.round(s * 100) / 100;
   }
 
+  // Date à afficher pour ce mouvement vu depuis le compte idCompte :
+  // côté arrivée d'un virement différé, c'est la date d'arrivée (dateDst).
+  function datePour(m, idCompte) {
+    if (m.type === "virement" && m.compteCible === idCompte && m.dateDst) return m.dateDst;
+    return m.date;
+  }
+
   // Pointage indépendant des deux côtés d'un virement :
   // pointeSrc = côté du compte de départ, pointeDst = côté du compte d'arrivée.
   // Anciens enregistrements (une seule case « pointe ») : les deux côtés ensemble.
@@ -259,7 +272,7 @@
     var s = 0, nb = 0;
     liste().forEach(function (m) {
       if (cotePointee(m, c.id)) return;
-      if ((m.date || "") > isoLimite) return;
+      if ((datePour(m, c.id) || "") > isoLimite) return;
       var e = effetCompte(m, c.id);
       if (e != null) { s += e; nb++; }
     });
@@ -417,7 +430,8 @@
       items.push({ m: m, effet: e, solde: 0, idx: items.length });
     });
     items.sort(function (a, b) {
-      if (a.m.date !== b.m.date) return a.m.date < b.m.date ? -1 : 1;
+      var da = datePour(a.m, compteOuvert), db = datePour(b.m, compteOuvert);
+      if (da !== db) return da < db ? -1 : 1;
       return (a.idx || 0) - (b.idx || 0); // même date : ordre de saisie (cohérent avec l'affichage)
     });
     var cumul = Number((c && c.soldeInitial) || 0);
@@ -438,7 +452,12 @@
       var badge = m.type === "depense" ? ["Dépense", "badge-depense"] : (m.type === "revenu" ? ["Revenu", "badge-revenu"] : ["Virement", "badge-virement"]);
       var c2 = m.type === "virement" ? compteParId(m.compteCible) : null;
       var direction = "";
-      if (m.type === "virement") direction = (m.compte === compteOuvert ? " → " + esc(c2 ? c2.nom : "?") : " ← " + esc(compteParId(m.compte) ? compteParId(m.compte).nom : "?"));
+      if (m.type === "virement") {
+        direction = (m.compte === compteOuvert ? " → " + esc(c2 ? c2.nom : "?") : " ← " + esc(compteParId(m.compte) ? compteParId(m.compte).nom : "?"));
+        // virement différé : rappel de l'autre date
+        if (m.dateDst && m.compte === compteOuvert) direction += ' <span style="opacity:.65;font-size:.78rem">(arrive le ' + fDateCourt(m.dateDst) + ')</span>';
+        else if (m.dateDst && m.compteCible === compteOuvert) direction += ' <span style="opacity:.65;font-size:.78rem">(parti le ' + fDateCourt(m.date) + ')</span>';
+      }
       var stylePointe = cotePointee(m, compteOuvert) ? 'opacity:.55;' : '';
       // le type n'a plus de colonne : la couleur de la ligne l'indique
       // sous-libellé discret : catégorie et/ou « par Prénom » (qui a créé l'opération)
@@ -447,7 +466,7 @@
       if (m.par) sous += (sous ? " · " : "") + "par " + esc(m.par);
       return '<tr data-id="' + esc(m.id) + '" class="ligne-type ligne-' + esc(m.type) + '" title="' + esc(badge[0]) + (m.par ? ' · par ' + esc(m.par) : '') + '" style="cursor:pointer;">' +
         '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération côté ' + esc((compteParId(compteOuvert) || {}).nom || "") + '"' + (cotePointee(m, compteOuvert) ? ' checked' : '') + ' style="width:18px;height:18px;cursor:pointer;"></td>' +
-        '<td style="' + stylePointe + '">' + fDateCourt(m.date) + '</td>' +
+        '<td style="' + stylePointe + '">' + fDateCourt(datePour(m, compteOuvert)) + '</td>' +
         '<td style="' + stylePointe + '">' + esc(m.libelle || "—") + direction + (sous ? '<br><span style="opacity:.6;font-size:.8rem">' + sous + '</span>' : "") + '</td>' +
         '<td style="text-align:right;color:' + (e < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + window.financesFormaterMontant(e) + '</strong></td>' +
         '<td style="text-align:right;color:' + (solde < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + fEuro(solde) + '</strong></td>' +
