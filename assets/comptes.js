@@ -287,6 +287,17 @@
       var items = trie.filter(function (c) { return (c.type || "courant") === g.type; });
       corps.innerHTML = items.map(ligneCompteMv).join("") || '<tr><td colspan="5" class="vide">' + g.vide + '</td></tr>';
     });
+    // Investissements : pas de tableau (redondant avec Portefeuille) mais des
+    // boutons pour ouvrir leurs mouvements (virements BTC, etc.)
+    var zoneI = document.getElementById("liste-investissements");
+    if (zoneI) {
+      var invest = trie.filter(function (c) { return (c.type || "courant") === "investissement"; });
+      zoneI.innerHTML = invest.length
+        ? invest.map(function (c) {
+            return '<button type="button" class="btn-secondaire" data-compte-btn="' + esc(c.id) + '" style="margin:0 .5rem .5rem 0">' + esc(c.nom) + (c.banque ? ' <span style="color:#8296aa">· ' + esc(c.banque) + '</span>' : '') + '</button>';
+          }).join("")
+        : 'Aucun investissement — créez-en sur la page « Comptes &amp; livrets », puis rattachez-y vos titres sur la page « Portefeuille ».';
+    }
     majEntetes("data-tri-compte", triCompte, { nom: "Nom", banque: "Banque", solde: "Solde", finmois: "Fin du mois", nonpointe: "Prévisionnel" });
   }
 
@@ -421,8 +432,10 @@
     rendreComptes();
   }
 
-  // clic sur une ligne de compte → vue opérations
+  // clic sur une ligne de compte (ou un bouton d'investissement) → vue opérations
   document.addEventListener("click", function (e) {
+    var bI = e.target.closest ? e.target.closest("button[data-compte-btn]") : null;
+    if (bI) { ouvrirCompte(bI.getAttribute("data-compte-btn")); return; }
     var tr = e.target.closest ? e.target.closest("tr[data-compte]") : null;
     if (tr) ouvrirCompte(tr.getAttribute("data-compte"));
   });
