@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-27T18:35:40.902Z",
+  "dateMaj": "2026-12-27T18:41:39.898Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -549,7 +549,7 @@ window.FINANCES = {
     },
     {
       "id": "fmy1q5pfq5km29l",
-      "date": "2027-01-29",
+      "date": "2026-12-30",
       "compte": "fmxx5ambw71oqd2",
       "type": "virement",
       "categorie": "",
@@ -557,9 +557,10 @@ window.FINANCES = {
       "montant": 20,
       "par": "Sambain",
       "compteCible": "fmy0pfg4yv5ruuv",
+      "dateDst": "",
+      "pointe": false,
       "pointeSrc": false,
-      "pointeDst": true,
-      "pointe": false
+      "pointeDst": false
     },
     {
       "id": "fmy1q6f8uoffysy",
