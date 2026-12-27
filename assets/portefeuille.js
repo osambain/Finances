@@ -452,6 +452,7 @@
     var zoneR = document.getElementById("zone-repartition");
     if (zoneR) zoneR.hidden = nbMensuels === 0;
     var infoR = document.getElementById("info-repartition");
+    if (window.rendreFamillesInvestissements) window.rendreFamillesInvestissements("tableau-familles");
     if (infoR && nbMensuels > 0) infoR.textContent = fEuro(Math.round(totalMensuel * 100) / 100) + " / mois répartis sur " + nbMensuels + " support" + (nbMensuels > 1 ? "s" : "");
     if (elPmv) {
       elPmv.textContent = window.financesFormaterMontant(pmvTotale) + " (" + (pmvPctTotale > 0 ? "+" : "") + pmvPctTotale.toFixed(2).replace(".", ",") + " %)";
