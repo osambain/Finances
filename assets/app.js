@@ -96,10 +96,12 @@
       if (e == null) return;
       deltas[Number(p[2]) - 1] += e;
     });
-    // points du 1er au jour actuel
+    // points du 1er au dernier jour du mois : mouvements à date jusqu'à
+    // aujourd'hui (trait plein), puis opérations déjà saisies pour la suite
+    // du mois (pointillés)
     var jours = [], valeurs = [];
     var v = base;
-    for (var j2 = 1; j2 <= aujJour; j2++) {
+    for (var j2 = 1; j2 <= nbJoursMois; j2++) {
       v = Math.round((v + deltas[j2 - 1]) * 100) / 100;
       jours.push(j2);
       valeurs.push(v);
@@ -113,6 +115,7 @@
     var W = 660, H = 260, mg = 64, md = 16, mh = 16, mb = 28;
     var lg = W - mg - md, ht = H - mh - mb;
     var nb = jours.length;
+    var idxAuj = Math.min(aujJour, nbJoursMois) - 1; // dernier point « à date »
     function x(i) { return mg + (nb > 1 ? (lg * i) / (nb - 1) : lg / 2); }
     function y(v2) { return mh + ht - (ht * (v2 - vmin)) / (vmax - vmin); }
     var balises = [];
@@ -122,27 +125,34 @@
       balises.push('<line x1="' + mg + '" y1="' + yy + '" x2="' + (W - md) + '" y2="' + yy + '" stroke="rgba(148,163,184,.25)" stroke-width="1"/>');
       balises.push('<text x="' + (mg - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + (vv / 1000).toFixed(1).replace(".", ",") + ' k\u20ac</text>');
     }
-    // aire remplie + courbe
+    // aire remplie + courbe : trait plein jusqu'à aujourd'hui (mouvements à
+    // date), pointillés ensuite (opérations déjà saisies pour la suite du mois)
     var chemin = "";
-    for (var i = 0; i < nb; i++) chemin += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(valeurs[i]).toFixed(1) + " ";
-    var aire = chemin + "L" + x(nb - 1).toFixed(1) + " " + y(vmin).toFixed(1) + " L" + x(0).toFixed(1) + " " + y(vmin).toFixed(1) + " Z";
+    for (var i = 0; i <= idxAuj; i++) chemin += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(valeurs[i]).toFixed(1) + " ";
+    var aire = chemin + "L" + x(idxAuj).toFixed(1) + " " + y(vmin).toFixed(1) + " L" + x(0).toFixed(1) + " " + y(vmin).toFixed(1) + " Z";
     balises.push('<path d="' + aire + '" fill="#49FFA5" fill-opacity="0.14"/>');
     balises.push('<path d="' + chemin + '" fill="none" stroke="#49FFA5" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>');
+    if (idxAuj < nb - 1) {
+      var cheminFutur = "M" + x(idxAuj).toFixed(1) + " " + y(valeurs[idxAuj]).toFixed(1) + " ";
+      for (var iF = idxAuj + 1; iF < nb; iF++) cheminFutur += "L" + x(iF).toFixed(1) + " " + y(valeurs[iF]).toFixed(1) + " ";
+      balises.push('<path d="' + cheminFutur + '" fill="none" stroke="#49FFA5" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>');
+    }
     // étiquettes de jours + point du jour
     var pas = Math.max(1, Math.ceil(nb / 10));
     for (var i2 = 0; i2 < nb; i2++) {
       if (i2 % pas === 0 || i2 === nb - 1) {
         balises.push('<text x="' + x(i2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + pad(jours[i2]) + '</text>');
       }
-      if (i2 === nb - 1) {
+      if (i2 === idxAuj) {
         balises.push('<circle cx="' + x(i2).toFixed(1) + '" cy="' + y(valeurs[i2]).toFixed(1) + '" r="3.4" fill="#05070a" stroke="#49FFA5" stroke-width="2"/>');
       }
     }
     el.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution des comptes courants ce mois-ci">' +
       balises.join("") + '</svg>' +
-      '<div class="legende-courbes"><span class="trait" style="background:#49FFA5"></span> Solde total des comptes courants \u00b7 aujourd\'hui ' + fEuro(valeurs[nb - 1]) + '</div>' +
-      '<p class="aide" style="margin-top:4px">Toutes les op\u00e9rations enregistr\u00e9es (point\u00e9es et non point\u00e9es) \u00b7 un point par jour.</p>';
+      '<div class="legende-courbes"><span class="trait" style="background:#49FFA5"></span> Solde aujourd\u2019hui ' + fEuro(valeurs[idxAuj]) +
+      (idxAuj < nb - 1 ? '<span class="trait" style="background:repeating-linear-gradient(90deg,#49FFA5 0 5px,transparent 5px 9px)"></span> Fin de mois pr\u00e9vue ' + fEuro(valeurs[nb - 1]) : '') + '</div>' +
+      '<p class="aide" style="margin-top:4px">Trait plein : mouvements \u00e0 date \u00b7 pointill\u00e9s : op\u00e9rations d\u00e9j\u00e0 saisies pour la suite du mois \u00b7 un point par jour.</p>';
   }
 
   var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
