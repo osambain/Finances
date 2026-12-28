@@ -256,18 +256,18 @@
       });
       return b2.join("");
     }
-    var W = 680, H = 330, R = 100, cyC = 180;
+    var W = 360, H = 540, R = 95, cy1 = 150, cy2 = 425; // empilés : 1 au-dessus de l’autre
     var svg =
       '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img" aria-label="Dépenses par catégorie : mois choisi et 6 mois glissants">' +
-      dessinerCamembert(170, cyC, R, repMois, "Mois de " + MOIS_LONGS[finMois - 1] + " " + finAn) +
-      dessinerCamembert(510, cyC, R, rep6, "6 mois glissants") +
+      dessinerCamembert(180, cy1, R, repMois, "Mois de " + MOIS_LONGS[finMois - 1] + " " + finAn) +
+      dessinerCamembert(180, cy2, R, rep6, "6 mois glissants") +
       '</svg>';
     var legende = cats.map(function (cat) {
       return '<span style="display:inline-flex;align-items:center;gap:5px"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:' + couleurDe[cat] + '"></span>' + esc(cat) + '</span>';
     }).join("");
     el.innerHTML = svg +
       '<div class="legende-courbes" style="margin-top:6px">' + legende + '</div>' +
-      '<p class="aide" style="margin-top:4px">Dépenses ' + (compteChoisi ? "du compte choisi" : "des comptes courants") + ' · à gauche : ' + MOIS_LONGS[finMois - 1] + " " + finAn + ' · à droite : 6 mois jusqu\u2019à ' + MOIS_LONGS[finMois - 1] + " " + finAn + ' · pourcentages affichés sur les parts · survolez une part pour le détail.</p>';
+      '<p class="aide" style="margin-top:4px">Dépenses ' + (compteChoisi ? "du compte choisi" : "des comptes courants") + ' · en haut : ' + MOIS_LONGS[finMois - 1] + " " + finAn + ' · en bas : 6 mois jusqu\u2019à ' + MOIS_LONGS[finMois - 1] + " " + finAn + ' · pourcentages affichés sur les parts · survolez une part pour le détail.</p>';
   }
 
   function afficher() {
