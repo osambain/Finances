@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T08:30:30.288Z",
+  "dateMaj": "2026-12-28T08:42:23.055Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1383,8 +1383,10 @@ window.FINANCES = {
       "montant": 220,
       "periodicite": "mensuel",
       "jour": 5,
+      "jourSemaine": "",
       "debut": "2027-01",
-      "categorie": "Autre",
+      "dateFin": "",
+      "categorie": "Enfant",
       "compte": "fmxx5kvxjhiffy1",
       "compteCible": ""
     },
