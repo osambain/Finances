@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T08:42:23.055Z",
+  "dateMaj": "2026-12-28T08:43:18.502Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1155,9 +1155,12 @@ window.FINANCES = {
       "montant": 4.3,
       "periodicite": "mensuel",
       "jour": 5,
+      "jourSemaine": "",
       "debut": "2027-01",
-      "categorie": "Frais Carte",
-      "compte": "fmxx5ambw71oqd2"
+      "dateFin": "",
+      "categorie": "Gestion compte",
+      "compte": "fmxx5ambw71oqd2",
+      "compteCible": ""
     },
     {
       "id": "fmxyzhx0a11m92i",
