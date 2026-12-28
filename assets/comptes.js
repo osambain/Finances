@@ -140,6 +140,7 @@
     window.financesEnregistrer(CLE, listeLoc);
     viderFormulaire();
     rendreTable();
+    if (window.financesToast) window.financesToast(remplace ? "Mouvement modifi\u00e9 \u2713" : "Mouvement enregistr\u00e9 \u2713");
   });
 
   document.getElementById("btn-annuler").addEventListener("click", viderFormulaire);
@@ -174,6 +175,7 @@
       window.marquerSupprime(id); // pierre tombale : ne pourra pas ressusciter
       window.financesEnregistrer(CLE, reste);
       rendreTable();
+      if (window.financesToast) window.financesToast("Mouvement supprim\u00e9 \u2713");
       return;
     }
     if (e.target.closest("button")) return;
@@ -465,7 +467,7 @@
       if (m.categorie) sous += esc(m.categorie);
       if (m.par) sous += (sous ? " · " : "") + "par " + esc(m.par);
       return '<tr data-id="' + esc(m.id) + '" class="ligne-type ligne-' + esc(m.type) + '" title="' + esc(badge[0]) + (m.par ? ' · par ' + esc(m.par) : '') + '" style="cursor:pointer;">' +
-        '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération côté ' + esc((compteParId(compteOuvert) || {}).nom || "") + '"' + (cotePointee(m, compteOuvert) ? ' checked' : '') + ' style="width:18px;height:18px;cursor:pointer;"></td>' +
+        '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération côté ' + esc((compteParId(compteOuvert) || {}).nom || "") + '"' + (cotePointee(m, compteOuvert) ? ' checked' : '') + '></td>' +
         '<td style="' + stylePointe + '">' + fDateCourt(datePour(m, compteOuvert)) + '</td>' +
         '<td style="' + stylePointe + '">' + esc(m.libelle || "—") + direction + (sous ? '<br><span style="opacity:.6;font-size:.8rem">' + sous + '</span>' : "") + '</td>' +
         '<td style="text-align:right;color:' + (e < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + window.financesFormaterMontant(e) + '</strong></td>' +
@@ -497,16 +499,17 @@
   if (btnToutPointer) btnToutPointer.addEventListener("click", function () {
     if (!compteOuvert) return;
     var loc = liste();
-    var modifie = false;
+    var nb = 0;
     loc.forEach(function (m) {
       if (cotePointee(m, compteOuvert)) return;
       if (effetCompte(m, compteOuvert) == null) return;
       pointerCote(m, compteOuvert, true);
-      modifie = true;
+      nb++;
     });
-    if (modifie) {
+    if (nb) {
       window.financesEnregistrer(CLE, loc);
       rendreTable();
+      if (window.financesToast) window.financesToast(nb + (nb > 1 ? " op\u00e9rations point\u00e9es \u2713" : " op\u00e9ration point\u00e9e \u2713"));
     }
   });
 

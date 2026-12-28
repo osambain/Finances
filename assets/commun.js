@@ -717,3 +717,25 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);
   else auDemarrage();
 })();
+
+/* ===== Toast de confirmation : retour visuel immédiat après une action ===== */
+(function () {
+  "use strict";
+  var minuteur = null;
+  window.financesToast = function (message) {
+    if (!document.createElement || !document.body) return; // harnais de test : ignorer
+    var t = document.getElementById("finances-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "finances-toast";
+      t.setAttribute("aria-live", "polite");
+      t.setAttribute("role", "status");
+      t.style.cssText = "position:fixed;left:50%;bottom:1.3rem;transform:translateX(-50%);background:#161e27;color:#e8eef4;border:1px solid #223041;padding:0.6rem 1.15rem;border-radius:999px;font-size:0.92rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transition:opacity .25s ease;z-index:9999;pointer-events:none;max-width:88vw;text-align:center;";
+      document.body.appendChild(t);
+    }
+    t.textContent = message;
+    t.style.opacity = "1";
+    if (minuteur) clearTimeout(minuteur);
+    minuteur = setTimeout(function () { t.style.opacity = "0"; }, 2600);
+  };
+})();

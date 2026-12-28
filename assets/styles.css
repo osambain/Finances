@@ -15,6 +15,22 @@
 
 * { box-sizing: border-box; }
 
+/* ---------- Ergonomie : tactile, focus clavier, chiffres ---------- */
+button, .btn, a, input, select, label { -webkit-tap-highlight-color: transparent; }
+button, .btn, a, input, select { touch-action: manipulation; }
+table { font-variant-numeric: tabular-nums; }
+a:focus-visible, button:focus-visible, .btn:focus-visible {
+  outline: 2px solid var(--vert);
+  outline-offset: 2px;
+}
+.case-pointe {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  accent-color: var(--vert);
+  cursor: pointer;
+}
+
 body {
   margin: 0;
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -208,11 +224,11 @@ body:not(.admin-mode) .aide { display: none; }
 .form-rapide input[type="date"],
 .form-rapide input[type="text"],
 .form-rapide select {
-  padding: 0.3rem 0.5rem;
+  padding: 0.4rem 0.55rem;
   border: 1px solid var(--bordure);
   border-radius: 8px;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 1rem;
   background: #0d1319;
   color: var(--texte);
   -webkit-text-fill-color: var(--texte);
@@ -220,7 +236,7 @@ body:not(.admin-mode) .aide { display: none; }
 .form-rapide input[type="text"] { flex: 1; min-width: 100px; }
 .form-rapide select { flex: 0 1 auto; max-width: 150px; }
 .form-rapide select[hidden] { display: none; }
-.form-rapide button { padding: 0.3rem 0.75rem; }
+.form-rapide button { padding: 0.4rem 0.8rem; }
 .boutons-barre {
   display: flex;
   flex-wrap: wrap;
@@ -589,11 +605,11 @@ h3.clic:hover { filter: brightness(1.15); }
 .champ select,
 .champ textarea {
   width: 100%;
-  padding: 0.5rem 0.65rem;
+  padding: 0.55rem 0.7rem;
   border: 1px solid var(--bordure);
   border-radius: 8px;
   font: inherit;
-  font-size: 0.93rem;
+  font-size: 1rem;
   background: #0d1319;
   color: var(--texte);
   -webkit-text-fill-color: var(--texte);
@@ -719,8 +735,8 @@ main > .panneau { margin-bottom: 16px; }
 .table-evenements tr:hover td { background: #161e27; }
 .table-evenements td.actions { white-space: nowrap; }
 .table-evenements td.actions button {
-  padding: 0.25rem 0.6rem;
-  font-size: 0.8rem;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
 }
 .message {
   padding: 0.7rem 1rem;
@@ -1063,7 +1079,7 @@ body.verrouille header.site .infos-connexion { display: none; }
   .nav-actions { gap: 0.05rem; }
   .nav-liens a,
   .nav-actions .btn,
-  .nav-actions button { padding: 0.32rem 0.45rem; font-size: 0.78rem; }
+  .nav-actions button { padding: 0.5rem 0.7rem; font-size: 0.88rem; }
 
   /* Barre d'ajout rapide : champs répartis sur plusieurs lignes */
   .barre-ajout { padding: 0.45rem 0.5rem; }
@@ -1085,7 +1101,7 @@ body.verrouille header.site .infos-connexion { display: none; }
   .table-evenements th,
   .table-evenements td { padding: 0.4rem 0.45rem; }
   .table-evenements td.actions button,
-  .table-evenements td.ligne-actions button { padding: 0.3rem 0.55rem; font-size: 0.8rem; }
+  .table-evenements td.ligne-actions button { padding: 0.5rem 0.8rem; font-size: 0.9rem; }
   .op-table-scroll .table-evenements th,
   .op-table-scroll .table-evenements td { padding: 0.35rem 0.45rem; }
 
@@ -1198,3 +1214,8 @@ th[data-tri]:hover, th[data-tri-compte]:hover { color: #49FFA5; }
 .table-comptes th:nth-child(3) { width: 14%; }
 .table-comptes th:nth-child(4) { width: 15%; }
 .table-comptes th:nth-child(5) { width: 15%; }
+
+/* ---------- Accessibilité : réduire les animations si demandé ---------- */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
