@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T18:01:58.127Z",
+  "dateMaj": "2026-12-28T18:12:40.659Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -812,8 +812,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 37,
       "pru": 129.37,
-      "cours": 169.2,
-      "dateCours": "2026-12-25"
+      "cours": 169.6,
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxx5ppyq69pyab",
@@ -824,8 +824,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 8,
       "pru": 575.92,
-      "cours": 717.21,
-      "dateCours": "2026-12-25"
+      "cours": 719.02,
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxx5u98eylebls",
@@ -837,7 +837,7 @@ window.FINANCES = {
       "quantite": 136.5075,
       "pru": 110.2,
       "cours": 122.67,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxx679yl2jv4r6",
@@ -849,7 +849,7 @@ window.FINANCES = {
       "quantite": 13.829,
       "pru": 219.13,
       "cours": 231.38,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxx68kmixoqzdi",
@@ -861,7 +861,7 @@ window.FINANCES = {
       "quantite": 9.631,
       "pru": 232.76,
       "cours": 264.99,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxcqyb6nlu4w6",
@@ -873,7 +873,7 @@ window.FINANCES = {
       "quantite": 19.196,
       "pru": 224.79,
       "cours": 136.5,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxcsa6f6zse9s",
@@ -897,7 +897,7 @@ window.FINANCES = {
       "quantite": 17.47,
       "pru": 144.55,
       "cours": 108.55,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxcy3qfekpyso",
@@ -909,7 +909,7 @@ window.FINANCES = {
       "quantite": 1.271,
       "pru": 1192.41,
       "cours": 1449.65,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxcz3h9c0k692",
@@ -921,7 +921,7 @@ window.FINANCES = {
       "quantite": 5.113,
       "pru": 329.28,
       "cours": 370.12,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxd07ziwvohns",
@@ -933,7 +933,7 @@ window.FINANCES = {
       "quantite": 10.543,
       "pru": 207.59,
       "cours": 177.21,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxd1e2gonpsh6",
@@ -945,7 +945,7 @@ window.FINANCES = {
       "quantite": 51.855,
       "pru": 29.22,
       "cours": 34.46,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxd2d92xl78jt",
@@ -957,7 +957,7 @@ window.FINANCES = {
       "quantite": 6.573,
       "pru": 179.29,
       "cours": 193.33,
-      "dateCours": "2026-12-24"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxd42bpuqzvg9",
@@ -969,7 +969,7 @@ window.FINANCES = {
       "quantite": 8.11,
       "pru": 91.96,
       "cours": 120.03,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxd4vxw1d76v1",
@@ -981,7 +981,7 @@ window.FINANCES = {
       "quantite": 9.854,
       "pru": 75.68,
       "cours": 93.17,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxd5mb1jtgzsv",
@@ -993,7 +993,7 @@ window.FINANCES = {
       "quantite": 9.053,
       "pru": 92.98,
       "cours": 88.83,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxd6jvysaxjv2",
@@ -1005,7 +1005,7 @@ window.FINANCES = {
       "quantite": 0.111,
       "pru": 3706.33,
       "cours": 4385.21,
-      "dateCours": "2026-12-25"
+      "dateCours": "2026-12-28"
     },
     {
       "id": "fmxxehrl7kvicpx",
@@ -1016,8 +1016,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 0.0788,
       "pru": 76670.17,
-      "cours": 46086,
-      "dateCours": "2026-12-25",
+      "cours": 45458,
+      "dateCours": "2026-12-28",
       "achats": [
         {
           "date": "2026-12-23",
@@ -1036,8 +1036,8 @@ window.FINANCES = {
       "versement": 54,
       "quantite": 51.8414,
       "pru": 135.18,
-      "cours": 162.93,
-      "dateCours": "2027-01-10",
+      "cours": 165.84,
+      "dateCours": "2026-12-28",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1055,8 +1055,8 @@ window.FINANCES = {
       "versement": 6,
       "quantite": 10.2457,
       "pru": 45.3,
-      "cours": 91.27,
-      "dateCours": "2027-01-10",
+      "cours": 92.51,
+      "dateCours": "2026-12-28",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1074,8 +1074,8 @@ window.FINANCES = {
       "versement": 22.5,
       "quantite": 32.2735,
       "pru": 102.05,
-      "cours": 110.57,
-      "dateCours": "2027-01-10",
+      "cours": 111.67,
+      "dateCours": "2026-12-28",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1093,8 +1093,8 @@ window.FINANCES = {
       "versement": 15,
       "quantite": 19.3569,
       "pru": 108.07,
-      "cours": 118.18,
-      "dateCours": "2027-01-10",
+      "cours": 122.45,
+      "dateCours": "2026-12-28",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1112,8 +1112,8 @@ window.FINANCES = {
       "versement": 22.5,
       "quantite": 5.5956,
       "pru": 626.04,
-      "cours": 632.46,
-      "dateCours": "2027-01-10",
+      "cours": 653.71,
+      "dateCours": "2026-12-28",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1131,8 +1131,8 @@ window.FINANCES = {
       "versement": 15,
       "quantite": 21.1682,
       "pru": 107.01,
-      "cours": 108.53,
-      "dateCours": "2027-01-10",
+      "cours": 108.84,
+      "dateCours": "2026-12-28",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1556,6 +1556,11 @@ window.FINANCES = {
     {
       "date": "2026-12-25",
       "valeur": 80760.63,
+      "source": "robot"
+    },
+    {
+      "date": "2026-12-28",
+      "valeur": 80751.75,
       "source": "robot"
     }
   ],
