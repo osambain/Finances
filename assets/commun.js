@@ -600,7 +600,7 @@
       "Création du jeton (une seule fois) :\n" +
       "1. github.com/settings/personal-access-tokens/new\n" +
       "2. Repository access : Only select repositories \u2192 " + REPO + "\n" +
-      "3. Permissions : Contents \u2192 Read and write\n" +
+      "3. Permissions : Contents et Actions \u2192 Read and write\n" +
       "4. Generate \u2192 copier le jeton");
     if (saisie == null) return null;
     token = saisie.trim();

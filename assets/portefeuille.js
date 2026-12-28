@@ -560,5 +560,76 @@
     if (elDate && !elDate.value && window.financesAujourdhui) elDate.value = window.financesAujourdhui();
     rendreReleves();
   };
+  // ----- MAJ manuelle des valeurs (cours) : déclenche le robot des cours -----
+  (function installerMajValeurs() {
+    var bouton = document.getElementById("btn-maj-valeurs");
+    var info = document.getElementById("info-maj-valeurs");
+    if (!bouton) return;
+    var enCours = false;
+    function dire(t) { if (info) info.textContent = t; }
+    function jeton() {
+      try { return localStorage.getItem("finances-token") || ""; } catch (e) { return ""; }
+    }
+    bouton.addEventListener("click", function () {
+      if (enCours) return;
+      var token = jeton();
+      if (!token) {
+        var saisie = prompt("Mise \u00e0 jour des valeurs\n\n" +
+          "Collez votre jeton d'acc\u00e8s personnel (github_pat_...).\n" +
+          "Il doit autoriser : Contents ET Actions, Read and write.\n" +
+          "Il sera stock\u00e9 uniquement sur cet appareil.\n\n" +
+          "Cr\u00e9ation / modification : github.com/settings/personal-access-tokens");
+        if (!saisie) return;
+        token = saisie.trim();
+        try { localStorage.setItem("finances-token", token); } catch (e) {}
+      }
+      enCours = true;
+      bouton.disabled = true;
+      dire("Lancement de la mise \u00e0 jour\u2026");
+      var dateAvant = (window.FINANCES && window.FINANCES.dateMaj) || "";
+      fetch("https://api.github.com/repos/osambain/Finances/actions/workflows/cours.yml/dispatches", {
+        method: "POST",
+        headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: "main" })
+      }).then(function (r) {
+        if (r.status === 204) return null;
+        return r.json().then(function (j) { throw new Error((j && j.message) || ("HTTP " + r.status)); });
+      }).then(function () {
+        dire("Mise \u00e0 jour lanc\u00e9e \u2014 le robot interroge les march\u00e9s puis publie (2 \u00e0 5 min). L'\u00e9cran se rafra\u00eenchira tout seul.");
+        var sondes = 0;
+        var tempo = setInterval(function () {
+          sondes++;
+          fetch("assets/data.js?maj=" + Date.now(), { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.text() : null; })
+            .then(function (t) {
+              if (!t) return;
+              var m = t.match(/"dateMaj":\s*"([^"]+)"/);
+              if (m && m[1] && m[1] !== dateAvant) {
+                clearInterval(tempo);
+                dire("Nouvelles valeurs re\u00e7ues \u2014 rafra\u00eenchissement\u2026");
+                window.location.reload();
+              } else if (sondes >= 25) { // ~8 min : le robot n'a rien changé
+                clearInterval(tempo);
+                enCours = false;
+                bouton.disabled = false;
+                dire("Termin\u00e9 \u2014 les cours \u00e9taient d\u00e9j\u00e0 \u00e0 jour (aucun changement publi\u00e9).");
+              } else {
+                dire("Mise \u00e0 jour en cours\u2026 (" + Math.round(sondes * 20 / 60) + " min)");
+              }
+            }).catch(function () { /* r\u00e9seau : on r\u00e9essaie \u00e0 la prochaine sonde */ });
+        }, 20000);
+      }).catch(function (err) {
+        enCours = false;
+        bouton.disabled = false;
+        var m = String((err && err.message) || err);
+        if (/Not Found|not accessible|Forbidden|403|404/i.test(m)) {
+          dire("Le jeton n'a pas la permission Actions. Sur github.com : Settings \u2192 Developer settings \u2192 Personal access tokens \u2192 votre jeton \u2192 Permissions \u2192 Actions : Read and write, puis r\u00e9essayez.");
+        } else {
+          dire("Mise \u00e0 jour impossible : " + m);
+        }
+      });
+    });
+  })();
+
   if (window.financesAdminOk && window.financesAdminOk()) window.demarrerApresConnexion();
 })();
