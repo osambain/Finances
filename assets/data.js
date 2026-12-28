@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T08:43:18.502Z",
+  "dateMaj": "2026-12-28T08:44:54.573Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1180,8 +1180,10 @@ window.FINANCES = {
       "montant": 32.8,
       "periodicite": "mensuel",
       "jour": 5,
+      "jourSemaine": "",
       "debut": "2027-01",
-      "categorie": "",
+      "dateFin": "",
+      "categorie": "Assurance",
       "compte": "fmy0lus9pnofdqt",
       "compteCible": ""
     },
@@ -1192,8 +1194,10 @@ window.FINANCES = {
       "montant": 32.8,
       "periodicite": "mensuel",
       "jour": 5,
+      "jourSemaine": "",
       "debut": "2027-01",
-      "categorie": "",
+      "dateFin": "",
+      "categorie": "Assurance",
       "compte": "fmy0lus9pnofdqt",
       "compteCible": ""
     },
@@ -1204,8 +1208,10 @@ window.FINANCES = {
       "montant": 737.82,
       "periodicite": "mensuel",
       "jour": 5,
+      "jourSemaine": "",
       "debut": "2027-01",
-      "categorie": "",
+      "dateFin": "",
+      "categorie": "Logement",
       "compte": "fmy0lus9pnofdqt",
       "compteCible": ""
     },
@@ -1216,8 +1222,10 @@ window.FINANCES = {
       "montant": 150,
       "periodicite": "mensuel",
       "jour": 5,
+      "jourSemaine": "",
       "debut": "2027-01",
-      "categorie": "",
+      "dateFin": "",
+      "categorie": "Épargne",
       "compte": "fmy0m54i639zzgu",
       "compteCible": ""
     },
@@ -1228,8 +1236,10 @@ window.FINANCES = {
       "montant": 14.99,
       "periodicite": "mensuel",
       "jour": 5,
+      "jourSemaine": "",
       "debut": "2027-01",
-      "categorie": "",
+      "dateFin": "",
+      "categorie": "Abonnements",
       "compte": "fmy0lw34z30qdyg",
       "compteCible": ""
     },
