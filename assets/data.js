@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-27T18:41:39.898Z",
+  "dateMaj": "2026-12-28T08:09:43.248Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -26,7 +26,7 @@ window.FINANCES = {
       "nom": "Compte Commun",
       "type": "courant",
       "banque": "Hello Bank",
-      "soldeInitial": 22.13,
+      "soldeInitial": 22.31,
       "taux": 0
     },
     {
@@ -267,7 +267,8 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "SFR",
       "montant": 10.67,
-      "compteCible": ""
+      "compteCible": "",
+      "pointe": true
     },
     {
       "id": "ec-fmy0ozyqehr6cyl-202701",
@@ -306,7 +307,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "",
       "libelle": "Récurrent — Mobile",
-      "montant": 5.69,
+      "montant": 7.17,
       "compteCible": ""
     },
     {
@@ -316,7 +317,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "Abonnements",
       "libelle": "Récurrent — Mobile",
-      "montant": 8.69,
+      "montant": 10.67,
       "compteCible": ""
     },
     {
@@ -412,13 +413,18 @@ window.FINANCES = {
     },
     {
       "id": "ec-fmy1lmdr02obd35-202701",
-      "date": "2027-01-01",
+      "date": "2026-12-28",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
       "categorie": "",
       "libelle": "Virement programmé — Compte Commun",
       "montant": 1300,
-      "compteCible": "fmxx5kvxjhiffy1"
+      "par": "Marie",
+      "compteCible": "fmxx5kvxjhiffy1",
+      "dateDst": "",
+      "pointe": false,
+      "pointeSrc": true,
+      "pointeDst": false
     },
     {
       "id": "fmy1lq97un6nhfs",
@@ -549,18 +555,14 @@ window.FINANCES = {
     },
     {
       "id": "fmy1q5pfq5km29l",
-      "date": "2026-12-30",
+      "date": "2027-01-29",
       "compte": "fmxx5ambw71oqd2",
       "type": "virement",
       "categorie": "",
       "libelle": "BTC",
-      "montant": 20,
-      "par": "Sambain",
+      "montant": 22.83,
       "compteCible": "fmy0pfg4yv5ruuv",
-      "dateDst": "",
-      "pointe": false,
-      "pointeSrc": false,
-      "pointeDst": false
+      "pointe": true
     },
     {
       "id": "fmy1q6f8uoffysy",
@@ -706,10 +708,8 @@ window.FINANCES = {
       "type": "virement",
       "categorie": "",
       "libelle": "Virement programmé — Btc",
-      "montant": 22.83,
-      "par": "Sambain",
-      "compteCible": "fmy0pfg4yv5ruuv",
-      "pointe": true
+      "montant": 20,
+      "compteCible": "fmy0pfg4yv5ruuv"
     },
     {
       "id": "fmy5rg6k07pl3b6",
@@ -733,6 +733,19 @@ window.FINANCES = {
       "montant": 69.25,
       "par": "Sambain",
       "compteCible": ""
+    },
+    {
+      "id": "fmy6zx3p3f1jipt",
+      "date": "2026-12-28",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "depense",
+      "categorie": "",
+      "libelle": "Lego",
+      "montant": 69.99,
+      "par": "Marie",
+      "compteCible": "",
+      "dateDst": "",
+      "pointe": true
     }
   ],
   "valeurs": [],
