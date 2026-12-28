@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T17:13:30.620Z",
+  "dateMaj": "2026-12-28T18:01:58.127Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -420,13 +420,16 @@ window.FINANCES = {
     },
     {
       "id": "fmy1lqk78mr90h5",
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "compte": "fmxx5kvxjhiffy1",
       "type": "depense",
       "categorie": "Abonnements",
       "libelle": "Free",
       "montant": 2,
-      "compteCible": ""
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "maj": "2026-12-28T17:59:46.350Z"
     },
     {
       "id": "fmy1m1a07gywrkd",
