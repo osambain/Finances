@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T13:33:09.327Z",
+  "dateMaj": "2026-12-28T17:09:31.753Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -267,8 +267,7 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "SFR",
       "montant": 10.67,
-      "compteCible": "",
-      "pointe": true
+      "compteCible": ""
     },
     {
       "id": "ec-fmy0ozyqehr6cyl-202701",
@@ -292,18 +291,13 @@ window.FINANCES = {
     },
     {
       "id": "ec-fmy0par0ae7kvv7-202701",
-      "date": "2026-12-28",
+      "date": "2027-01-10",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
       "categorie": "",
       "libelle": "Virement programmé — Livret A",
       "montant": 50,
-      "par": "Marie",
-      "compteCible": "fmy0ofuwsjp1tqf",
-      "dateDst": "",
-      "pointe": false,
-      "pointeSrc": true,
-      "pointeDst": false
+      "compteCible": "fmy0ofuwsjp1tqf"
     },
     {
       "id": "ec-fmy0p87otl30n4u-202701",
@@ -312,7 +306,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "",
       "libelle": "Récurrent — Mobile",
-      "montant": 7.17,
+      "montant": 5.69,
       "compteCible": ""
     },
     {
@@ -322,7 +316,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "Abonnements",
       "libelle": "Récurrent — Mobile",
-      "montant": 10.67,
+      "montant": 8.69,
       "compteCible": ""
     },
     {
@@ -341,10 +335,12 @@ window.FINANCES = {
       "date": "2027-01-05",
       "compte": "fmxx5kvxjhiffy1",
       "type": "depense",
-      "categorie": "Autre",
+      "categorie": "Enfant",
       "libelle": "Récurrent — Mathilde",
       "montant": 310,
-      "compteCible": ""
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": ""
     },
     {
       "id": "ec-fmy1hdwnn03564y-202701",
@@ -387,16 +383,6 @@ window.FINANCES = {
       "compteCible": ""
     },
     {
-      "id": "ec-fmy1hbjdlzjo8tg-202701",
-      "date": "2027-01-17",
-      "compte": "fmxx5kvxjhiffy1",
-      "type": "depense",
-      "categorie": "Abonnements",
-      "libelle": "Récurrent — Nexecur",
-      "montant": 51.83,
-      "compteCible": ""
-    },
-    {
       "id": "ec-fmy1ha8wjf2dlid-202701",
       "date": "2027-01-30",
       "compte": "fmxx5kvxjhiffy1",
@@ -408,18 +394,18 @@ window.FINANCES = {
     },
     {
       "id": "ec-fmy1lmdr02obd35-202701",
-      "date": "2026-12-28",
+      "date": "2026-12-27",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
       "categorie": "",
       "libelle": "Virement programmé — Compte Commun",
       "montant": 1300,
-      "par": "Marie",
+      "par": "Sambain",
       "compteCible": "fmxx5kvxjhiffy1",
       "dateDst": "",
-      "pointe": true,
       "pointeSrc": true,
-      "pointeDst": true
+      "pointeDst": true,
+      "pointe": true
     },
     {
       "id": "fmy1lq97un6nhfs",
@@ -440,8 +426,7 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "Free",
       "montant": 2,
-      "compteCible": "",
-      "pointe": false
+      "compteCible": ""
     },
     {
       "id": "fmy1m1a07gywrkd",
@@ -558,7 +543,7 @@ window.FINANCES = {
       "libelle": "BTC",
       "montant": 22.83,
       "compteCible": "fmy0pfg4yv5ruuv",
-      "pointe": true
+      "pointe": false
     },
     {
       "id": "fmy1q6f8uoffysy",
@@ -572,15 +557,13 @@ window.FINANCES = {
     },
     {
       "id": "fmy1qazjr1y1ods",
-      "date": "2026-12-28",
+      "date": "2027-01-09",
       "compte": "fmy0lw34z30qdyg",
-      "type": "depense",
+      "type": "virement",
       "categorie": "",
       "libelle": "Janvier",
-      "montant": 61,
-      "par": "Marie",
-      "compteCible": "",
-      "dateDst": ""
+      "montant": 1100,
+      "compteCible": "fmxx5kvxjhiffy1"
     },
     {
       "id": "fmy1qbm2l82i70c",
@@ -763,10 +746,10 @@ window.FINANCES = {
       "date": "2026-12-28",
       "compte": "fmxx5kvxjhiffy1",
       "type": "depense",
-      "categorie": "",
+      "categorie": "Enfant",
       "libelle": "Thibault",
       "montant": 61,
-      "par": "Marie",
+      "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
       "pointe": true
@@ -1324,8 +1307,10 @@ window.FINANCES = {
       "montant": 5.69,
       "periodicite": "mensuel",
       "jour": 13,
+      "jourSemaine": "",
       "debut": "2027-01",
-      "categorie": "",
+      "dateFin": "",
+      "categorie": "Abonnements",
       "compte": "fmy0p23e2vw6sa1",
       "compteCible": ""
     },
@@ -1583,6 +1568,7 @@ window.FINANCES = {
     "fmy701jitdh1xgt",
     "ec-fmy1hff50pohb1f-202701",
     "fmy76ltfsbnao22",
-    "fmy76m7bt0zakb6"
+    "fmy76m7bt0zakb6",
+    "ec-fmy1hbjdlzjo8tg-202701"
   ]
 };
