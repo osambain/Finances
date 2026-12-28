@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T08:22:22.613Z",
+  "dateMaj": "2026-12-28T08:25:41.662Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -301,9 +301,9 @@ window.FINANCES = {
       "par": "Marie",
       "compteCible": "fmy0ofuwsjp1tqf",
       "dateDst": "",
+      "pointe": false,
       "pointeSrc": true,
-      "pointeDst": false,
-      "pointe": false
+      "pointeDst": false
     },
     {
       "id": "ec-fmy0p87otl30n4u-202701",
