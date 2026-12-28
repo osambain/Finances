@@ -1243,3 +1243,17 @@ th[data-tri]:hover, th[data-tri-compte]:hover { color: #49FFA5; }
 
 /* Astuce de défilement : masquée sur grand écran */
 .aide-scroll { display: none; }
+
+/* Suggestions de catégorie (échéancier) : puces cliquables sous le champ */
+.suggestions-categorie { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.45rem; }
+.suggestions-categorie[hidden] { display: none; }
+.puce-categorie {
+  padding: 0.32rem 0.7rem;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--bordure);
+  background: #161e27;
+  color: var(--texte);
+  cursor: pointer;
+}
+.puce-categorie:hover { border-color: var(--vert); color: var(--vert); }
