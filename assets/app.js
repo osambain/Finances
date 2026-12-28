@@ -56,7 +56,7 @@
 
   // Évolution du solde du compte courant commun, jour par jour, sur 2 mois
   // glissants : trait plein jusqu'à aujourd'hui (mouvements à date),
-  // pointillés ensuite (opérations déjà saisies pour la suite du mois).
+  // pointillés ensuite (opérations déjà saisies pour le mois à venir).
   function graphiqueMoisCourant() {
     var el = document.getElementById("graphique-mois-courant");
     if (!el) return;
@@ -65,8 +65,8 @@
     var an = auj.getFullYear(), mois = auj.getMonth() + 1;
     var aujJour = auj.getDate();
     var nbJoursMois = new Date(an, mois, 0).getDate();
-    // fenêtre glissante de 2 mois : du même jour il y a 2 mois à la fin du mois courant
-    var debut = new Date(an, mois - 3, aujJour); // même jour, il y a 2 mois
+    // fenêtre centrée sur aujourd'hui : 1 mois avant, 1 mois après
+    var debut = new Date(an, mois - 2, aujJour); // même jour le mois dernier
     var debutISO = debut.getFullYear() + "-" + pad(debut.getMonth() + 1) + "-" + pad(debut.getDate());
     // seul le compte courant commun est suivi ici
     var typesCourant = {};
@@ -94,10 +94,10 @@
       var e = effetCourant(m);
       if (e != null) base += e;
     });
-    // un point par jour, du début de la fenêtre à la fin du mois courant
+    // un point par jour, du mois dernier au mois prochain
     var jours = [], moisDesJours = [], deltas = [], indexJour = {};
     var cur = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate());
-    var dernier = new Date(an, mois - 1, nbJoursMois);
+    var dernier = new Date(an, mois, aujJour); // même jour le mois prochain
     while (cur <= dernier) {
       var iso = cur.getFullYear() + "-" + pad(cur.getMonth() + 1) + "-" + pad(cur.getDate());
       indexJour[iso] = jours.length;
@@ -141,7 +141,7 @@
       balises.push('<text x="' + (mg - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + (vv / 1000).toFixed(1).replace(".", ",") + ' k\u20ac</text>');
     }
     // aire remplie + courbe : trait plein jusqu'à aujourd'hui (mouvements à
-    // date), pointillés ensuite (opérations déjà saisies pour la suite du mois)
+    // date), pointillés ensuite (opérations déjà saisies pour le mois à venir)
     var chemin = "";
     for (var i = 0; i <= idxAuj; i++) chemin += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(valeurs[i]).toFixed(1) + " ";
     var aire = chemin + "L" + x(idxAuj).toFixed(1) + " " + y(vmin).toFixed(1) + " L" + x(0).toFixed(1) + " " + y(vmin).toFixed(1) + " Z";
@@ -165,11 +165,11 @@
       }
     }
     el.innerHTML =
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution du compte commun sur les 2 derniers mois">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution du compte commun : 1 mois avant et 1 mois apr\u00e8s aujourd\u2019hui">' +
       balises.join("") + '</svg>' +
       '<div class="legende-courbes"><span class="trait" style="background:#49FFA5"></span> Compte commun \u00b7 aujourd\u2019hui ' + fEuro(valeurs[idxAuj]) +
-      (idxAuj < nb - 1 ? '<span class="trait" style="background:repeating-linear-gradient(90deg,#49FFA5 0 5px,transparent 5px 9px)"></span> Fin de mois pr\u00e9vue ' + fEuro(valeurs[nb - 1]) : '') + '</div>' +
-      '<p class="aide" style="margin-top:4px">Compte commun, 2 mois glissants \u00b7 trait plein : mouvements \u00e0 date \u00b7 pointill\u00e9s : op\u00e9rations d\u00e9j\u00e0 saisies pour la suite du mois \u00b7 un point par jour.</p>';
+      (idxAuj < nb - 1 ? '<span class="trait" style="background:repeating-linear-gradient(90deg,#49FFA5 0 5px,transparent 5px 9px)"></span> Pr\u00e9vision dans 1 mois ' + fEuro(valeurs[nb - 1]) : '') + '</div>' +
+      '<p class="aide" style="margin-top:4px">Compte commun, centré sur aujourd\u2019hui (1 mois avant, 1 mois apr\u00e8s) \u00b7 trait plein : mouvements \u00e0 date \u00b7 pointill\u00e9s : op\u00e9rations d\u00e9j\u00e0 saisies pour le mois \u00e0 venir \u00b7 un point par jour.</p>';
   }
 
   var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
