@@ -54,7 +54,9 @@
     return res;
   }
 
-  // Évolution du solde total des comptes courants, jour par jour, sur le mois en cours.
+  // Évolution du solde du compte courant commun, jour par jour, sur 2 mois
+  // glissants : trait plein jusqu'à aujourd'hui (mouvements à date),
+  // pointillés ensuite (opérations déjà saisies pour la suite du mois).
   function graphiqueMoisCourant() {
     var el = document.getElementById("graphique-mois-courant");
     if (!el) return;
@@ -63,10 +65,17 @@
     var an = auj.getFullYear(), mois = auj.getMonth() + 1;
     var aujJour = auj.getDate();
     var nbJoursMois = new Date(an, mois, 0).getDate();
-    var debutISO = an + "-" + pad(mois) + "-01";
+    // fenêtre glissante de 2 mois : du même jour il y a 2 mois à la fin du mois courant
+    var debut = new Date(an, mois - 3, aujJour); // même jour, il y a 2 mois
+    var debutISO = debut.getFullYear() + "-" + pad(debut.getMonth() + 1) + "-" + pad(debut.getDate());
+    // seul le compte courant commun est suivi ici
     var typesCourant = {};
-    comptes().forEach(function (c) { if ((c.type || "courant") === "courant") typesCourant[c.id] = true; });
-    // effet d'une opération sur le TOTAL des comptes courants (null : sans effet)
+    var trouve = false;
+    comptes().forEach(function (c) {
+      if ((c.type || "courant") === "courant" && String(c.nom || "").toLowerCase().indexOf("commun") !== -1) { typesCourant[c.id] = true; trouve = true; }
+    });
+    if (!trouve) comptes().forEach(function (c) { if ((c.type || "courant") === "courant") typesCourant[c.id] = true; });
+    // effet d'une opération sur le compte suivi (null : sans effet)
     function effetCourant(m) {
       var e = 0, touche = false;
       if (m.type === "depense") { if (typesCourant[m.compte]) { e -= Number(m.montant || 0); touche = true; } }
@@ -77,7 +86,7 @@
       }
       return touche ? e : null;
     }
-    // point de départ : soldes initiaux + toutes les opérations antérieures au mois
+    // point de départ : soldes initiaux + toutes les opérations antérieures à la fenêtre
     var base = 0;
     comptes().forEach(function (c) { if (typesCourant[c.id]) base += Number(c.soldeInitial || 0); });
     mouvements().forEach(function (m) {
@@ -85,28 +94,35 @@
       var e = effetCourant(m);
       if (e != null) base += e;
     });
-    // variation par jour du mois
-    var deltas = [];
-    for (var j = 1; j <= nbJoursMois; j++) deltas.push(0);
+    // un point par jour, du début de la fenêtre à la fin du mois courant
+    var jours = [], moisDesJours = [], deltas = [], indexJour = {};
+    var cur = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate());
+    var dernier = new Date(an, mois - 1, nbJoursMois);
+    while (cur <= dernier) {
+      var iso = cur.getFullYear() + "-" + pad(cur.getMonth() + 1) + "-" + pad(cur.getDate());
+      indexJour[iso] = jours.length;
+      jours.push(cur.getDate());
+      moisDesJours.push(cur.getMonth() + 1);
+      deltas.push(0);
+      cur.setDate(cur.getDate() + 1);
+    }
     mouvements().forEach(function (m) {
-      var p = String(m.date || "").split("-");
-      if (p.length !== 3) return;
-      if (Number(p[0]) !== an || Number(p[1]) !== mois) return;
+      var i = indexJour[String(m.date || "")];
+      if (i == null) return;
       var e = effetCourant(m);
       if (e == null) return;
-      deltas[Number(p[2]) - 1] += e;
+      deltas[i] += e;
     });
-    // points du 1er au dernier jour du mois : mouvements à date jusqu'à
-    // aujourd'hui (trait plein), puis opérations déjà saisies pour la suite
-    // du mois (pointillés)
-    var jours = [], valeurs = [];
+    var idxAuj = indexJour[an + "-" + pad(mois) + "-" + pad(aujJour)];
+    if (idxAuj == null) idxAuj = jours.length - 1;
+    // valeurs jour par jour
+    var valeurs = [];
     var v = base;
-    for (var j2 = 1; j2 <= nbJoursMois; j2++) {
-      v = Math.round((v + deltas[j2 - 1]) * 100) / 100;
-      jours.push(j2);
+    for (var j2 = 0; j2 < jours.length; j2++) {
+      v = Math.round((v + deltas[j2]) * 100) / 100;
       valeurs.push(v);
     }
-    if (!jours.length) { el.innerHTML = ""; return; }
+    if (!valeurs.length) { el.innerHTML = ""; return; }
     // échelle
     var vmin = Math.min.apply(null, valeurs), vmax = Math.max.apply(null, valeurs);
     var span = Math.max(vmax - vmin, Math.abs(vmax) * 0.06, 1);
@@ -115,7 +131,6 @@
     var W = 660, H = 260, mg = 64, md = 16, mh = 16, mb = 28;
     var lg = W - mg - md, ht = H - mh - mb;
     var nb = jours.length;
-    var idxAuj = Math.min(aujJour, nbJoursMois) - 1; // dernier point « à date »
     function x(i) { return mg + (nb > 1 ? (lg * i) / (nb - 1) : lg / 2); }
     function y(v2) { return mh + ht - (ht * (v2 - vmin)) / (vmax - vmin); }
     var balises = [];
@@ -137,22 +152,24 @@
       for (var iF = idxAuj + 1; iF < nb; iF++) cheminFutur += "L" + x(iF).toFixed(1) + " " + y(valeurs[iF]).toFixed(1) + " ";
       balises.push('<path d="' + cheminFutur + '" fill="none" stroke="#49FFA5" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>');
     }
-    // étiquettes de jours + point du jour
+    // étiquettes de jours (mois indiqué au 1er de chaque mois et au début) + point du jour
     var pas = Math.max(1, Math.ceil(nb / 10));
     for (var i2 = 0; i2 < nb; i2++) {
-      if (i2 % pas === 0 || i2 === nb - 1) {
-        balises.push('<text x="' + x(i2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + pad(jours[i2]) + '</text>');
+      if (i2 % pas === 0 || jours[i2] === 1 || i2 === idxAuj) {
+        var etq = pad(jours[i2]);
+        if (i2 === 0 || jours[i2] === 1) etq = jours[i2] + " " + MOIS_COURTS[moisDesJours[i2] - 1];
+        balises.push('<text x="' + x(i2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + etq + '</text>');
       }
       if (i2 === idxAuj) {
         balises.push('<circle cx="' + x(i2).toFixed(1) + '" cy="' + y(valeurs[i2]).toFixed(1) + '" r="3.4" fill="#05070a" stroke="#49FFA5" stroke-width="2"/>');
       }
     }
     el.innerHTML =
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution des comptes courants ce mois-ci">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution du compte commun sur les 2 derniers mois">' +
       balises.join("") + '</svg>' +
-      '<div class="legende-courbes"><span class="trait" style="background:#49FFA5"></span> Solde aujourd\u2019hui ' + fEuro(valeurs[idxAuj]) +
+      '<div class="legende-courbes"><span class="trait" style="background:#49FFA5"></span> Compte commun \u00b7 aujourd\u2019hui ' + fEuro(valeurs[idxAuj]) +
       (idxAuj < nb - 1 ? '<span class="trait" style="background:repeating-linear-gradient(90deg,#49FFA5 0 5px,transparent 5px 9px)"></span> Fin de mois pr\u00e9vue ' + fEuro(valeurs[nb - 1]) : '') + '</div>' +
-      '<p class="aide" style="margin-top:4px">Trait plein : mouvements \u00e0 date \u00b7 pointill\u00e9s : op\u00e9rations d\u00e9j\u00e0 saisies pour la suite du mois \u00b7 un point par jour.</p>';
+      '<p class="aide" style="margin-top:4px">Compte commun, 2 mois glissants \u00b7 trait plein : mouvements \u00e0 date \u00b7 pointill\u00e9s : op\u00e9rations d\u00e9j\u00e0 saisies pour la suite du mois \u00b7 un point par jour.</p>';
   }
 
   var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
