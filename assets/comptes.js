@@ -141,6 +141,12 @@
     viderFormulaire();
     rendreTable();
     if (window.financesToast) window.financesToast(remplace ? "Mouvement modifi\u00e9 \u2713" : "Mouvement enregistr\u00e9 \u2713");
+    // Saisie encha\u00een\u00e9e : le champ Libell\u00e9 est res\u00e9lectionn\u00e9 pour l\u2019op\u00e9ration suivante
+    var secOp = document.getElementById("section-operations");
+    if (secOp && !secOp.hidden) {
+      var libNext = document.getElementById("mv-libelle");
+      if (libNext && libNext.focus) { libNext.focus(); if (libNext.select) libNext.select(); }
+    }
   });
 
   document.getElementById("btn-annuler").addEventListener("click", viderFormulaire);
@@ -301,9 +307,9 @@
     return '<tr data-compte="' + esc(c.id) + '" style="cursor:pointer" title="Voir les opérations de ce compte">' +
       '<td>' + esc(c.nom) + '</td>' +
       '<td>' + esc(c.banque || "—") + '</td>' +
-      '<td style="text-align:right"><strong>' + fEuro(s) + '</strong></td>' +
-      '<td style="text-align:right;color:' + (fdm < 0 ? "#f87171" : "#97a6b6") + '" title="Solde à date + opérations non pointées jusqu\'à la fin du mois en cours">' + fEuro(fdm) + '</td>' +
-      '<td style="text-align:right;color:' + (prev < 0 ? "#f87171" : "#97a6b6") + '" title="Solde à date + toutes les opérations à pointer">' + fEuro(prev) + (np.nb ? ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : '') + '</td>' +
+      '<td class="num"><strong>' + fEuro(s) + '</strong></td>' +
+      '<td class="num" style="color:' + (fdm < 0 ? "#f87171" : "#97a6b6") + '" title="Solde à date + opérations non pointées jusqu\'à la fin du mois en cours">' + fEuro(fdm) + '</td>' +
+      '<td class="num" style="color:' + (prev < 0 ? "#f87171" : "#97a6b6") + '" title="Solde à date + toutes les opérations à pointer">' + fEuro(prev) + (np.nb ? ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : '') + '</td>' +
       '</tr>';
   }
 
@@ -470,11 +476,13 @@
         '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération côté ' + esc((compteParId(compteOuvert) || {}).nom || "") + '"' + (cotePointee(m, compteOuvert) ? ' checked' : '') + '></td>' +
         '<td style="' + stylePointe + '">' + fDateCourt(datePour(m, compteOuvert)) + '</td>' +
         '<td style="' + stylePointe + '">' + esc(m.libelle || "—") + direction + (sous ? '<br><span style="opacity:.6;font-size:.8rem">' + sous + '</span>' : "") + '</td>' +
-        '<td style="text-align:right;color:' + (e < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + window.financesFormaterMontant(e) + '</strong></td>' +
-        '<td style="text-align:right;color:' + (solde < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + fEuro(solde) + '</strong></td>' +
+        '<td class="num" style="color:' + (e < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + window.financesFormaterMontant(e) + '</strong></td>' +
+        '<td class="num" style="color:' + (solde < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + fEuro(solde) + '</strong></td>' +
         '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(m.id) + '">🗑</button></td>' +
         '</tr>';
     }).join("") || '<tr><td colspan="6" class="vide">' + (filtre.texte || filtre.type || filtre.pointe ? "Aucune opération ne correspond aux filtres." : "Aucune opération sur ce compte.") + '</td></tr>';
+    var compteur = document.getElementById("compteur-operations");
+    if (compteur) compteur.textContent = items.length + (items.length > 1 ? " op\u00e9rations affich\u00e9es" : " op\u00e9ration affich\u00e9e");
     majEntetes("data-tri", tri, { libelle: "Libellé", montant: "Montant", solde: "Solde après" });
   }
 

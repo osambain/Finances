@@ -1124,6 +1124,11 @@ body.verrouille header.site .infos-connexion { display: none; }
   .boutons-form button { flex: 1 1 auto; padding: 0.4rem 0.6rem; }
   .op-carte { padding: 0.85rem 0.8rem; }
 
+  /* Astuce de défilement des grands tableaux (mobile) */
+  .aide-scroll { display: block; }
+  /* Échéancier : la colonne Libellé reste visible pendant le défilement horizontal */
+  #table-echeances td:first-child { position: sticky; left: 0; background: #10161d; box-shadow: inset -1px 0 0 var(--bordure); }
+
   /* Évite tout débordement horizontal accidentel */
   .panneau, .mois-col { min-width: 0; }
 }
@@ -1219,3 +1224,22 @@ th[data-tri]:hover, th[data-tri-compte]:hover { color: #49FFA5; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Ergonomie (salve 2) ---------- */
+/* Barre de filtres des opérations : champs au thème sombre */
+.champ-filtre {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  background: #0d1319;
+  color: var(--texte);
+  -webkit-text-fill-color: var(--texte);
+  font-size: 1rem;
+}
+.compteur-filtre { font-size: 0.8rem; color: #8296aa; white-space: nowrap; }
+
+/* Montants : alignés à droite, chiffres alignés, jamais coupés sur 2 lignes */
+.table-evenements td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Astuce de défilement : masquée sur grand écran */
+.aide-scroll { display: none; }

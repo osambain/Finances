@@ -611,7 +611,7 @@
           '<td><strong>' + esc(e.libelle) + '</strong>' + infosLibelle + '</td>' +
           '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
           '<td style="font-size:.85rem">' + esc(x.compte) + '</td>' +
-          '<td style="text-align:right"><strong>' + fEuro(e.montant) + '</strong></td>' +
+          '<td class="num"><strong>' + fEuro(e.montant) + '</strong></td>' +
           '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#8296aa">le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span></td>' +
           '<td>terminée le ' + fDate(e.dateFin) + '</td>' +
           '<td><span class="statut" style="opacity:.7">Terminée</span>' + (faites[e.id] ? ' <button type="button" class="btn-secondaire" data-action="annuler-fait" data-id="' + esc(e.id) + '" title="Annuler la dernière validation : réactive l\'échéance (et retire le mouvement créé)">↺ Annuler</button>' : "") + '</td>' +
@@ -628,7 +628,7 @@
         '<td><strong>' + esc(e.libelle) + '</strong>' + infosLibelle + '</td>' +
         '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
         '<td style="font-size:.85rem">' + esc(x.compte) + '</td>' +
-        '<td style="text-align:right"><strong>' + fEuro(e.montant) + '</strong>' +
+        '<td class="num"><strong>' + fEuro(e.montant) + '</strong>' +
         (e.periodicite !== "mensuel" ? '<br><span style="font-size:.68rem;color:#8296aa">≈ ' + fEuro(Math.round(equivalentMensuel(e) * 100) / 100) + ' / mois</span>' : "") + '</td>' +
         '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#8296aa">le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span></td>' +
         '<td>' + quand + mentionFin + '</td>' +

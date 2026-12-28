@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Finances">
-  <link rel="stylesheet" href="assets/styles.css?v=12">
+  <link rel="stylesheet" href="assets/styles.css?v=13">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -114,18 +114,19 @@
         <button type="button" id="btn-tout-pointer" class="btn btn-secondaire" title="Pointer toutes les opérations non pointées de ce compte">✓ Tout pointer</button>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem">
-        <input type="search" id="filtre-recherche" placeholder="Filtrer (libellé, catégorie)…" style="flex:1;min-width:170px;padding:.45rem .6rem;border:1px solid #d1d5db;border-radius:8px">
-        <select id="filtre-type" style="padding:.45rem .5rem;border:1px solid #d1d5db;border-radius:8px">
+        <input type="search" id="filtre-recherche" placeholder="Filtrer (libellé, catégorie)…" class="champ-filtre" style="flex:1;min-width:170px">
+        <select id="filtre-type" class="champ-filtre">
           <option value="">Tous les types</option>
           <option value="depense">Dépenses</option>
           <option value="revenu">Revenus</option>
           <option value="virement">Virements</option>
         </select>
-        <select id="filtre-pointe" style="padding:.45rem .5rem;border:1px solid #d1d5db;border-radius:8px">
+        <select id="filtre-pointe" class="champ-filtre">
           <option value="">Pointées et non pointées</option>
           <option value="non">Non pointées</option>
           <option value="pointe">Pointées</option>
         </select>
+        <span class="compteur-filtre" id="compteur-operations" aria-live="polite"></span>
       </div>
       <div style="overflow-x:auto">
         <table class="table-evenements" id="table-operations">
@@ -171,6 +172,6 @@
   <script src="assets/commun.js?v=12"></script>
   <script src="assets/auto-publie.js?v=2"></script>
   <script src="assets/nav.js?v=12"></script>
-  <script src="assets/comptes.js?v=26"></script>
+  <script src="assets/comptes.js?v=27"></script>
 </body>
 </html>

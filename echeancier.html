@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Finances">
-  <link rel="stylesheet" href="assets/styles.css?v=12">
+  <link rel="stylesheet" href="assets/styles.css?v=13">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -146,6 +146,7 @@
         </select>
         <button type="button" id="btn-tout-fait" class="btn-primaire" title="Cocher Fait toutes les échéances d'un coup — et anticiper le cycle suivant (mois ou semaine d'avant) si déjà à jour">✓ Tout valider</button>
       </div>
+      <p class="aide aide-scroll">Sur mobile, faites glisser le tableau horizontalement — la colonne Libellé reste visible.</p>
       <div style="overflow-x:auto">
         <table class="table-evenements" id="table-echeances">
           <thead><tr><th data-tri="libelle">Libellé</th><th data-tri="type">Type</th><th data-tri="compte">Compte</th><th class="num" data-tri="montant">Montant</th><th data-tri="periodicite">Périodicité</th><th data-tri="prochaine">Prochaine échéance</th><th>Ce cycle</th><th></th></tr></thead>
@@ -163,6 +164,6 @@
   <script src="assets/commun.js?v=12"></script>
   <script src="assets/auto-publie.js?v=2"></script>
   <script src="assets/nav.js?v=12"></script>
-  <script src="assets/echeancier.js?v=12"></script>
+  <script src="assets/echeancier.js?v=13"></script>
 </body>
 </html>
