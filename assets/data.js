@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T11:17:29.054Z",
+  "dateMaj": "2026-12-28T13:33:09.327Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -783,6 +783,34 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "pointe": true
+    },
+    {
+      "id": "fmy772jermwhma8",
+      "date": "2026-12-28",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "",
+      "libelle": "Concert Mathilde annif",
+      "montant": 56,
+      "par": "Marie",
+      "compteCible": "",
+      "dateDst": "",
+      "pointe": true
+    },
+    {
+      "id": "fmy7bhgc49o9j98",
+      "date": "2026-12-28",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "virement",
+      "categorie": "",
+      "libelle": "Virement",
+      "montant": 50,
+      "par": "Marie",
+      "compteCible": "fmy0ofuwsjp1tqf",
+      "dateDst": "",
+      "pointeSrc": true,
+      "pointeDst": false,
+      "pointe": false
     }
   ],
   "valeurs": [],
