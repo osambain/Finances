@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T08:13:15.418Z",
+  "dateMaj": "2026-12-28T08:14:48.854Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -762,19 +762,8 @@ window.FINANCES = {
       "montant": 20,
       "par": "Marie",
       "compteCible": "",
-      "dateDst": ""
-    },
-    {
-      "id": "fmy701jitdh1xgt",
-      "date": "2026-12-28",
-      "compte": "fmy0p23e2vw6sa1",
-      "type": "depense",
-      "categorie": "",
-      "libelle": "Thibault",
-      "montant": 20,
-      "par": "Marie",
-      "compteCible": "",
-      "dateDst": ""
+      "dateDst": "",
+      "pointe": true
     }
   ],
   "valeurs": [],
@@ -1521,6 +1510,7 @@ window.FINANCES = {
     "fmy33xjj8toala0",
     "fmy1hauk3wedwh9",
     "ec-fmy1hauk3wedwh9-202701",
-    "ec-fmy1lii3yx2sbp1-202702"
+    "ec-fmy1lii3yx2sbp1-202702",
+    "fmy701jitdh1xgt"
   ]
 };
