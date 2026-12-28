@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T18:12:40.659Z",
+  "dateMaj": "2026-12-28T18:23:19.381Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -297,7 +297,11 @@ window.FINANCES = {
       "categorie": "",
       "libelle": "Virement programmé — Livret A",
       "montant": 50,
-      "compteCible": "fmy0ofuwsjp1tqf"
+      "compteCible": "fmy0ofuwsjp1tqf",
+      "pointeSrc": false,
+      "pointeDst": true,
+      "pointe": false,
+      "maj": "2026-12-28T18:22:59.033Z"
     },
     {
       "id": "ec-fmy0p87otl30n4u-202701",
@@ -797,8 +801,9 @@ window.FINANCES = {
       "compteCible": "fmy0ofuwsjp1tqf",
       "dateDst": "",
       "pointeSrc": true,
-      "pointeDst": false,
-      "pointe": false
+      "pointeDst": true,
+      "pointe": true,
+      "maj": "2026-12-28T18:22:59.378Z"
     }
   ],
   "valeurs": [],
