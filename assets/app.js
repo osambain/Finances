@@ -148,19 +148,19 @@
   var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   var MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
-  // Barres mensuelles : répartition des dépenses par catégorie sur les comptes
-  // courants (ou le compte choisi dans le filtre), 6 derniers mois.
+  // Camemberts : répartition des dépenses par catégorie — à gauche le mois
+  // choisi, à droite les 6 mois glissants jusqu’à ce mois. Les pourcentages
+  // sont affichés directement sur les parts (pas de valeurs).
   function graphiqueDepensesCategories() {
     var el = document.getElementById("graphique-depenses");
     if (!el) return;
     var sel = document.getElementById("filtre-compte-depenses");
     function pad(n) { return (n < 10 ? "0" : "") + n; }
     var auj = new Date();
-    // fin de la fenêtre : mois choisi dans le sélecteur (par défaut : mois en cours)
+    // mois choisi dans le sélecteur (par défaut : mois en cours)
     var finAn = auj.getFullYear(), finMois = auj.getMonth() + 1;
     var selMois = document.getElementById("filtre-mois-depenses");
     if (selMois) {
-      // remplir la liste une seule fois : 12 mois avant → 12 mois après
       if (!(selMois.options && selMois.options.length)) {
         var optsM = "", cleFin0 = finAn + "-" + pad(finMois);
         for (var k = -12; k <= 12; k++) {
@@ -179,7 +179,7 @@
     var moisListe = [];
     for (var i = 5; i >= 0; i--) {
       var dt = new Date(finAn, finMois - 1 - i, 1);
-      moisListe.push({ an: dt.getFullYear(), mois: dt.getMonth() + 1, cle: dt.getFullYear() + "-" + pad(dt.getMonth() + 1), label: MOIS_COURTS[dt.getMonth()] + (dt.getFullYear() !== finAn ? " " + String(dt.getFullYear()).slice(2) : "") });
+      moisListe.push({ cle: dt.getFullYear() + "-" + pad(dt.getMonth() + 1) });
     }
     // filtre : tous les comptes courants, ou un seul compte
     var compteChoisi = sel ? sel.value : "";
@@ -191,7 +191,7 @@
       comptes().forEach(function (c) { if (estCourant[c.id]) opts += '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>'; });
       sel.innerHTML = opts;
       sel.value = garde;
-      compteChoisi = sel.value || ""; // valeur réellement présente
+      compteChoisi = sel.value || "";
     }
     // totaux par mois et par catégorie
     var parMois = {};
@@ -207,61 +207,67 @@
       var cat = t.categorie || "Sans catégorie";
       parMois[cle][cat] = Math.round((Number(parMois[cle][cat] || 0) + Number(t.montant || 0)) * 100) / 100;
     });
-    // catégories classées par total décroissant
-    var totauxCat = {}, totalGlobal = 0, maxMois = 0;
+    var totauxCat = {};
     moisListe.forEach(function (m) {
-      var totalM = 0;
       Object.keys(parMois[m.cle]).forEach(function (cat) {
-        var v = parMois[m.cle][cat];
-        totauxCat[cat] = Math.round((Number(totauxCat[cat] || 0) + v) * 100) / 100;
-        totalM = Math.round((totalM + v) * 100) / 100;
+        totauxCat[cat] = Math.round((Number(totauxCat[cat] || 0) + parMois[m.cle][cat]) * 100) / 100;
       });
-      if (totalM > maxMois) maxMois = totalM;
-      totalGlobal = Math.round((totalGlobal + totalM) * 100) / 100;
     });
     var cats = Object.keys(totauxCat).sort(function (a, b) { return totauxCat[b] - totauxCat[a]; });
     var PALETTE = ["#49FFA5", "#60a5fa", "#fbbf24", "#f7931a", "#a78bfa", "#f87171", "#34d399", "#38bdf8", "#fb923c", "#e879f9", "#a3e635", "#f472b6"];
     var couleurDe = {};
     cats.forEach(function (cat, idx) { couleurDe[cat] = PALETTE[idx % PALETTE.length]; });
-    if (!cats.length || totalGlobal === 0) {
+    if (!cats.length) {
       el.innerHTML = '<p class="aide">Aucune dépense sur cette période pour ce compte.</p>';
       return;
     }
-    // dessin SVG : barres empilées
-    var W = 660, H = 280, mg = 64, md = 16, mh = 12, mb = 28;
-    var lg = W - mg - md, ht = H - mh - mb;
-    var nb = moisListe.length;
-    var vmax = maxMois > 0 ? maxMois * 1.12 : 1;
-    function xC(i) { return mg + (lg * (i + 0.5)) / nb; }
-    function y(v) { return mh + ht - (ht * v) / vmax; }
-    var largeur = Math.min(64, (lg / nb) * 0.55);
-    var b = [];
-    for (var g = 0; g <= 4; g++) {
-      var vv = (vmax * g) / 4;
-      var yy = y(vv);
-      b.push('<line x1="' + mg + '" y1="' + yy + '" x2="' + (W - md) + '" y2="' + yy + '" stroke="rgba(148,163,184,.25)" stroke-width="1"/>');
-      b.push('<text x="' + (mg - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + (vv / 1000).toFixed(1).replace(".", ",") + ' k\u20ac</text>');
+    var cleChoisi = finAn + "-" + pad(finMois);
+    var repMois = cats.map(function (cat) { return { cat: cat, v: Number((parMois[cleChoisi] || {})[cat] || 0) }; }).filter(function (x) { return x.v > 0; });
+    var rep6 = cats.map(function (cat) { return { cat: cat, v: Number(totauxCat[cat] || 0) }; }).filter(function (x) { return x.v > 0; });
+    // dessin SVG : deux camemberts, mêmes couleurs pour une même catégorie
+    function pctTxt(part) { return String(Math.round(part * 100)) + " %"; }
+    function arcPart(cx, cy, r, a0, a1) {
+      var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+      var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+      var large = (a1 - a0) > Math.PI ? 1 : 0;
+      return "M " + cx + " " + cy + " L " + x0.toFixed(2) + " " + y0.toFixed(2) + " A " + r + " " + r + " 0 " + large + " 1 " + x1.toFixed(2) + " " + y1.toFixed(2) + " Z";
     }
-    moisListe.forEach(function (m, i) {
-      var cumul = 0, x0 = xC(i) - largeur / 2;
-      cats.forEach(function (cat) {
-        var v = Number(parMois[m.cle][cat] || 0);
-        if (v <= 0) return;
-        var y1 = y(cumul + v), y0 = y(cumul);
-        b.push('<rect x="' + x0.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + largeur.toFixed(1) + '" height="' + Math.max(1, (y0 - y1)).toFixed(1) + '" fill="' + couleurDe[cat] + '" fill-opacity="0.85" rx="2"><title>' + esc(cat) + ' \u2014 ' + m.label + ' : ' + fEuro(v) + '</title></rect>');
-        cumul = Math.round((cumul + v) * 100) / 100;
+    function dessinerCamembert(cx, cy, r, rep, titre) {
+      var total = 0;
+      rep.forEach(function (x) { total = Math.round((total + x.v) * 100) / 100; });
+      var b2 = [];
+      b2.push('<text x="' + cx + '" y="' + (cy - r - 14) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#e8eef4">' + esc(titre) + '</text>');
+      if (!total) {
+        b2.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#161e27" stroke="#223041"/>');
+        b2.push('<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="11" fill="#8296aa">Aucune dépense</text>');
+        return b2.join("");
+      }
+      var a0 = -Math.PI / 2; // première part à 12 h
+      rep.forEach(function (x) {
+        var part = x.v / total;
+        var a1 = a0 + part * 2 * Math.PI;
+        b2.push('<path d="' + arcPart(cx, cy, r, a0, a1) + '" fill="' + couleurDe[x.cat] + '" stroke="#05070a" stroke-width="1.5"><title>' + esc(x.cat) + ' : ' + fEuro(x.v) + ' (' + pctTxt(part) + ')</title></path>');
+        if (part >= 0.05) {
+          var am = a0 + (a1 - a0) / 2;
+          var lx = cx + r * 0.62 * Math.cos(am), ly = cy + r * 0.62 * Math.sin(am);
+          b2.push('<text x="' + lx.toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#05070a">' + pctTxt(part) + '</text>');
+        }
+        a0 = a1;
       });
-      b.push('<text x="' + xC(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#94a3b8">' + m.label + '</text>');
-      if (cumul > 0) b.push('<text x="' + xC(i) + '" y="' + (y(cumul) - 5) + '" text-anchor="middle" font-size="10" fill="#97a6b6">' + Math.round(cumul) + '</text>');
-    });
-    // légende (par catégorie, avec total des 6 mois)
+      return b2.join("");
+    }
+    var W = 680, H = 330, R = 100, cyC = 180;
+    var svg =
+      '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img" aria-label="Dépenses par catégorie : mois choisi et 6 mois glissants">' +
+      dessinerCamembert(170, cyC, R, repMois, "Mois de " + MOIS_LONGS[finMois - 1] + " " + finAn) +
+      dessinerCamembert(510, cyC, R, rep6, "6 mois glissants") +
+      '</svg>';
     var legende = cats.map(function (cat) {
-      return '<span style="display:inline-flex;align-items:center;gap:5px"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:' + couleurDe[cat] + '"></span>' + esc(cat) + ' <span style="color:#8296aa">' + fEuro(totauxCat[cat]) + '</span></span>';
+      return '<span style="display:inline-flex;align-items:center;gap:5px"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:' + couleurDe[cat] + '"></span>' + esc(cat) + '</span>';
     }).join("");
-    el.innerHTML =
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="Dépenses par catégorie, mois par mois">' + b.join("") + '</svg>' +
+    el.innerHTML = svg +
       '<div class="legende-courbes" style="margin-top:6px">' + legende + '</div>' +
-      '<p class="aide" style="margin-top:4px">Dépenses ' + (compteChoisi ? "du compte choisi" : "des comptes courants") + ' \u00b7 6 mois jusqu\u2019à ' + MOIS_LONGS[finMois - 1] + " " + finAn + ' \u00b7 total : ' + fEuro(totalGlobal) + ' \u00b7 survolez une barre pour le détail.</p>';
+      '<p class="aide" style="margin-top:4px">Dépenses ' + (compteChoisi ? "du compte choisi" : "des comptes courants") + ' · à gauche : ' + MOIS_LONGS[finMois - 1] + " " + finAn + ' · à droite : 6 mois jusqu\u2019à ' + MOIS_LONGS[finMois - 1] + " " + finAn + ' · pourcentages affichés sur les parts · survolez une part pour le détail.</p>';
   }
 
   function afficher() {
