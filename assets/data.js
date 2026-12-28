@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T08:19:55.774Z",
+  "dateMaj": "2026-12-28T08:22:22.613Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -267,7 +267,8 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "SFR",
       "montant": 10.67,
-      "compteCible": ""
+      "compteCible": "",
+      "pointe": true
     },
     {
       "id": "ec-fmy0ozyqehr6cyl-202701",
@@ -291,13 +292,18 @@ window.FINANCES = {
     },
     {
       "id": "ec-fmy0par0ae7kvv7-202701",
-      "date": "2027-01-10",
+      "date": "2026-12-28",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
       "categorie": "",
       "libelle": "Virement programmé — Livret A",
       "montant": 50,
-      "compteCible": "fmy0ofuwsjp1tqf"
+      "par": "Marie",
+      "compteCible": "fmy0ofuwsjp1tqf",
+      "dateDst": "",
+      "pointeSrc": true,
+      "pointeDst": false,
+      "pointe": false
     },
     {
       "id": "ec-fmy0p87otl30n4u-202701",
@@ -306,7 +312,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "",
       "libelle": "Récurrent — Mobile",
-      "montant": 5.69,
+      "montant": 7.17,
       "compteCible": ""
     },
     {
@@ -316,7 +322,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "Abonnements",
       "libelle": "Récurrent — Mobile",
-      "montant": 8.69,
+      "montant": 10.67,
       "compteCible": ""
     },
     {
@@ -348,16 +354,6 @@ window.FINANCES = {
       "categorie": "Santé",
       "libelle": "Récurrent — Mutuelle",
       "montant": 165.41,
-      "compteCible": ""
-    },
-    {
-      "id": "ec-fmy1hff50pohb1f-202701",
-      "date": "2027-01-05",
-      "compte": "fmxx5kvxjhiffy1",
-      "type": "depense",
-      "categorie": "Santé",
-      "libelle": "Récurrent — Prevoyance",
-      "montant": 8.15,
       "compteCible": ""
     },
     {
@@ -412,18 +408,18 @@ window.FINANCES = {
     },
     {
       "id": "ec-fmy1lmdr02obd35-202701",
-      "date": "2026-12-27",
+      "date": "2026-12-28",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
       "categorie": "",
       "libelle": "Virement programmé — Compte Commun",
       "montant": 1300,
-      "par": "Sambain",
+      "par": "Marie",
       "compteCible": "fmxx5kvxjhiffy1",
       "dateDst": "",
+      "pointe": true,
       "pointeSrc": true,
-      "pointeDst": true,
-      "pointe": true
+      "pointeDst": true
     },
     {
       "id": "fmy1lq97un6nhfs",
@@ -444,7 +440,8 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "Free",
       "montant": 2,
-      "compteCible": ""
+      "compteCible": "",
+      "pointe": false
     },
     {
       "id": "fmy1m1a07gywrkd",
@@ -561,7 +558,7 @@ window.FINANCES = {
       "libelle": "BTC",
       "montant": 22.83,
       "compteCible": "fmy0pfg4yv5ruuv",
-      "pointe": false
+      "pointe": true
     },
     {
       "id": "fmy1q6f8uoffysy",
@@ -575,13 +572,15 @@ window.FINANCES = {
     },
     {
       "id": "fmy1qazjr1y1ods",
-      "date": "2027-01-09",
+      "date": "2026-12-28",
       "compte": "fmy0lw34z30qdyg",
-      "type": "virement",
+      "type": "depense",
       "categorie": "",
       "libelle": "Janvier",
-      "montant": 1100,
-      "compteCible": "fmxx5kvxjhiffy1"
+      "montant": 61,
+      "par": "Marie",
+      "compteCible": "",
+      "dateDst": ""
     },
     {
       "id": "fmy1qbm2l82i70c",
@@ -764,10 +763,10 @@ window.FINANCES = {
       "date": "2026-12-28",
       "compte": "fmxx5kvxjhiffy1",
       "type": "depense",
-      "categorie": "Loisirs",
+      "categorie": "",
       "libelle": "Thibault",
       "montant": 61,
-      "par": "Sambain",
+      "par": "Marie",
       "compteCible": "",
       "dateDst": "",
       "pointe": true
@@ -1519,6 +1518,7 @@ window.FINANCES = {
     "fmy1hauk3wedwh9",
     "ec-fmy1hauk3wedwh9-202701",
     "ec-fmy1lii3yx2sbp1-202702",
-    "fmy701jitdh1xgt"
+    "fmy701jitdh1xgt",
+    "ec-fmy1hff50pohb1f-202701"
   ]
 };
