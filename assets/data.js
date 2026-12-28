@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T08:44:54.573Z",
+  "dateMaj": "2026-12-28T08:45:35.466Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1250,7 +1250,9 @@ window.FINANCES = {
       "montant": 450,
       "periodicite": "mensuel",
       "jour": 1,
+      "jourSemaine": "",
       "debut": "2027-01",
+      "dateFin": "",
       "categorie": "",
       "compte": "fmxx5ambw71oqd2",
       "compteCible": "fmy0lus9pnofdqt"
@@ -1298,7 +1300,9 @@ window.FINANCES = {
       "montant": 50,
       "periodicite": "mensuel",
       "jour": 10,
+      "jourSemaine": "",
       "debut": "2027-01",
+      "dateFin": "",
       "categorie": "",
       "compte": "fmy0p23e2vw6sa1",
       "compteCible": "fmy0ofuwsjp1tqf"
