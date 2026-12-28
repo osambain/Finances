@@ -434,8 +434,35 @@
   }
 
   // ----- Fusion depuis GitHub (au démarrage et avant publication) -----
+  // Absorbe une liste publiee dans la copie locale : seuls les elements
+  // manquants sont ajoutes ; les suppressions locales (pierres tombales)
+  // restent acquises. Renvoie true si au moins un element a ete ajoute.
+  function absorberListe(cleLocale, listeLive) {
+    var tombes = tombeSuppr();
+    var ajoute = false;
+    (listeLive || []).forEach(function (x) {
+      if (!x || !x.id || tombes[x.id]) return;
+      var loc = lireJson(cleLocale, null);
+      if (!(loc && loc.length !== undefined)) loc = (donnees()[cleLocale.slice("finances-".length)] || []);
+      var present = loc.some(function (y) { return y && y.id === x.id; });
+      if (!present) { loc.push(x); ecrireJson(cleLocale, loc); ajoute = true; }
+    });
+    return ajoute;
+  }
+  // Toutes les listes partagees (comptes, mouvements, valeurs, titres, echeances)
+  function absorberTout(source) {
+    var ajoute = false;
+    [CLE_COMPTES, CLE_MOUVEMENTS, CLE_VALEURS, CLE_TITRES, CLE_ECHEANCES].forEach(function (cle) {
+      ajoute = absorberListe(cle, source ? source[cle.slice("finances-".length)] : null) || ajoute;
+    });
+    return ajoute;
+  }
+
   function fusionnerDepuisGitHub() {
-    var aRafraichi = false;
+    // 1) absorber d'abord la copie publiee deja chargee par la page (data.js) :
+    // meme si l'appel API qui suit echoue (hors ligne, limite de debit GitHub),
+    // les operations publiees depuis un autre appareil apparaissent ainsi.
+    var aRafraichi = absorberTout(donnees());
     return fetch("https://api.github.com/repos/" + REPO + "/contents/assets/data.js", { headers: { "Accept": "application/vnd.github+json" } })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, json: j }; }); })
       .then(function (rep) {
@@ -449,20 +476,7 @@
         ecrire(CLE_DATEMAJ, live.dateMaj || "");
         // éléments présents en ligne mais absents localement (autre appareil)
         var tombes = tombeSuppr();
-        function absorber(cleLocale, listeLive) {
-          (listeLive || []).forEach(function (x) {
-            if (!x || !x.id || tombes[x.id]) return;
-            var loc = lireJson(cleLocale, null);
-            if (!(loc && loc.length !== undefined)) loc = (donnees()[cleLocale.slice("finances-".length)] || []);
-            var present = loc.some(function (y) { return y && y.id === x.id; });
-            if (!present) { loc.push(x); ecrireJson(cleLocale, loc); }
-          });
-        }
-        absorber(CLE_COMPTES, live.comptes);
-        absorber(CLE_MOUVEMENTS, live.mouvements);
-        absorber(CLE_VALEURS, live.valeurs);
-        absorber(CLE_TITRES, live.titres);
-        absorber(CLE_ECHEANCES, live.echeances);
+        aRafraichi = absorberTout(live) || aRafraichi;
         // cours actualisés par le robot : la version en ligne prime si sa date de cours est plus récente
         var locTitres = lireJson(CLE_TITRES, null);
         if (!(locTitres && locTitres.length !== undefined)) locTitres = (donnees().titres || []);
@@ -485,7 +499,7 @@
         // mouvements locaux qui n'existaient qu'ici : rien à faire (déjà en local)
       })
       .then(function () { return aRafraichi; })
-      .catch(function () { return false; /* hors ligne : on publiera la copie locale */ });
+      .catch(function () { return aRafraichi; /* hors ligne : la copie publiee chargee par la page a deja ete absorbee */ });
   }
 
   // ----- Garde anti-écrasement -----
@@ -703,6 +717,11 @@
     installerVerrou();
     installerInactivite();
     afficherDateMaj();
+    // Absorption silencieuse de la copie publiée chargée par la page (data.js),
+    // pour tous (même non connectés) : garantit que les opérations publiées
+    // depuis un autre appareil apparaissent dès le chargement, même si l'API
+    // GitHub est indisponible (hors ligne, limite de débit).
+    try { absorberTout(donnees()); } catch (eAbs) { /* ignore */ }
     // bouton déconnexion
     var lien = document.getElementById("lien-deconnexion");
     if (lien) lien.addEventListener("click", function (e) { e.preventDefault(); deconnecter(); });
