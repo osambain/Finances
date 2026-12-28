@@ -187,6 +187,7 @@
   }
 
   function enregistrerCollection(cle, liste) {
+    horodaterListe(cle, liste);
     ecrireJson(cle, liste);
     ecrire(CLE_ECRIT, new Date().toISOString());
     if (window.autoPublieNotifier) window.autoPublieNotifier();
@@ -437,6 +438,28 @@
   // Absorbe une liste publiee dans la copie locale : seuls les elements
   // manquants sont ajoutes ; les suppressions locales (pierres tombales)
   // restent acquises. Renvoie true si au moins un element a ete ajoute.
+  // ----- Horodatage par element + fusion des modifications -----
+  // Chaque element cree ou modifie recoit un champ "maj" (date ISO) afin que
+  // la fusion entre appareils puisse retenir la version la plus recente,
+  // au lieu de seulement ajouter les elements encore inconnus.
+  var CLES_PARTAGEES = [CLE_COMPTES, CLE_MOUVEMENTS, CLE_VALEURS, CLE_TITRES, CLE_ECHEANCES];
+  function estPartagee(cle) { return CLES_PARTAGEES.indexOf(cle) !== -1; }
+  function signatureSansMaj(x) {
+    var c = {};
+    Object.keys(x).sort().forEach(function (k) { if (k !== "maj") c[k] = x[k]; });
+    return JSON.stringify(c);
+  }
+  function horodaterListe(cle, liste) {
+    if (!estPartagee(cle) || !liste || liste.length === undefined) return liste;
+    var avant = {};
+    (lireJson(cle, []) || []).forEach(function (y) { if (y && y.id) avant[y.id] = signatureSansMaj(y); });
+    var iso = new Date().toISOString();
+    liste.forEach(function (x) {
+      if (!x || !x.id) return;
+      if (avant[x.id] !== signatureSansMaj(x)) x.maj = iso;
+    });
+    return liste;
+  }
   function absorberListe(cleLocale, listeLive) {
     var tombes = tombeSuppr();
     var ajoute = false;
@@ -444,8 +467,17 @@
       if (!x || !x.id || tombes[x.id]) return;
       var loc = lireJson(cleLocale, null);
       if (!(loc && loc.length !== undefined)) loc = (donnees()[cleLocale.slice("finances-".length)] || []);
-      var present = loc.some(function (y) { return y && y.id === x.id; });
-      if (!present) { loc.push(x); ecrireJson(cleLocale, loc); ajoute = true; }
+      var idx = -1, i;
+      for (i = 0; i < loc.length; i++) { if (loc[i] && loc[i].id === x.id) { idx = i; break; } }
+      if (idx === -1) { loc.push(x); ecrireJson(cleLocale, loc); ajoute = true; return; }
+      var y = loc[idx];
+      if (signatureSansMaj(x) === signatureSansMaj(y)) return;
+      // contenu different : la version la plus recente gagne (champ "maj")
+      var xm = x.maj || "", ym = y.maj || "";
+      var xGagne;
+      if (xm && ym) xGagne = xm > ym;
+      else xGagne = !!xm || (!xm && !ym); // ni l'un ni l'autre horodate (anciennes donnees) : la copie publiee fait foi
+      if (xGagne) { loc[idx] = x; ecrireJson(cleLocale, loc); ajoute = true; }
     });
     return ajoute;
   }
