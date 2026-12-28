@@ -458,6 +458,11 @@
     return ajoute;
   }
 
+  // Absorption immédiate à l’exécution du script (avant toute l’initialisation) :
+  // même si une erreur survient plus loin au démarrage, les opérations publiées
+  // depuis un autre appareil sont déjà absorbées.
+  try { absorberTout(donnees()); } catch (eAbs0) { /* ignore */ }
+
   function fusionnerDepuisGitHub() {
     // 1) absorber d'abord la copie publiee deja chargee par la page (data.js) :
     // meme si l'appel API qui suit echoue (hors ligne, limite de debit GitHub),
@@ -710,6 +715,7 @@
 
   function auDemarrage() {
     var connecte = restaurerSession();
+    sessionActive = connecte;
     if (connecte && redirigerApresConnexion()) return;
     if (!connecte) montrerVerrou();
     else cacherVerrou();
@@ -733,8 +739,37 @@
       }).catch(function () {});
     }
   }
+  var sessionActive = false; // mis à jour dans auDemarrage (restaurerSession)
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auDemarrage);
   else auDemarrage();
+
+  // Retour sur l’app quand la page était suspendue en arrière-plan (typique sur
+  // iPhone : Safari ne recharge pas la page) : on ré-absorbe la copie publiée
+  // chargée avec la page ET une version fraîche de data.js, puis on rafraînchit
+  // l’écran si du nouveau est arrivé.
+  function reabsorberEtRafraichir() {
+    var nouveau = false;
+    try { nouveau = absorberTout(donnees()); } catch (eRe) { /* ignore */ }
+    if (nouveau && sessionActive && window.demarrerApresConnexion) {
+      try { window.demarrerApresConnexion(); } catch (eRf) { /* ignore */ }
+    }
+    try {
+      fetch("assets/data.js", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+        if (!t) return;
+        var frais = null;
+        try { frais = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch (eP) { return; }
+        if (frais && absorberTout(frais) && sessionActive && window.demarrerApresConnexion) {
+          try { window.demarrerApresConnexion(); } catch (eRf2) { /* ignore */ }
+        }
+      }).catch(function () { /* hors ligne : ignorer */ });
+    } catch (eF) { /* ignore */ }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible") return;
+    reabsorberEtRafraichir();
+  });
+  window.addEventListener("pageshow", reabsorberEtRafraichir);
 })();
 
 /* ===== Toast de confirmation : retour visuel immédiat après une action ===== */
