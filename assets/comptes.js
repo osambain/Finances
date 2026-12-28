@@ -305,8 +305,7 @@
     var fdm = finDeMoisDe(c);
     var prev = Math.round((s + np.montant) * 100) / 100; // solde prévu = à date + tout ce qui reste à pointer
     return '<tr data-compte="' + esc(c.id) + '" style="cursor:pointer" title="Voir les opérations de ce compte">' +
-      '<td>' + esc(c.nom) + '</td>' +
-      '<td>' + esc(c.banque || "—") + '</td>' +
+      '<td>' + esc(c.nom) + (c.banque ? '<span class="banque-sous-nom">' + esc(c.banque) + '</span>' : '') + '</td>' +
       '<td class="num"><strong>' + fEuro(s) + '</strong></td>' +
       '<td class="num" style="color:' + (fdm < 0 ? "#f87171" : "#97a6b6") + '" title="Solde à date + opérations non pointées jusqu\'à la fin du mois en cours">' + fEuro(fdm) + '</td>' +
       '<td class="num" style="color:' + (prev < 0 ? "#f87171" : "#97a6b6") + '" title="Solde à date + toutes les opérations à pointer">' + fEuro(prev) + (np.nb ? ' <span style="font-size:.7rem">(' + np.nb + ')</span>' : '') + '</td>' +
@@ -337,7 +336,7 @@
       var corps = document.getElementById(g.tbody);
       if (!corps) return;
       var items = trie.filter(function (c) { return (c.type || "courant") === g.type; });
-      corps.innerHTML = items.map(ligneCompteMv).join("") || '<tr><td colspan="5" class="vide">' + g.vide + '</td></tr>';
+      corps.innerHTML = items.map(ligneCompteMv).join("") || '<tr><td colspan="4" class="vide">' + g.vide + '</td></tr>';
     });
     // Investissements : pas de tableau (redondant avec Portefeuille) mais des
     // boutons pour ouvrir leurs mouvements (virements BTC, etc.)
