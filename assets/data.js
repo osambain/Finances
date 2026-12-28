@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T08:45:55.999Z",
+  "dateMaj": "2026-12-28T11:16:46.398Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -267,7 +267,8 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "SFR",
       "montant": 10.67,
-      "compteCible": ""
+      "compteCible": "",
+      "pointe": true
     },
     {
       "id": "ec-fmy0ozyqehr6cyl-202701",
@@ -291,13 +292,18 @@ window.FINANCES = {
     },
     {
       "id": "ec-fmy0par0ae7kvv7-202701",
-      "date": "2027-01-10",
+      "date": "2026-12-28",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
       "categorie": "",
       "libelle": "Virement programmé — Livret A",
       "montant": 50,
-      "compteCible": "fmy0ofuwsjp1tqf"
+      "par": "Marie",
+      "compteCible": "fmy0ofuwsjp1tqf",
+      "dateDst": "",
+      "pointe": false,
+      "pointeSrc": true,
+      "pointeDst": false
     },
     {
       "id": "ec-fmy0p87otl30n4u-202701",
@@ -306,7 +312,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "",
       "libelle": "Récurrent — Mobile",
-      "montant": 5.69,
+      "montant": 7.17,
       "compteCible": ""
     },
     {
@@ -316,7 +322,7 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "Abonnements",
       "libelle": "Récurrent — Mobile",
-      "montant": 8.69,
+      "montant": 10.67,
       "compteCible": ""
     },
     {
@@ -335,12 +341,10 @@ window.FINANCES = {
       "date": "2027-01-05",
       "compte": "fmxx5kvxjhiffy1",
       "type": "depense",
-      "categorie": "Enfant",
+      "categorie": "Autre",
       "libelle": "Récurrent — Mathilde",
       "montant": 310,
-      "par": "Sambain",
-      "compteCible": "",
-      "dateDst": ""
+      "compteCible": ""
     },
     {
       "id": "ec-fmy1hdwnn03564y-202701",
@@ -404,18 +408,18 @@ window.FINANCES = {
     },
     {
       "id": "ec-fmy1lmdr02obd35-202701",
-      "date": "2026-12-27",
+      "date": "2026-12-28",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
       "categorie": "",
       "libelle": "Virement programmé — Compte Commun",
       "montant": 1300,
-      "par": "Sambain",
+      "par": "Marie",
       "compteCible": "fmxx5kvxjhiffy1",
       "dateDst": "",
+      "pointe": true,
       "pointeSrc": true,
-      "pointeDst": true,
-      "pointe": true
+      "pointeDst": true
     },
     {
       "id": "fmy1lq97un6nhfs",
@@ -436,7 +440,8 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "Free",
       "montant": 2,
-      "compteCible": ""
+      "compteCible": "",
+      "pointe": false
     },
     {
       "id": "fmy1m1a07gywrkd",
@@ -553,7 +558,7 @@ window.FINANCES = {
       "libelle": "BTC",
       "montant": 22.83,
       "compteCible": "fmy0pfg4yv5ruuv",
-      "pointe": false
+      "pointe": true
     },
     {
       "id": "fmy1q6f8uoffysy",
@@ -567,13 +572,15 @@ window.FINANCES = {
     },
     {
       "id": "fmy1qazjr1y1ods",
-      "date": "2027-01-09",
+      "date": "2026-12-28",
       "compte": "fmy0lw34z30qdyg",
-      "type": "virement",
+      "type": "depense",
       "categorie": "",
       "libelle": "Janvier",
-      "montant": 1100,
-      "compteCible": "fmxx5kvxjhiffy1"
+      "montant": 61,
+      "par": "Marie",
+      "compteCible": "",
+      "dateDst": ""
     },
     {
       "id": "fmy1qbm2l82i70c",
@@ -756,13 +763,37 @@ window.FINANCES = {
       "date": "2026-12-28",
       "compte": "fmxx5kvxjhiffy1",
       "type": "depense",
-      "categorie": "Enfant",
+      "categorie": "",
       "libelle": "Thibault",
       "montant": 61,
-      "par": "Sambain",
+      "par": "Marie",
       "compteCible": "",
       "dateDst": "",
       "pointe": true
+    },
+    {
+      "id": "fmy76ltfsbnao22",
+      "date": "2026-12-28",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "",
+      "libelle": "Mathilde",
+      "montant": 60,
+      "par": "Marie",
+      "compteCible": "",
+      "dateDst": ""
+    },
+    {
+      "id": "fmy76m7bt0zakb6",
+      "date": "2026-12-28",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "",
+      "libelle": "Mathilde",
+      "montant": 60,
+      "par": "Marie",
+      "compteCible": "",
+      "dateDst": ""
     }
   ],
   "valeurs": [],
