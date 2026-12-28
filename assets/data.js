@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T11:16:46.398Z",
+  "dateMaj": "2026-12-28T11:17:29.054Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -772,7 +772,7 @@ window.FINANCES = {
       "pointe": true
     },
     {
-      "id": "fmy76ltfsbnao22",
+      "id": "fmy76mppuire0dq",
       "date": "2026-12-28",
       "compte": "fmxx5kvxjhiffy1",
       "type": "depense",
@@ -781,19 +781,8 @@ window.FINANCES = {
       "montant": 60,
       "par": "Marie",
       "compteCible": "",
-      "dateDst": ""
-    },
-    {
-      "id": "fmy76m7bt0zakb6",
-      "date": "2026-12-28",
-      "compte": "fmxx5kvxjhiffy1",
-      "type": "depense",
-      "categorie": "",
-      "libelle": "Mathilde",
-      "montant": 60,
-      "par": "Marie",
-      "compteCible": "",
-      "dateDst": ""
+      "dateDst": "",
+      "pointe": true
     }
   ],
   "valeurs": [],
@@ -1564,6 +1553,8 @@ window.FINANCES = {
     "ec-fmy1hauk3wedwh9-202701",
     "ec-fmy1lii3yx2sbp1-202702",
     "fmy701jitdh1xgt",
-    "ec-fmy1hff50pohb1f-202701"
+    "ec-fmy1hff50pohb1f-202701",
+    "fmy76ltfsbnao22",
+    "fmy76m7bt0zakb6"
   ]
 };
