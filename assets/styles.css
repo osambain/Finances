@@ -1257,3 +1257,71 @@ th[data-tri]:hover, th[data-tri-compte]:hover { color: #49FFA5; }
   cursor: pointer;
 }
 .puce-categorie:hover { border-color: var(--vert); color: var(--vert); }
+
+/* ---------- Relief : boutons et graphiques ---------- */
+button, .btn {
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+button:active, .btn:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) {
+  button, .btn { transition: none; }
+  button:hover, .btn:hover { transform: none; }
+}
+
+.btn-primaire {
+  background: linear-gradient(180deg, #6cffbe 0%, #49ffa5 45%, #2fe48c 100%);
+  color: #052a1b;
+  border-color: rgba(73, 255, 165, 0.4);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 6px 14px rgba(73, 255, 165, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.btn-primaire:hover {
+  background: linear-gradient(180deg, #7dffca 0%, #56ffaf 45%, #3bf09a 100%);
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.4),
+    0 10px 22px rgba(73, 255, 165, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.btn-primaire:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.btn-secondaire {
+  background: linear-gradient(180deg, #1b2431 0%, #141c26 100%);
+  border-color: #2c3d52;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.btn-secondaire:hover {
+  background: linear-gradient(180deg, #212d3d 0%, #182130 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, #4d1a1e 0%, #3a1216 100%);
+  border-color: #8c2727;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 6px 14px rgba(248, 113, 113, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.btn-danger:hover {
+  background: linear-gradient(180deg, #5d2025 0%, #451519 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), 0 8px 18px rgba(248, 113, 113, 0.16);
+}
+
+/* Cartes et graphiques : plus de profondeur */
+.panneau {
+  background: linear-gradient(180deg, #121a24 0%, #0e141c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    0 2px 4px rgba(0, 0, 0, 0.4),
+    0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.panneau svg { filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.35)); }
+.kpi {
+  background: linear-gradient(180deg, #1a2330 0%, #141c26 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
