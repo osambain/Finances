@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T08:15:19.073Z",
+  "dateMaj": "2026-12-28T08:17:25.291Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -581,13 +581,15 @@ window.FINANCES = {
     },
     {
       "id": "fmy1qazjr1y1ods",
-      "date": "2027-01-09",
+      "date": "2026-12-28",
       "compte": "fmy0lw34z30qdyg",
-      "type": "virement",
+      "type": "depense",
       "categorie": "",
       "libelle": "Janvier",
-      "montant": 1100,
-      "compteCible": "fmxx5kvxjhiffy1"
+      "montant": 61,
+      "par": "Marie",
+      "compteCible": "",
+      "dateDst": ""
     },
     {
       "id": "fmy1qbm2l82i70c",
