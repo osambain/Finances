@@ -35,109 +35,85 @@
     if (!zone) return;
     var fEuro = window.financesFormaterEuro || function (v) { return v; };
     var ts = window.financesTitres ? window.financesTitres() : [];
-    if (!ts.length) {
-      zone.innerHTML = '<p class="aide">Aucun titre pour l\'instant \u2014 le graphique d\u00e9marrera avec vos premiers achats.</p>';
-      return;
-    }
-    // Valeur d'un titre à une date : quantité détenue à cette date
-    // (quantité actuelle moins les achats postérieurs) × cours actuel ;
-    // fonds euros : cumul des versements à cette date.
-    function valeurADate(t, iso) {
-      var achats = t.achats || [];
-      if (String(t.categorie || "") === "fonds-euros") {
-        var cumul = Number(t.pru || 0);
-        achats.forEach(function (a) { if (a && String(a.date) > iso) cumul -= Number(a.prix || 0); });
-        return Math.max(0, cumul);
-      }
-      var q = Number(t.quantite || 0);
-      achats.forEach(function (a) { if (a && String(a.date) > iso) q -= Number(a.quantite || 0); });
-      if (q < 0) q = 0;
-      return q * Number(t.cours || 0);
-    }
-    var MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
     var auj = new Date();
     var aujISO = auj.getFullYear() + "-" + String(auj.getMonth() + 1).padStart(2, "0") + "-" + String(auj.getDate()).padStart(2, "0");
-    // un point par lundi depuis le premier lundi de 2026 (05/01/2026) + aujourd'hui
-    var lundis = [];
-    for (var d = new Date(2026, 0, 5); d <= auj; d.setDate(d.getDate() + 7)) {
-      var iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-      lundis.push(iso);
-    }
-    if (lundis[lundis.length - 1] !== aujISO) lundis.push(aujISO);
-    // on retire les lundis où tout est encore à zéro (avant les premiers achats)
-    while (lundis.length > 2) {
-      var tot0 = 0;
-      ts.forEach(function (t) { tot0 += valeurADate(t, lundis[0]); });
-      if (tot0 > 0.005) break;
-      lundis.shift();
-    }
-    // valeurs par type à chaque date
-    var series = {};
-    TYPES.forEach(function (ty) { series[ty.cle] = []; });
-    var totaux = [];
-    lundis.forEach(function (iso2) {
-      var vals = {};
-      var total = 0;
-      ts.forEach(function (t) {
-        var v = valeurADate(t, iso2);
-        if (!v) return;
-        var cle = typeDe(t);
-        vals[cle] = (vals[cle] || 0) + v;
-        total += v;
-      });
-      TYPES.forEach(function (ty) { series[ty.cle].push(Math.round((vals[ty.cle] || 0) * 100) / 100); });
-      totaux.push(Math.round(total * 100) / 100);
+    // Valeur actuelle du portefeuille (quantites x cours actuels) = point du jour
+    var totalActuel = 0;
+    ts.forEach(function (t) { totalActuel += Number(t.quantite || 0) * Number(t.cours || 0); });
+    totalActuel = Math.round(totalActuel * 100) / 100;
+    // Releves enregistres (robot chaque soir + relevés manuels) : un par date,
+    // un relevé manuel prime sur celui du robot pour la même date.
+    var bruts = (window.financesHistorique ? window.financesHistorique() : []).filter(function (h) {
+      return h && /^\d{4}-\d{2}-\d{2}$/.test(String(h.date || "")) && String(h.date) <= aujISO;
     });
-    var vmax = Math.max.apply(null, totaux.concat([0]));
-    if (vmax <= 0) {
-      zone.innerHTML = '<p class="aide">Aucune valeur sur la période \u2014 le graphique apparaîtra dès les premiers achats.</p>';
+    var parDate = {};
+    bruts.forEach(function (h) {
+      var d = String(h.date);
+      if (!parDate[d] || h.source === "manuel") parDate[d] = Number(h.valeur);
+    });
+    // Fenetre : depuis lundi dernier (si aujourd'hui est lundi, on remonte
+    // d'une semaine pour garder au moins une semaine de comparaison).
+    var dec = (auj.getDay() + 6) % 7; // 0 = lundi ... 6 = dimanche
+    if (dec === 0) dec = 7;
+    var debut = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() - dec);
+    var debutISO = debut.getFullYear() + "-" + String(debut.getMonth() + 1).padStart(2, "0") + "-" + String(debut.getDate()).padStart(2, "0");
+    var dates = Object.keys(parDate).filter(function (d) { return d >= debutISO; }).sort();
+    if (dates[dates.length - 1] !== aujISO && totalActuel > 0) { parDate[aujISO] = totalActuel; dates.push(aujISO); }
+    if (dates.length < 2) {
+      // Pas encore plusieurs releves cette semaine : on elargit a tout l'historique
+      dates = Object.keys(parDate).sort();
+      if (dates[dates.length - 1] !== aujISO && totalActuel > 0) dates.push(aujISO);
+    }
+    if (dates.length < 2) {
+      zone.innerHTML = '<p class="aide">Le graphique d\u2019\u00e9volution appara\u00eetra d\u00e8s que plusieurs relev\u00e9s quotidiens seront disponibles (robot ou relev\u00e9s manuels).</p>';
       return;
     }
-    vmax = vmax * 1.08;
-    // échelle
-    var W = 660, H = 300, mg = 64, md = 16, mh = 18, mb = 30;
+    var vals = dates.map(function (d) { return parDate[d]; });
+    var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
+    // Echelle verticale zoomee sur la periode : la moindre variation est visible
+    var amplitude = vmax - vmin;
+    var marge = amplitude > 0.005 ? amplitude * 0.3 : Math.max(1, vmax * 0.002);
+    var ymin = vmin - marge, ymax = vmax + marge;
+    var W = 660, H = 300, mg = 76, md = 34, mh = 20, mb = 30;
     var lg = W - mg - md, ht = H - mh - mb;
-    function x(i) { return mg + (lg * i) / (lundis.length - 1); }
-    function y(v) { return mh + ht - (ht * v) / vmax; }
+    function x(i) { return mg + (lg * i) / (dates.length - 1); }
+    function y(v) { return mh + ht - (ht * (v - ymin)) / (ymax - ymin); }
+    function euroCourt(v) {
+      var n = Math.round(v);
+      var s = String(Math.abs(n)), t = "";
+      while (s.length > 3) { t = " " + s.slice(-3) + t; s = s.slice(0, -3); }
+      return (n < 0 ? "-" : "") + s + t + " \u20ac";
+    }
     var balises = [];
     for (var g = 0; g <= 4; g++) {
-      var vv = (vmax * g) / 4;
+      var vv = ymin + ((ymax - ymin) * g) / 4;
       var yy = y(vv);
-      balises.push('<line x1="' + mg + '" y1="' + yy + '" x2="' + (W - md) + '" y2="' + yy + '" stroke="rgba(148,163,184,.25)" stroke-width="1"/>');
-      balises.push('<text x="' + (mg - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + (vv / 1000).toFixed(1).replace(".", ",") + ' k\u20ac</text>');
+      balises.push('<line x1="' + mg + '" y1="' + yy.toFixed(1) + '" x2="' + (W - md) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(148,163,184,.25)" stroke-width="1"/>');
+      balises.push('<text x="' + (mg - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + euroCourt(vv) + '</text>');
     }
-    // aires empilées (une par type de placement)
-    var bas = lundis.map(function () { return 0; });
-    TYPES.forEach(function (ty) {
-      var vals = series[ty.cle];
-      if (!vals.some(function (v) { return v > 0; })) return;
-      var haut = vals.map(function (v, i) { return bas[i] + v; });
-      var chemin = "";
-      for (var i = 0; i < lundis.length; i++) chemin += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(haut[i]).toFixed(1) + " ";
-      for (var j = lundis.length - 1; j >= 0; j--) chemin += "L" + x(j).toFixed(1) + " " + y(bas[j]).toFixed(1) + " ";
-      chemin += "Z";
-      balises.push('<path d="' + chemin + '" fill="' + ty.couleur + '" fill-opacity="0.4" stroke="' + ty.couleur + '" stroke-width="1.4" stroke-linejoin="round"/>');
-      bas = haut;
+    // courbe + points + valeurs
+    var chemin = "";
+    dates.forEach(function (d, i) { chemin += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(parDate[d]).toFixed(1) + " "; });
+    balises.push('<path d="' + chemin + '" fill="none" stroke="#49FFA5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>');
+    dates.forEach(function (d, i) {
+      var px = x(i), py = y(parDate[d]);
+      var dernier = i === dates.length - 1;
+      balises.push('<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (dernier ? 5 : 3.5) + '" fill="' + (dernier ? "#ffffff" : "#49FFA5") + '" stroke="#49FFA5" stroke-width="2"/>');
+      balises.push('<text x="' + px.toFixed(1) + '" y="' + (py - 10).toFixed(1) + '" text-anchor="middle" font-size="10.5" fill="#e8eef4">' + euroCourt(parDate[d]) + '</text>');
+      balises.push('<text x="' + px.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + d.slice(8, 10) + "/" + d.slice(5, 7) + '</text>');
     });
-    // étiquettes de mois
-    var pas = Math.ceil(lundis.length / 12);
-    lundis.forEach(function (iso2, i) {
-      var nom = MOIS[Number(iso2.slice(5, 7)) - 1] + " " + iso2.slice(2, 4);
-      var dernier = i === lundis.length - 1;
-      if (i % pas === 0 || dernier) {
-        balises.push('<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + nom + '</text>');
-      }
-    });
-    // légende : une pastille par type présent, avec sa valeur actuelle
-    var legende = TYPES.filter(function (ty) { return series[ty.cle].some(function (v) { return v > 0; }); }).map(function (ty) {
-      var dern = series[ty.cle][series[ty.cle].length - 1];
-      return '<span class="trait" style="background:' + ty.couleur + '"></span> ' + ty.cle + " " + fEuro(dern);
-    }).join(" \u00b7 ");
+    // variation sur la periode
+    var diff = Math.round((vals[vals.length - 1] - vals[0]) * 100) / 100;
+    var pct = vals[0] !== 0 ? (diff / vals[0]) * 100 : 0;
+    var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+    var nomDebut = JOURS[debut.getDay()] + " " + debutISO.slice(8, 10) + "/" + debutISO.slice(5, 7);
+    var signe = diff > 0 ? "+" : "";
+    var texteVariation = signe + fEuro(diff) + " (" + signe + pct.toFixed(2).replace(".", ",") + " %)";
+    var coulVar = diff >= 0 ? "#49FFA5" : "#f87171";
     zone.innerHTML =
-      '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution du portefeuille par type de placement">' +
+      '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution du portefeuille depuis lundi dernier">' +
       balises.join("") + '</svg>' +
-      '<div class="legende-courbes">' + legende + '</div>' +
-      '<p class="aide" style="margin-top:4px">Valeur d\u00e9tenue \u00e0 chaque date (cours actuels appliqu\u00e9s aux quantit\u00e9s de l\u2019\u00e9poque) \u00b7 un lundi par point.</p>';
+      '<p class="aide" style="margin-top:4px">Depuis ' + nomDebut + ' : <strong style="color:' + coulVar + '">' + texteVariation + '</strong> \u00b7 un relev\u00e9 par jour (robot en soir\u00e9e ou relev\u00e9 manuel) \u00b7 point du jour = valeur actuelle du portefeuille.</p>';
   }
 
   // Famille de placement d'un titre + liste ordonnée des familles (avec
