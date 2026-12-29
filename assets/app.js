@@ -309,7 +309,6 @@
     var el;
     el = document.getElementById("kpi-courants"); if (el) el.textContent = fEuro(s.courant || 0);
     el = document.getElementById("kpi-epargne"); if (el) el.textContent = fEuro(s.epargne || 0);
-    el = document.getElementById("kpi-investissements"); if (el) el.textContent = fEuro(s.investissement || 0);
     el = document.getElementById("kpi-patrimoine"); if (el) el.textContent = fEuro((s.courant || 0) + (s.epargne || 0) + (s.investissement || 0));
 
     graphiqueMoisCourant();
