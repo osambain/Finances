@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T14:08:10.884Z",
+  "dateMaj": "2026-12-29T14:15:44.804Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -286,24 +286,29 @@ window.FINANCES = {
       "date": "2027-01-01",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
-      "categorie": "",
+      "categorie": "Logement",
       "libelle": "Virement programmé — Crédit Immo",
       "montant": 470,
-      "compteCible": "fmy0lus9pnofdqt"
+      "par": "Sambain",
+      "compteCible": "fmy0lus9pnofdqt",
+      "dateDst": "",
+      "maj": "2026-12-29T14:15:16.604Z"
     },
     {
       "id": "ec-fmy0par0ae7kvv7-202701",
       "date": "2027-01-10",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
-      "categorie": "",
+      "categorie": "Épargne",
       "libelle": "Virement programmé — Livret A",
       "montant": 50,
+      "par": "Sambain",
       "compteCible": "fmy0ofuwsjp1tqf",
+      "dateDst": "",
+      "pointe": false,
       "pointeSrc": false,
       "pointeDst": false,
-      "pointe": false,
-      "maj": "2026-12-29T08:26:21.895Z"
+      "maj": "2026-12-29T14:15:05.528Z"
     },
     {
       "id": "ec-fmy0p87otl30n4u-202701",
@@ -883,16 +888,16 @@ window.FINANCES = {
       "date": "2026-12-29",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
-      "categorie": "",
+      "categorie": "Épargne",
       "libelle": "placement",
       "montant": 50,
       "par": "Sambain",
       "compteCible": "fmy0ofuwsjp1tqf",
       "dateDst": "",
-      "maj": "2026-12-29T08:32:06.861Z",
+      "pointe": true,
       "pointeSrc": true,
       "pointeDst": true,
-      "pointe": true
+      "maj": "2026-12-29T14:15:24.802Z"
     },
     {
       "id": "fmy8ju4nqe5hdg0",
