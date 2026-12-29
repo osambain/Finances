@@ -185,6 +185,7 @@
       return;
     }
     if (e.target.closest("button")) return;
+    rebondZone(tr);
     ouvrirFiche(id);
   });
 
@@ -491,12 +492,21 @@
     rendreComptes();
   }
 
+  // Rebond visuel d'une zone cliquee (ligne ou bouton) : preuve du toucher
+  function rebondZone(el) {
+    if (!el || !el.classList) return;
+    el.classList.remove("rebond");
+    void el.offsetWidth; // force le redemarrage de l'animation
+    el.classList.add("rebond");
+    setTimeout(function () { el.classList.remove("rebond"); }, 400);
+  }
+
   // clic sur une ligne de compte (ou un bouton d'investissement) → vue opérations
   document.addEventListener("click", function (e) {
     var bI = e.target.closest ? e.target.closest("button[data-compte-btn]") : null;
-    if (bI) { ouvrirCompte(bI.getAttribute("data-compte-btn")); return; }
+    if (bI) { rebondZone(bI); ouvrirCompte(bI.getAttribute("data-compte-btn")); return; }
     var tr = e.target.closest ? e.target.closest("tr[data-compte]") : null;
-    if (tr) ouvrirCompte(tr.getAttribute("data-compte"));
+    if (tr) { rebondZone(tr); ouvrirCompte(tr.getAttribute("data-compte")); }
   });
 
   var btnRetour = document.getElementById("btn-retour-comptes");

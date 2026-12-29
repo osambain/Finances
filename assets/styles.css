@@ -741,9 +741,10 @@ main > .panneau { margin-bottom: 16px; }
   70% { transform: scale(1.006); }
   100% { transform: scale(1); }
 }
-#table-echeances tr.rebond > td { animation: clic-rebond .35s ease; }
-#table-echeances tr.rebond { background: #1c2735; }
-#table-echeances tr.rebond > td { background: #1c2735; }
+tr.rebond > td, button.rebond { animation: clic-rebond .35s ease; }
+tr.rebond, tr.rebond > td { background: #1c2735; }
+/* Enfoncement leger de tous les boutons au toucher (retour tactile global) */
+.btn-primaire:active, .btn-secondaire:active, .btn-danger:active { transform: scale(.96); }
 .table-evenements td.actions { white-space: nowrap; }
 .table-evenements td.actions button {
   padding: 0.35rem 0.7rem;
