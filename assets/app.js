@@ -152,17 +152,25 @@
       for (var iF = idxAuj + 1; iF < nb; iF++) cheminFutur += "L" + x(iF).toFixed(1) + " " + y(valeurs[iF]).toFixed(1) + " ";
       balises.push('<path d="' + cheminFutur + '" fill="none" stroke="#49FFA5" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>');
     }
-    // étiquettes de jours au format JJ/MM + point du jour
-    var pas = Math.max(1, Math.ceil(nb / 10));
-    for (var i2 = 0; i2 < nb; i2++) {
-      if (i2 % pas === 0 || jours[i2] === 1 || i2 === idxAuj) {
-        var etq = pad(jours[i2]) + "/" + pad(moisDesJours[i2]);
-        balises.push('<text x="' + x(i2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + etq + '</text>');
-      }
-      if (i2 === idxAuj) {
-        balises.push('<circle cx="' + x(i2).toFixed(1) + '" cy="' + y(valeurs[i2]).toFixed(1) + '" r="3.4" fill="#05070a" stroke="#49FFA5" stroke-width="2"/>');
-      }
+    // étiquettes de jours au format JJ/MM, espacées pour rester lisibles
+    // (écart minimum entre deux étiquettes ; celle d'aujourd'hui est prioritaire)
+    var pas = Math.max(1, Math.ceil(nb / 8));
+    var ecartMin = Math.max(3, Math.ceil(nb / 16));
+    var places = [idxAuj];
+    function libre(iC) {
+      for (var p = 0; p < places.length; p++) if (Math.abs(places[p] - iC) < ecartMin) return false;
+      return true;
     }
+    for (var i2 = 0; i2 < nb; i2 += pas) if (libre(i2)) places.push(i2);
+    for (var iC = 0; iC < nb; iC++) if (jours[iC] === 1 && libre(iC)) places.push(iC);
+    places.sort(function (a, b) { return a - b; });
+    for (var iL = 0; iL < places.length; iL++) {
+      var iT = places[iL];
+      var etq = pad(jours[iT]) + "/" + pad(moisDesJours[iT]);
+      balises.push('<text x="' + x(iT) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#94a3b8">' + etq + '</text>');
+    }
+    // point du jour
+    balises.push('<circle cx="' + x(idxAuj).toFixed(1) + '" cy="' + y(valeurs[idxAuj]).toFixed(1) + '" r="3.4" fill="#05070a" stroke="#49FFA5" stroke-width="2"/>');
     el.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution du compte commun : 1 mois avant et 1 mois apr\u00e8s aujourd\u2019hui">' +
       balises.join("") + '</svg>' +
