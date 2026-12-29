@@ -660,7 +660,7 @@ button,
 
 /* Tableau de bord */
 .kpi-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.kpi { background: #161e27; border: 1px solid #223041; border-radius: 10px; padding: 12px; text-align: center; }
+.kpi { background: #161e27; border: 1px solid #223041; border-radius: 10px; padding: 12px; text-align: center; display: flex; flex-direction: column; justify-content: flex-end; }
 .kpi .libelle { font-size: .72rem; color: #8296aa; text-transform: uppercase; letter-spacing: .03em; }
 .kpi .valeur { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
 .kpi .sous { font-size: .72rem; color: #8296aa; margin-top: 3px; }
@@ -1108,6 +1108,11 @@ body.verrouille header.site .infos-connexion { display: none; }
   /* Tableau de bord : indicateurs et graphiques empilés */
   .kpi-grille { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .kpi { padding: 10px 8px; }
+
+  /* Échéancier : filtres plus grands et plus larges (saisie smartphone) */
+  #filtre-recherche { flex: 1 1 100% !important; min-height: 44px; font-size: 1rem; padding: .5rem .6rem !important; }
+  #filtre-type, #filtre-compte { flex: 1 1 42% !important; min-height: 44px; font-size: 1rem; padding: .5rem .6rem !important; }
+  #btn-tout-fait { flex: 1 1 100%; }
   .kpi.kpi-salaire { grid-column: span 2; }
   .kpi.kpi-salaire .valeur { font-size: 1.4rem; }
   .kpi-groupe { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px 8px 8px; }
