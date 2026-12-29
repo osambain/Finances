@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T13:00:25.103Z",
+  "dateMaj": "2026-12-29T13:01:01.868Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -907,6 +907,19 @@ window.FINANCES = {
       "dateDst": "",
       "maj": "2026-12-29T10:14:23.186Z",
       "pointe": true
+    },
+    {
+      "id": "fmy8ps4qwijatc8",
+      "date": "2026-12-29",
+      "compte": "fmy0oenylta9c6w",
+      "type": "revenu",
+      "categorie": "Loisirs",
+      "libelle": "Mathilde anniv",
+      "montant": 54,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "maj": "2026-12-29T13:00:41.866Z"
     }
   ],
   "valeurs": [],
