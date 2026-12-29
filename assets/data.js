@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T13:01:35.930Z",
+  "dateMaj": "2026-12-29T13:02:01.589Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -919,7 +919,8 @@ window.FINANCES = {
       "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
-      "maj": "2026-12-29T13:01:15.928Z"
+      "maj": "2026-12-29T13:01:41.587Z",
+      "pointe": true
     }
   ],
   "valeurs": [],
