@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T00:29:29.092Z",
+  "dateMaj": "2026-12-29T00:30:15.468Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -771,26 +771,28 @@ window.FINANCES = {
       "date": "2026-12-28",
       "compte": "fmxx5kvxjhiffy1",
       "type": "depense",
-      "categorie": "",
+      "categorie": "Enfant",
       "libelle": "Mathilde",
       "montant": 60,
-      "par": "Marie",
+      "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
-      "pointe": true
+      "pointe": true,
+      "maj": "2026-12-29T00:29:55.467Z"
     },
     {
       "id": "fmy772jermwhma8",
       "date": "2026-12-28",
       "compte": "fmxx5kvxjhiffy1",
       "type": "depense",
-      "categorie": "",
+      "categorie": "Loisirs",
       "libelle": "Concert Mathilde annif",
       "montant": 56,
-      "par": "Marie",
+      "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
-      "pointe": true
+      "pointe": true,
+      "maj": "2026-12-29T00:29:36.516Z"
     },
     {
       "id": "fmy7bhgc49o9j98",
