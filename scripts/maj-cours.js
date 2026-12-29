@@ -222,14 +222,32 @@ async function coursBoursorama(isin) {
 
   if (maj > 0 || cibles.some(t => t.symboleYahoo)) {
     data.dateMaj = new Date().toISOString(); // horodatage affiché sur le site
-    // Relevé quotidien de la valeur totale du portefeuille (graphique d'évolution)
+    // Relevé quotidien de la valeur totale du portefeuille (graphique d'évolution),
+    // avec répartition par famille (PER / PEA / Assurance vie / BTC / Autres)
+    // pour le graphique en aires empilées de la page État.
     const aujISO = new Date().toISOString().slice(0, 10);
     let total = 0;
-    (data.titres || []).forEach(t => { total += Number(t.quantite || 0) * Number(t.cours || 0); });
+    const nomsComptes = {};
+    (data.comptes || []).forEach(c => { nomsComptes[c.id] = c.nom || ""; });
+    const familleDe = t => {
+      const n = String(nomsComptes[t.compte] || "").toLowerCase();
+      const cat = String(t.categorie || "").toLowerCase();
+      if (cat === "crypto" || n.includes("bitcoin") || n.includes("crypto")) return "BTC";
+      if (/(^|\W)per(\W|$)/.test(n) || n.includes("retraite")) return "PER";
+      if (n.includes("pea")) return "PEA";
+      if (n.includes("assurance") || n.includes(" vie") || n.includes("vie ")) return "Assurance vie";
+      return "Autres";
+    };
+    const repartition = {};
+    (data.titres || []).forEach(t => {
+      total += Number(t.quantite || 0) * Number(t.cours || 0);
+      const f = familleDe(t);
+      repartition[f] = Math.round(((repartition[f] || 0) + Number(t.quantite || 0) * Number(t.cours || 0)) * 100) / 100;
+    });
     let hist = (data.historique || []).filter(h => h && h.date && h.date !== aujISO);
     const existant = (data.historique || []).find(h => h && h.date === aujISO);
     if (!(existant && existant.source === "manuel")) {
-      hist.push({ date: aujISO, valeur: Math.round(total * 100) / 100, source: "robot" });
+      hist.push({ date: aujISO, valeur: Math.round(total * 100) / 100, repartition: repartition, source: "robot" });
     }
     hist.sort((a, b) => (String(a.date) < String(b.date) ? -1 : 1));
     data.historique = hist;
