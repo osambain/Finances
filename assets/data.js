@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T00:30:15.468Z",
+  "dateMaj": "2026-12-29T08:24:18.652Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -267,7 +267,9 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "SFR",
       "montant": 10.67,
-      "compteCible": ""
+      "compteCible": "",
+      "pointe": true,
+      "maj": "2026-12-29T08:23:58.649Z"
     },
     {
       "id": "ec-fmy0ozyqehr6cyl-202701",
