@@ -498,14 +498,23 @@
 
   tbody.addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-action]");
-    if (!btn) return;
+    if (!btn) {
+      // ligne cliquable : charge l'echeance dans le formulaire (modification)
+      var trL = e.target.closest ? e.target.closest("tr[data-ec]") : null;
+      if (trL) {
+        var idL = trL.getAttribute("data-ec");
+        var ecL = null;
+        liste().forEach(function (x) { if (x.id === idL) ecL = x; });
+        if (ecL) remplirFormulaire(ecL);
+      }
+      return;
+    }
     var id = btn.getAttribute("data-id");
     var ec = null;
     liste().forEach(function (x) { if (x.id === id) ec = x; });
     if (!ec) return;
     var action = btn.getAttribute("data-action");
-    if (action === "modifier") remplirFormulaire(ec);
-    else if (action === "fait") {
+    if (action === "fait") {
       var auj = new Date();
       var cycle = cycleAValider(ec, auj, lireFaites());
       if (!cycle) { rendreTable(); return; } // échéance terminée (date de fin dépassée)
@@ -650,17 +659,15 @@
         (joursRestants === 0 ? " <strong>(aujourd'hui)</strong>" : ' <span style="font-size:.68rem;color:#8296aa">dans ' + joursRestants + ' j</span>');
       var mentionFin = e.dateFin ? '<br><span style="font-size:.68rem;color:#8296aa">jusqu\'au ' + fDate(e.dateFin) + '</span>' : "";
       var cycle = cycleAValider(e, auj, faites);
+      var periodeSousNom = '<br><span style="font-size:.68rem;color:#8296aa">' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' · le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span>';
       if (x.terminee) {
-        return '<tr style="opacity:.55">' +
-          '<td><strong>' + esc(e.libelle) + '</strong>' + infosLibelle + '</td>' +
-          '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
+        return '<tr data-ec="' + esc(e.id) + '" class="ligne-type ligne-' + esc(e.type) + '" title="' + esc(badge[0]) + ' · cliquez pour modifier" style="cursor:pointer;opacity:.55">' +
+          '<td><strong>' + esc(e.libelle) + '</strong>' + infosLibelle + periodeSousNom + '</td>' +
           '<td style="font-size:.85rem">' + esc(x.compte) + '</td>' +
           '<td class="num"><strong>' + fEuro(e.montant) + '</strong></td>' +
-          '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#8296aa">le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span></td>' +
           '<td>terminée le ' + fDate(e.dateFin) + '</td>' +
           '<td><span class="statut" style="opacity:.7">Terminée</span>' + (faites[e.id] ? ' <button type="button" class="btn-secondaire" data-action="annuler-fait" data-id="' + esc(e.id) + '" title="Annuler la dernière validation : réactive l\'échéance (et retire le mouvement créé)">↺ Annuler</button>' : "") + '</td>' +
-          '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(e.id) + '" title="Modifier">✎</button> ' +
-          '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(e.id) + '" title="Supprimer">🗑</button></td>' +
+          '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(e.id) + '" title="Supprimer">🗑</button></td>' +
           '</tr>';
       }
       var etat = joursRestants <= 0
@@ -668,20 +675,17 @@
         : '<span class="statut statut-facture">À venir</span>';
       var btnFait = ' <button type="button" class="btn-secondaire" data-action="fait" data-id="' + esc(e.id) + '" title="Valider cette échéance : crée le mouvement à cette date">✓ Fait</button>';
       var btnAnnuler = faites[e.id] ? ' <button type="button" class="btn-secondaire" data-action="annuler-fait" data-id="' + esc(e.id) + '" title="Annuler la dernière validation : réactive l\'échéance (et retire le mouvement créé)">↺ Annuler</button>' : "";
-      return '<tr>' +
-        '<td><strong>' + esc(e.libelle) + '</strong>' + infosLibelle + '</td>' +
-        '<td><span class="statut ' + badge[1] + '">' + badge[0] + '</span></td>' +
+      return '<tr data-ec="' + esc(e.id) + '" class="ligne-type ligne-' + esc(e.type) + '" title="' + esc(badge[0]) + ' · cliquez pour modifier" style="cursor:pointer">' +
+        '<td><strong>' + esc(e.libelle) + '</strong>' + infosLibelle + periodeSousNom + '</td>' +
         '<td style="font-size:.85rem">' + esc(x.compte) + '</td>' +
         '<td class="num"><strong>' + fEuro(e.montant) + '</strong>' +
         (e.periodicite !== "mensuel" ? '<br><span style="font-size:.68rem;color:#8296aa">≈ ' + fEuro(Math.round(equivalentMensuel(e) * 100) / 100) + ' / mois</span>' : "") + '</td>' +
-        '<td>' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' <span style="color:#8296aa">le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span></td>' +
         '<td>' + quand + mentionFin + '</td>' +
         '<td>' + etat + btnFait + btnAnnuler + '</td>' +
-        '<td class="actions"><button type="button" class="btn-secondaire" data-action="modifier" data-id="' + esc(e.id) + '" title="Modifier">✎</button> ' +
-        '<button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(e.id) + '" title="Supprimer">🗑</button></td>' +
+        '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(e.id) + '" title="Supprimer">🗑</button></td>' +
         '</tr>';
-    }).join("") || '<tr><td colspan="8" class="vide">' + (filtre.texte || filtre.type || filtre.compte ? "Aucune échéance ne correspond aux filtres." : "Aucune opération récurrente — ajoutez votre loyer, vos abonnements, vos impôts…") + '</td></tr>';
-    majEntetes("data-tri", tri, { libelle: "Libellé", type: "Type", compte: "Compte", montant: "Montant", periodicite: "Périodicité", prochaine: "Prochaine échéance" });
+    }).join("") || '<tr><td colspan="6" class="vide">' + (filtre.texte || filtre.type || filtre.compte ? "Aucune échéance ne correspond aux filtres." : "Aucune opération récurrente — ajoutez votre loyer, vos abonnements, vos impôts…") + '</td></tr>';
+    majEntetes("data-tri", tri, { libelle: "Libellé", compte: "Compte", montant: "Montant", prochaine: "Prochaine échéance" });
 
     var elDep = document.getElementById("kpi-charges");
     var elRev = document.getElementById("kpi-revenus");

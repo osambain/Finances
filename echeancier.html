@@ -147,14 +147,14 @@
         </select>
         <button type="button" id="btn-tout-fait" class="btn-primaire" title="Cocher Fait toutes les échéances d'un coup — et anticiper le cycle suivant (mois ou semaine d'avant) si déjà à jour">✓ Tout valider</button>
       </div>
-      <p class="aide aide-scroll">Sur mobile, faites glisser le tableau horizontalement — la colonne Libellé reste visible.</p>
+      <p class="aide aide-scroll">Le type est indiqué par la couleur de la ligne : rouge = dépense, vert = revenu, bleu = virement. Cliquez sur une ligne pour la modifier.</p>
       <div style="overflow-x:auto">
         <table class="table-evenements" id="table-echeances">
-          <thead><tr><th data-tri="libelle">Libellé</th><th data-tri="type">Type</th><th data-tri="compte">Compte</th><th class="num" data-tri="montant">Montant</th><th data-tri="periodicite">Périodicité</th><th data-tri="prochaine">Prochaine échéance</th><th>Ce cycle</th><th></th></tr></thead>
+          <thead><tr><th data-tri="libelle">Libellé</th><th data-tri="compte">Compte</th><th class="num" data-tri="montant">Montant</th><th data-tri="prochaine">Prochaine échéance</th><th>Ce cycle</th><th></th></tr></thead>
           <tbody id="tbody-echeances"></tbody>
         </table>
       </div>
-      <p class="aide">Cliquez sur un titre de colonne (Libellé, Type, Compte, Montant, Périodicité, Prochaine échéance) pour trier — recliquez pour inverser l'ordre.</p>
+      <p class="aide">Cliquez sur un titre de colonne (Libellé, Compte, Montant, Prochaine échéance) pour trier — recliquez pour inverser l'ordre.</p>
     </section>
   </main>
 
@@ -165,6 +165,6 @@
   <script src="assets/commun.js?v=16"></script>
   <script src="assets/auto-publie.js?v=2"></script>
   <script src="assets/nav.js?v=12"></script>
-  <script src="assets/echeancier.js?v=14"></script>
+  <script src="assets/echeancier.js?v=15"></script>
 </body>
 </html>
