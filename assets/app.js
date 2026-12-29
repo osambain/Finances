@@ -152,12 +152,11 @@
       for (var iF = idxAuj + 1; iF < nb; iF++) cheminFutur += "L" + x(iF).toFixed(1) + " " + y(valeurs[iF]).toFixed(1) + " ";
       balises.push('<path d="' + cheminFutur + '" fill="none" stroke="#49FFA5" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>');
     }
-    // étiquettes de jours (mois indiqué au 1er de chaque mois et au début) + point du jour
+    // étiquettes de jours au format JJ/MM + point du jour
     var pas = Math.max(1, Math.ceil(nb / 10));
     for (var i2 = 0; i2 < nb; i2++) {
       if (i2 % pas === 0 || jours[i2] === 1 || i2 === idxAuj) {
-        var etq = pad(jours[i2]);
-        if (i2 === 0 || jours[i2] === 1) etq = jours[i2] + " " + MOIS_COURTS[moisDesJours[i2] - 1];
+        var etq = pad(jours[i2]) + "/" + pad(moisDesJours[i2]);
         balises.push('<text x="' + x(i2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + etq + '</text>');
       }
       if (i2 === idxAuj) {
@@ -172,7 +171,6 @@
       '<p class="aide" style="margin-top:4px">Compte commun, centré sur aujourd\u2019hui (1 mois avant, 1 mois apr\u00e8s) \u00b7 trait plein : mouvements \u00e0 date \u00b7 pointill\u00e9s : op\u00e9rations d\u00e9j\u00e0 saisies pour le mois \u00e0 venir \u00b7 un point par jour.</p>';
   }
 
-  var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   var MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
   // Camemberts : répartition des dépenses par catégorie — à gauche le mois
