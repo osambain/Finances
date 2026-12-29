@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T08:30:30.071Z",
+  "dateMaj": "2026-12-29T08:31:09.394Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -854,6 +854,20 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "maj": "2026-12-29T08:29:18.941Z",
+      "pointe": true
+    },
+    {
+      "id": "fmy8g50uvij7tn3",
+      "date": "2026-12-29",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "revenu",
+      "categorie": "Remboursement",
+      "libelle": "CPAM",
+      "montant": 62,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "maj": "2026-12-29T08:30:49.381Z",
       "pointe": true
     }
   ],
