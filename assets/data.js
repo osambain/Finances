@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T14:05:01.514Z",
+  "dateMaj": "2026-12-29T14:05:56.196Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1475,10 +1475,10 @@ window.FINANCES = {
       "jourSemaine": "",
       "debut": "2027-01",
       "dateFin": "",
-      "categorie": "",
+      "categorie": "Épargne",
       "compte": "fmy0p23e2vw6sa1",
       "compteCible": "fmy0ofuwsjp1tqf",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "maj": "2026-12-29T14:05:36.186Z"
     },
     {
       "id": "fmy1ha8wjf2dlid",
