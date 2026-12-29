@@ -502,6 +502,13 @@
       // ligne cliquable : charge l'echeance dans le formulaire (modification)
       var trL = e.target.closest ? e.target.closest("tr[data-ec]") : null;
       if (trL) {
+        // rebond visuel : la ligne plonge puis remonte, preuve du clic
+        if (trL.classList) {
+          trL.classList.remove("rebond");
+          void trL.offsetWidth; // force le redemarrage de l'animation
+          trL.classList.add("rebond");
+          setTimeout(function () { trL.classList.remove("rebond"); }, 400);
+        }
         var idL = trL.getAttribute("data-ec");
         var ecL = null;
         liste().forEach(function (x) { if (x.id === idL) ecL = x; });

@@ -733,6 +733,17 @@ main > .panneau { margin-bottom: 16px; }
   .form-grille { grid-template-columns: repeat(2, 1fr); }
 }
 .table-evenements tr:hover td { background: #161e27; }
+
+/* Échéancier : rebond visuel quand on touche une ligne (retour tactile) */
+@keyframes clic-rebond {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.985); }
+  70% { transform: scale(1.006); }
+  100% { transform: scale(1); }
+}
+#table-echeances tr.rebond > td { animation: clic-rebond .35s ease; }
+#table-echeances tr.rebond { background: #1c2735; }
+#table-echeances tr.rebond > td { background: #1c2735; }
 .table-evenements td.actions { white-space: nowrap; }
 .table-evenements td.actions button {
   padding: 0.35rem 0.7rem;
