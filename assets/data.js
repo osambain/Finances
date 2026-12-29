@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T13:06:18.938Z",
+  "dateMaj": "2026-12-29T14:05:01.514Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1302,9 +1302,13 @@ window.FINANCES = {
       "montant": 15,
       "periodicite": "mensuel",
       "jour": 5,
+      "jourSemaine": "",
       "debut": "2027-01",
+      "dateFin": "",
       "categorie": "Autre",
-      "compte": "fmxx5ambw71oqd2"
+      "compte": "fmxx5ambw71oqd2",
+      "compteCible": "",
+      "maj": "2026-12-29T14:04:41.512Z"
     },
     {
       "id": "fmxyylkp5v0wabz",
@@ -1411,9 +1415,10 @@ window.FINANCES = {
       "jourSemaine": "",
       "debut": "2027-01",
       "dateFin": "",
-      "categorie": "",
+      "categorie": "Logement",
       "compte": "fmxx5ambw71oqd2",
-      "compteCible": "fmy0lus9pnofdqt"
+      "compteCible": "fmy0lus9pnofdqt",
+      "maj": "2026-12-29T14:04:00.097Z"
     },
     {
       "id": "fmy0p4zxfqzvbt6",
@@ -1425,9 +1430,10 @@ window.FINANCES = {
       "jourSemaine": "",
       "debut": "2027-01",
       "dateFin": "",
-      "categorie": "",
+      "categorie": "Logement",
       "compte": "fmy0p23e2vw6sa1",
-      "compteCible": "fmy0lus9pnofdqt"
+      "compteCible": "fmy0lus9pnofdqt",
+      "maj": "2026-12-29T14:04:08.191Z"
     },
     {
       "id": "fmy0p87otl30n4u",
@@ -1608,9 +1614,10 @@ window.FINANCES = {
       "jourSemaine": "",
       "debut": "2027-01",
       "dateFin": "",
-      "categorie": "",
+      "categorie": "Alimentation",
       "compte": "fmy0p23e2vw6sa1",
-      "compteCible": "fmxx5kvxjhiffy1"
+      "compteCible": "fmxx5kvxjhiffy1",
+      "maj": "2026-12-29T14:04:23.769Z"
     },
     {
       "id": "fmy1m3l3jzyol2j",
