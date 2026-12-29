@@ -51,11 +51,9 @@
       var d = String(h.date);
       if (!parDate[d] || h.source === "manuel") parDate[d] = Number(h.valeur);
     });
-    // Fenetre : depuis lundi dernier (si aujourd'hui est lundi, on remonte
-    // d'une semaine pour garder au moins une semaine de comparaison).
-    var dec = (auj.getDay() + 6) % 7; // 0 = lundi ... 6 = dimanche
-    if (dec === 0) dec = 7;
-    var debut = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() - dec);
+    // Fenetre glissante : 1 mois avant aujourd'hui (reglage simple a faire
+    // evoluer plus tard : changer le -1 ci-dessous).
+    var debut = new Date(auj.getFullYear(), auj.getMonth() - 1, auj.getDate());
     var debutISO = debut.getFullYear() + "-" + String(debut.getMonth() + 1).padStart(2, "0") + "-" + String(debut.getDate()).padStart(2, "0");
     var dates = Object.keys(parDate).filter(function (d) { return d >= debutISO; }).sort();
     if (dates[dates.length - 1] !== aujISO && totalActuel > 0) { parDate[aujISO] = totalActuel; dates.push(aujISO); }
@@ -95,23 +93,25 @@
     var chemin = "";
     dates.forEach(function (d, i) { chemin += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(parDate[d]).toFixed(1) + " "; });
     balises.push('<path d="' + chemin + '" fill="none" stroke="#49FFA5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>');
+    // Etiquettes aerees : au maximum 8 dates/valeurs affichees, plus la derniere
+    var pas = Math.ceil(dates.length / 8);
     dates.forEach(function (d, i) {
       var px = x(i), py = y(parDate[d]);
       var dernier = i === dates.length - 1;
       balises.push('<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (dernier ? 5 : 3.5) + '" fill="' + (dernier ? "#ffffff" : "#49FFA5") + '" stroke="#49FFA5" stroke-width="2"/>');
+      if (!dernier && i % pas !== 0) return;
       balises.push('<text x="' + px.toFixed(1) + '" y="' + (py - 10).toFixed(1) + '" text-anchor="middle" font-size="10.5" fill="#e8eef4">' + euroCourt(parDate[d]) + '</text>');
       balises.push('<text x="' + px.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + d.slice(8, 10) + "/" + d.slice(5, 7) + '</text>');
     });
     // variation sur la periode
     var diff = Math.round((vals[vals.length - 1] - vals[0]) * 100) / 100;
     var pct = vals[0] !== 0 ? (diff / vals[0]) * 100 : 0;
-    var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-    var nomDebut = JOURS[debut.getDay()] + " " + debutISO.slice(8, 10) + "/" + debutISO.slice(5, 7);
+    var nomDebut = "le " + debutISO.slice(8, 10) + "/" + debutISO.slice(5, 7);
     var signe = diff > 0 ? "+" : "";
     var texteVariation = signe + fEuro(diff) + " (" + signe + pct.toFixed(2).replace(".", ",") + " %)";
     var coulVar = diff >= 0 ? "#49FFA5" : "#f87171";
     zone.innerHTML =
-      '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution du portefeuille depuis lundi dernier">' +
+      '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img" aria-label="\u00c9volution du portefeuille sur le mois glissant">' +
       balises.join("") + '</svg>' +
       '<p class="aide" style="margin-top:4px">Depuis ' + nomDebut + ' : <strong style="color:' + coulVar + '">' + texteVariation + '</strong> \u00b7 un relev\u00e9 par jour (robot en soir\u00e9e ou relev\u00e9 manuel) \u00b7 point du jour = valeur actuelle du portefeuille.</p>';
   }
