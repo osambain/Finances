@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-28T18:23:19.381Z",
+  "dateMaj": "2026-12-29T00:29:29.092Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -361,10 +361,13 @@ window.FINANCES = {
       "date": "2027-01-05",
       "compte": "fmxx5kvxjhiffy1",
       "type": "depense",
-      "categorie": "Autre",
+      "categorie": "Enfant",
       "libelle": "Récurrent — Thibault Lycée",
       "montant": 219,
-      "compteCible": ""
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "maj": "2026-12-29T00:29:09.088Z"
     },
     {
       "id": "ec-fmy1hd5gyztr14i-202701",
