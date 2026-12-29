@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T14:05:56.196Z",
+  "dateMaj": "2026-12-29T14:08:10.884Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -310,13 +310,13 @@ window.FINANCES = {
       "date": "2027-01-13",
       "compte": "fmy0p23e2vw6sa1",
       "type": "depense",
-      "categorie": "",
+      "categorie": "Abonnements",
       "libelle": "Récurrent — Mobile",
       "montant": 10.67,
-      "par": "Marie",
+      "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
-      "maj": "2026-12-29T08:38:26.778Z"
+      "maj": "2026-12-29T14:07:50.874Z"
     },
     {
       "id": "ec-fmy0p94dbt6lbap-202701",
@@ -1680,9 +1680,11 @@ window.FINANCES = {
       "jour": 1,
       "jourSemaine": 3,
       "debut": "2027-12",
-      "categorie": "",
+      "dateFin": "",
+      "categorie": "Épargne",
       "compte": "fmxx5ambw71oqd2",
-      "compteCible": "fmy0pfg4yv5ruuv"
+      "compteCible": "fmy0pfg4yv5ruuv",
+      "maj": "2026-12-29T14:06:02.345Z"
     }
   ],
   "historique": [
