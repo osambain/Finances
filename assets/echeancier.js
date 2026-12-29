@@ -479,7 +479,7 @@
       jourSemaine: periodicite === "hebdomadaire" ? jourSemaine : "",
       debut: debut,
       dateFin: fin || "",
-      categorie: type === "virement" ? "" : categorie,
+      categorie: categorie, // y compris pour les virements (ex. Epargne)
       compte: compte,
       compteCible: type === "virement" ? cible : ""
     };
