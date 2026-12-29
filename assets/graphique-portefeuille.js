@@ -75,19 +75,17 @@
       return;
     }
     var vals = dates.map(function (d) { return parDate[d].valeur; });
-    var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
-    // Echelle verticale zoomee sur la periode : la moindre variation est visible
-    var amplitude = vmax - vmin;
-    var marge = amplitude > 0.005 ? amplitude * 0.3 : Math.max(1, vmax * 0.002);
-    var ymin = vmin - marge, ymax = vmax + marge;
+    var vmax = Math.max.apply(null, vals);
+    // Empilement depuis 0 : l'axe couvre 0 -> total (chaque bande garde sa
+    // vraie epaisseur) ; marge au-dessus du total pour les etiquettes.
+    var ymin = 0, ymax = vmax * 1.06;
     var W = 660, H = 300, mg = 76, md = 34, mh = 20, mb = 30;
     var lg = W - mg - md, ht = H - mh - mb;
     function x(i) { return mg + (lg * i) / (dates.length - 1); }
     function y(v) { return mh + ht - (ht * (v - ymin)) / (ymax - ymin); }
-    // Les aires sont empilees a partir du bas de l'echelle zoomee (ymin) :
-    // l'epaisseur de chaque bande = valeur de la famille, le haut de la pile
-    // = total du portefeuille.
-    function yCum(c) { return y(vmin + c); }
+    // Les aires sont empilees depuis 0 : l'epaisseur de chaque bande =
+    // valeur de la famille, le haut de la pile = total du portefeuille.
+    function yCum(c) { return y(c); }
     // Repartition par famille a chaque date : reelle quand le releve la
     // contient (robot depuis l'ajout), sinon reconstituee au prorata des
     // valeurs actuelles (anciens releves sans detail).
