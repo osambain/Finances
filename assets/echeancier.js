@@ -405,48 +405,21 @@
   document.getElementById("ec-type").addEventListener("change", majChampCible);
   document.getElementById("ec-periodicite").addEventListener("change", majChampPeriode);
 
-  // ===== Suggestions de catégorie : puces cliquables sous le champ =====
-  // La liste native <datalist> ne s’affiche pas de façon fiable sur mobile
-  // (iOS Safari notamment) : ces puces garantissent une liste visible au toucher.
-  var CATEGORIES_FIXES_EC = ["Alimentation", "Logement", "Transport", "Santé", "Enfant", "Loisirs", "Abonnements", "Impôts", "Assurance", "Salaire", "Autre"];
-  var champCat = document.getElementById("ec-categorie");
-  var zoneSugg = document.getElementById("ec-categorie-suggestions");
-  function categoriesSuggerees() {
+  // ===== Liste déroulante Catégorie : identique à la page Opérations =====
+  // Liste fixe + catégories déjà utilisées (échéances et mouvements),
+  // le tout classé alphabétiquement.
+  var CATEGORIES_FIXES_EC = ["Alimentation", "Logement", "Transport", "Santé", "Enfant", "Loisirs", "Abonnements", "Impôts", "Salaire", "Remboursement", "Assurance", "Frais Carte", "Gestion compte", "Épargne", "Investissement", "Autre"];
+  function remplirCategories() {
+    var sel = document.getElementById("ec-categorie");
+    if (!sel) return;
     var presentes = {};
     CATEGORIES_FIXES_EC.forEach(function (c) { presentes[c] = true; });
     liste().forEach(function (e2) { if (e2 && e2.categorie) presentes[e2.categorie] = true; });
     (window.financesMouvements ? window.financesMouvements() : []).forEach(function (m2) { if (m2 && m2.categorie) presentes[m2.categorie] = true; });
-    var res = Object.keys(presentes).sort(function (a, b) {
-      var ia = CATEGORIES_FIXES_EC.indexOf(a), ib = CATEGORIES_FIXES_EC.indexOf(b);
-      if (ia !== -1 && ib !== -1) return ia - ib;
-      if (ia !== -1) return -1;
-      if (ib !== -1) return 1;
-      return a.localeCompare(b);
-    });
-    return res;
-  }
-  function afficherSuggestionsCat() {
-    if (!zoneSugg) return;
-    var cats = categoriesSuggerees();
-    var html = "";
-    for (var i = 0; i < cats.length; i++) {
-      html += '<button type="button" class="puce-categorie" data-cat="' + esc(cats[i]) + '">' + esc(cats[i]) + '</button>';
-    }
-    zoneSugg.innerHTML = html;
-    zoneSugg.hidden = false;
-  }
-  function masquerSuggestionsCat() { if (zoneSugg) zoneSugg.hidden = true; }
-  if (champCat && zoneSugg) {
-    champCat.addEventListener("focus", afficherSuggestionsCat);
-    champCat.addEventListener("input", afficherSuggestionsCat);
-    // délai au blur : laisse le temps au clic sur une puce d'être pris en compte
-    champCat.addEventListener("blur", function () { setTimeout(masquerSuggestionsCat, 200); });
-    zoneSugg.addEventListener("click", function (e) {
-      var b = e.target && e.target.closest ? e.target.closest("button[data-cat]") : null;
-      if (!b) return;
-      champCat.value = b.getAttribute("data-cat");
-      masquerSuggestionsCat();
-    });
+    var toutes = Object.keys(presentes).sort(function (a, b) { return a.localeCompare(b, "fr"); });
+    var html = '<option value="">— Aucune —</option>';
+    toutes.forEach(function (c) { html += '<option value="' + esc(c) + '">' + esc(c) + '</option>'; });
+    sel.innerHTML = html;
   }
 
   form.addEventListener("submit", function (e) {
@@ -490,6 +463,7 @@
     }
     if (!remplace) listeLoc.push(ec);
     window.financesEnregistrer(CLE, listeLoc);
+    remplirCategories();
     viderFormulaire();
     rendreTable();
   });
@@ -736,6 +710,7 @@
     var nom = document.getElementById("nom-visiteur");
     if (nom && window.financesNomConnecte && window.financesNomConnecte()) { nom.textContent = window.financesNomConnecte() + " · "; nom.hidden = false; }
     remplirComptes();
+    remplirCategories();
     viderFormulaire();
     rendreTable();
   };

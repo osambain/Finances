@@ -47,10 +47,10 @@
     CATEGORIES_FIXES.forEach(function (c) { presentes[c] = true; });
     liste().forEach(function (m) { if (m.categorie) presentes[m.categorie] = true; });
     if (window.financesEcheances) window.financesEcheances().forEach(function (e2) { if (e2.categorie) presentes[e2.categorie] = true; });
-    var extras = Object.keys(presentes).filter(function (c) { return CATEGORIES_FIXES.indexOf(c) === -1; }).sort();
+    // tout classé alphabétiquement (liste unique partagée avec l'échéancier)
+    var toutes = Object.keys(presentes).sort(function (a, b) { return a.localeCompare(b, "fr"); });
     var html = '<option value="">— Aucune —</option>';
-    CATEGORIES_FIXES.forEach(function (c) { html += '<option value="' + esc(c) + '">' + esc(c) + '</option>'; });
-    extras.forEach(function (c) { html += '<option value="' + esc(c) + '">' + esc(c) + '</option>'; });
+    toutes.forEach(function (c) { html += '<option value="' + esc(c) + '">' + esc(c) + '</option>'; });
     sel.innerHTML = html;
   }
 
@@ -59,10 +59,8 @@
     document.getElementById("ligne-cible").hidden = type !== "virement";
     document.getElementById("ligne-date-cible").hidden = type !== "virement";
     if (type === "virement") {
-      document.getElementById("mv-categorie").parentElement.hidden = true;
       document.getElementById("libelle-libelle").textContent = "Motif";
     } else {
-      document.getElementById("mv-categorie").parentElement.hidden = false;
       document.getElementById("libelle-libelle").textContent = "Libellé";
     }
   }
@@ -119,7 +117,7 @@
     var mv = {
       id: idEnCours() || window.financesNouvelId(),
       date: date, compte: compte, type: type,
-      categorie: type === "virement" ? "" : categorie,
+      categorie: categorie, // y compris pour les virements (ex. Épargne)
       libelle: libelle, montant: montant,
       par: (window.financesNomConnecte && window.financesNomConnecte()) || "",
       compteCible: type === "virement" ? cible : "",

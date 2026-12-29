@@ -94,21 +94,7 @@
         </div>
         <div class="champ">
           <label for="ec-categorie">Catégorie (facultatif)</label>
-          <input type="text" id="ec-categorie" list="liste-categories" placeholder="Ex. Logement">
-          <datalist id="liste-categories">
-            <option value="Alimentation">
-            <option value="Logement">
-            <option value="Transport">
-            <option value="Santé">
-            <option value="Enfant">
-            <option value="Loisirs">
-            <option value="Abonnements">
-            <option value="Impôts">
-            <option value="Assurance">
-            <option value="Salaire">
-            <option value="Autre">
-          </datalist>
-          <div id="ec-categorie-suggestions" class="suggestions-categorie" hidden aria-label="Catégories suggérées"></div>
+          <select id="ec-categorie"></select>
         </div>
         <div class="champ">
           <label for="ec-compte" id="libelle-compte">Compte concerné (facultatif)</label>
@@ -165,6 +151,6 @@
   <script src="assets/commun.js?v=16"></script>
   <script src="assets/auto-publie.js?v=2"></script>
   <script src="assets/nav.js?v=12"></script>
-  <script src="assets/echeancier.js?v=17"></script>
+  <script src="assets/echeancier.js?v=18"></script>
 </body>
 </html>
