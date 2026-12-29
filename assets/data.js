@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T08:42:22.784Z",
+  "dateMaj": "2026-12-29T13:00:25.103Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -529,7 +529,9 @@ window.FINANCES = {
       "categorie": "Impôts",
       "libelle": "CFE",
       "montant": 510,
-      "compteCible": ""
+      "compteCible": "",
+      "pointe": true,
+      "maj": "2026-12-29T13:00:05.100Z"
     },
     {
       "id": "fmy1pz3ei3ld08r",
@@ -890,6 +892,20 @@ window.FINANCES = {
       "maj": "2026-12-29T08:32:06.861Z",
       "pointeSrc": true,
       "pointeDst": true,
+      "pointe": true
+    },
+    {
+      "id": "fmy8ju4nqe5hdg0",
+      "date": "2026-12-29",
+      "compte": "fmy0oenylta9c6w",
+      "type": "depense",
+      "categorie": "Alimentation",
+      "libelle": "Boulangerie",
+      "montant": 1,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "maj": "2026-12-29T10:14:23.186Z",
       "pointe": true
     }
   ],
@@ -1263,8 +1279,7 @@ window.FINANCES = {
       "jour": 5,
       "debut": "2027-01",
       "categorie": "Abonnements",
-      "compte": "fmxx5ambw71oqd2",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compte": "fmxx5ambw71oqd2"
     },
     {
       "id": "fmxyyeu3gnbyxu7",
@@ -1275,8 +1290,7 @@ window.FINANCES = {
       "jour": 5,
       "debut": "2027-01",
       "categorie": "Autre",
-      "compte": "fmxx5ambw71oqd2",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compte": "fmxx5ambw71oqd2"
     },
     {
       "id": "fmxyylkp5v0wabz",
@@ -1290,8 +1304,7 @@ window.FINANCES = {
       "dateFin": "",
       "categorie": "Gestion compte",
       "compte": "fmxx5ambw71oqd2",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmxyzhx0a11m92i",
@@ -1302,8 +1315,7 @@ window.FINANCES = {
       "jour": 5,
       "debut": "2027-01",
       "categorie": "Gestion compte",
-      "compte": "fmxx5ambw71oqd2",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compte": "fmxx5ambw71oqd2"
     },
     {
       "id": "fmy0m1nls63xy53",
@@ -1317,8 +1329,7 @@ window.FINANCES = {
       "dateFin": "",
       "categorie": "Assurance",
       "compte": "fmy0lus9pnofdqt",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy0m29p3tupgt3",
@@ -1332,8 +1343,7 @@ window.FINANCES = {
       "dateFin": "",
       "categorie": "Assurance",
       "compte": "fmy0lus9pnofdqt",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy0m3fnofgknjk",
@@ -1347,8 +1357,7 @@ window.FINANCES = {
       "dateFin": "",
       "categorie": "Logement",
       "compte": "fmy0lus9pnofdqt",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy0m6ryhqx24fp",
@@ -1362,8 +1371,7 @@ window.FINANCES = {
       "dateFin": "",
       "categorie": "Épargne",
       "compte": "fmy0m54i639zzgu",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy0mhx1o19a4ik",
@@ -1377,8 +1385,7 @@ window.FINANCES = {
       "dateFin": "",
       "categorie": "Abonnements",
       "compte": "fmy0lw34z30qdyg",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy0ozyqehr6cyl",
@@ -1392,8 +1399,7 @@ window.FINANCES = {
       "dateFin": "",
       "categorie": "",
       "compte": "fmxx5ambw71oqd2",
-      "compteCible": "fmy0lus9pnofdqt",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": "fmy0lus9pnofdqt"
     },
     {
       "id": "fmy0p4zxfqzvbt6",
@@ -1405,8 +1411,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "",
       "compte": "fmy0p23e2vw6sa1",
-      "compteCible": "fmy0lus9pnofdqt",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": "fmy0lus9pnofdqt"
     },
     {
       "id": "fmy0p87otl30n4u",
@@ -1427,14 +1432,16 @@ window.FINANCES = {
       "id": "fmy0p94dbt6lbap",
       "libelle": "Mobile",
       "type": "depense",
-      "montant": 8.69,
+      "montant": 10.67,
       "periodicite": "mensuel",
       "jour": 28,
+      "jourSemaine": "",
       "debut": "2027-01",
+      "dateFin": "",
       "categorie": "Abonnements",
       "compte": "fmy0p23e2vw6sa1",
       "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "maj": "2026-12-29T09:01:30.209Z"
     },
     {
       "id": "fmy0par0ae7kvv7",
@@ -1461,8 +1468,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "Abonnements",
       "compte": "fmxx5kvxjhiffy1",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1hbjdlzjo8tg",
@@ -1474,8 +1480,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "Abonnements",
       "compte": "fmxx5kvxjhiffy1",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1hc3u7clm0xl",
@@ -1487,8 +1492,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "Impôts",
       "compte": "fmxx5kvxjhiffy1",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1hcosr7sd65x",
@@ -1502,8 +1506,7 @@ window.FINANCES = {
       "dateFin": "",
       "categorie": "Enfant",
       "compte": "fmxx5kvxjhiffy1",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1hd5gyztr14i",
@@ -1515,8 +1518,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "Abonnements",
       "compte": "fmxx5kvxjhiffy1",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1hdwnn03564y",
@@ -1528,8 +1530,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "Santé",
       "compte": "fmxx5kvxjhiffy1",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1hff50pohb1f",
@@ -1541,8 +1542,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "Santé",
       "compte": "fmxx5kvxjhiffy1",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1hgj8ogdpzda",
@@ -1556,8 +1556,7 @@ window.FINANCES = {
       "dateFin": "",
       "categorie": "Enfant",
       "compte": "fmxx5kvxjhiffy1",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1hi6ez8q6qcc",
@@ -1569,8 +1568,7 @@ window.FINANCES = {
       "debut": "2027-02",
       "categorie": "Abonnements",
       "compte": "fmxx5kvxjhiffy1",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1lii3yx2sbp1",
@@ -1582,8 +1580,7 @@ window.FINANCES = {
       "debut": "2027-02",
       "categorie": "Salaire",
       "compte": "fmy0p23e2vw6sa1",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1lmdr02obd35",
@@ -1595,8 +1592,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "",
       "compte": "fmy0p23e2vw6sa1",
-      "compteCible": "fmxx5kvxjhiffy1",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": "fmxx5kvxjhiffy1"
     },
     {
       "id": "fmy1m3l3jzyol2j",
@@ -1609,8 +1605,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "Abonnements",
       "compte": "fmy0lw34z30qdyg",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1m4i0x47h91i",
@@ -1623,8 +1618,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "Assurance",
       "compte": "fmy0lw34z30qdyg",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy1m55jq5044h7",
@@ -1637,8 +1631,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "Assurance",
       "compte": "fmy0lw34z30qdyg",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy2sl7xcl875i9",
@@ -1651,8 +1644,7 @@ window.FINANCES = {
       "debut": "2027-01",
       "categorie": "Assurance",
       "compte": "fmy0lw34z30qdyg",
-      "compteCible": "",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": ""
     },
     {
       "id": "fmy4kynshiwofsb",
@@ -1665,8 +1657,7 @@ window.FINANCES = {
       "debut": "2027-12",
       "categorie": "",
       "compte": "fmxx5ambw71oqd2",
-      "compteCible": "fmy0pfg4yv5ruuv",
-      "maj": "2026-12-29T08:41:23.164Z"
+      "compteCible": "fmy0pfg4yv5ruuv"
     }
   ],
   "historique": [
