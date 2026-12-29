@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T14:15:44.804Z",
+  "dateMaj": "2026-12-29T14:16:53.913Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -748,27 +748,28 @@ window.FINANCES = {
       "date": "2026-12-28",
       "compte": "fmy0p23e2vw6sa1",
       "type": "depense",
-      "categorie": "",
+      "categorie": "Loisirs",
       "libelle": "Lego",
       "montant": 69.99,
-      "par": "Marie",
+      "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
-      "pointe": true
+      "pointe": true,
+      "maj": "2026-12-29T14:16:33.904Z"
     },
     {
       "id": "fmy700yotmfjoiv",
       "date": "2026-12-28",
       "compte": "fmy0p23e2vw6sa1",
       "type": "depense",
-      "categorie": "",
+      "categorie": "Épargne",
       "libelle": "Thibault",
       "montant": 50,
       "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
       "pointe": true,
-      "maj": "2026-12-29T08:28:27.537Z"
+      "maj": "2026-12-29T14:16:23.322Z"
     },
     {
       "id": "fmy708qihs355lj",
@@ -816,16 +817,16 @@ window.FINANCES = {
       "date": "2026-12-28",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
-      "categorie": "",
+      "categorie": "Épargne",
       "libelle": "Virement",
       "montant": 50,
-      "par": "Marie",
+      "par": "Sambain",
       "compteCible": "fmy0ofuwsjp1tqf",
       "dateDst": "",
+      "pointe": true,
       "pointeSrc": true,
       "pointeDst": true,
-      "pointe": true,
-      "maj": "2026-12-28T18:22:59.378Z"
+      "maj": "2026-12-29T14:16:11.862Z"
     },
     {
       "id": "fmy8fxtkdtoyraf",
