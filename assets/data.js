@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T15:26:17.268Z",
+  "dateMaj": "2026-12-30T15:28:29.799Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1099,7 +1099,8 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "dateDebit": "",
-      "maj": "2026-12-30T15:25:35.664Z"
+      "maj": "2026-12-30T15:27:19.924Z",
+      "pointe": true
     },
     {
       "id": "fmyaaes9eax0px6",
@@ -1114,6 +1115,21 @@ window.FINANCES = {
       "dateDst": "",
       "dateDebit": "",
       "maj": "2026-12-30T15:25:57.266Z"
+    },
+    {
+      "id": "fmyaahmirzxelfm",
+      "date": "2026-12-30",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Santé",
+      "libelle": "Pharmacie",
+      "montant": 42.41,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "",
+      "pointe": true,
+      "maj": "2026-12-30T15:28:09.796Z"
     }
   ],
   "valeurs": [],
