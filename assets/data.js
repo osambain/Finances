@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T11:50:32.665Z",
+  "dateMaj": "2026-12-30T12:31:11.268Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1061,12 +1061,13 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "Autre",
       "libelle": "DD Externe",
-      "montant": 179.99,
+      "montant": 149.99,
       "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
+      "dateDebit": "",
       "pointe": true,
-      "maj": "2026-12-30T10:44:42.054Z"
+      "maj": "2026-12-30T12:30:51.166Z"
     },
     {
       "id": "fmya0ntzzjw675d",
