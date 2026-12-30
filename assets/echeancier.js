@@ -408,7 +408,7 @@
   // ===== Liste déroulante Catégorie : identique à la page Opérations =====
   // Liste fixe + catégories déjà utilisées (échéances et mouvements),
   // le tout classé alphabétiquement.
-  var CATEGORIES_FIXES_EC = ["Alimentation", "Logement", "Transport", "Santé", "Enfant", "Loisirs", "Abonnements", "Impôts", "Salaire", "Remboursement", "Assurance", "Frais Carte", "Gestion compte", "Épargne", "Investissement", "Autre"];
+  var CATEGORIES_FIXES_EC = ["Alimentation", "Logement", "Transport", "Santé", "Enfant", "Loisirs", "Abonnements", "Impôts", "Salaire", "Remboursement", "Assurance", "Frais Carte", "Gestion compte", "Épargne", "Investissement", "Espèce", "Autre"];
   function remplirCategories() {
     var sel = document.getElementById("ec-categorie");
     if (!sel) return;

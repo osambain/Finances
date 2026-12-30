@@ -39,7 +39,7 @@
 
   // Liste déroulante Catégorie : liste fixe + catégories déjà utilisées
   // (mouvements et échéances), pour toujours pouvoir rouvrir/modifier une fiche.
-  var CATEGORIES_FIXES = ["Alimentation", "Logement", "Transport", "Santé", "Enfant", "Loisirs", "Abonnements", "Impôts", "Salaire", "Remboursement", "Assurance", "Frais Carte", "Gestion compte", "Épargne", "Investissement", "Autre"];
+  var CATEGORIES_FIXES = ["Alimentation", "Logement", "Transport", "Santé", "Enfant", "Loisirs", "Abonnements", "Impôts", "Salaire", "Remboursement", "Assurance", "Frais Carte", "Gestion compte", "Épargne", "Investissement", "Espèce", "Autre"];
   function remplirCategories() {
     var sel = document.getElementById("mv-categorie");
     if (!sel) return;
