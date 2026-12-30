@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-29T18:13:30.683Z",
+  "dateMaj": "2026-12-30T08:03:57.780Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -292,7 +292,10 @@ window.FINANCES = {
       "par": "Sambain",
       "compteCible": "fmy0lus9pnofdqt",
       "dateDst": "",
-      "maj": "2026-12-29T14:15:16.604Z"
+      "maj": "2026-12-30T08:03:37.773Z",
+      "pointeSrc": true,
+      "pointeDst": false,
+      "pointe": false
     },
     {
       "id": "ec-fmy0par0ae7kvv7-202701",
@@ -946,7 +949,7 @@ window.FINANCES = {
       "id": "fmy8xqjqgwj8e6d",
       "date": "2026-12-29",
       "compte": "fmy0p23e2vw6sa1",
-      "type": "depense",
+      "type": "revenu",
       "categorie": "Santé",
       "libelle": "Sante",
       "montant": 62,
@@ -954,7 +957,7 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "pointe": true,
-      "maj": "2026-12-29T16:44:10.817Z"
+      "maj": "2026-12-29T16:44:34.368Z"
     }
   ],
   "valeurs": [],
