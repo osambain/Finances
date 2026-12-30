@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T10:54:11.914Z",
+  "dateMaj": "2026-12-30T11:15:40.143Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -731,11 +731,12 @@ window.FINANCES = {
       "montant": 20,
       "par": "Sambain",
       "compteCible": "fmy0pfg4yv5ruuv",
-      "dateDst": "2027-01-29",
+      "dateDst": "",
+      "dateDebit": "2027-01-29",
       "pointe": true,
       "pointeSrc": true,
       "pointeDst": true,
-      "maj": "2026-12-30T10:53:51.908Z"
+      "maj": "2026-12-30T11:15:20.132Z"
     },
     {
       "id": "fmy5rg6k07pl3b6",
@@ -1077,9 +1078,10 @@ window.FINANCES = {
       "montant": 20.48,
       "par": "Sambain",
       "compteCible": "fmy0pfg4yv5ruuv",
-      "dateDst": "2027-01-29",
+      "dateDst": "",
+      "dateDebit": "2027-01-29",
       "pointe": true,
-      "maj": "2026-12-30T10:53:03.264Z"
+      "maj": "2026-12-30T11:14:56.605Z"
     }
   ],
   "valeurs": [],
