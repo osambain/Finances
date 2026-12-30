@@ -89,6 +89,20 @@
     return y + "-" + ("0" + (m + 1)).slice(-2) + "-" + ("0" + d).slice(-2);
   }
 
+  // CB à débit différé : la dépense du jour J est débitée le dernier jour
+  // ouvré (lun-ven) du mois de J si J <= 20, sinon du mois suivant.
+  function dernierJourOuvre(annee, mois) { // mois 0-11
+    var d = new Date(annee, mois + 1, 0); // dernier jour du mois
+    while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1);
+    return d;
+  }
+  function dateDebitDiffere(dateISO) {
+    var annee = Number(dateISO.slice(0, 4)), mois = Number(dateISO.slice(5, 7)) - 1, jour = Number(dateISO.slice(8, 10));
+    var cible = dernierJourOuvre(annee, jour > 20 ? mois + 1 : mois);
+    return cible.getFullYear() + "-" + ("0" + (cible.getMonth() + 1)).slice(-2) + "-" + ("0" + cible.getDate()).slice(-2);
+  }
+  window.financesDateDebitDiffere = dateDebitDiffere; // pour les tests
+
   // Enregistre l'opération (dépense, revenu ou virement) dans la page Mouvements.
   // Identifiant déterministe « ec-<échéance>-<cycle> » : un re-clic ne crée jamais de doublon.
   function creerMouvementEcheance(ec, cycle) {
@@ -113,6 +127,7 @@
       montant: Number(ec.montant || 0),
       compteCible: estVirement ? ec.compteCible : ""
     };
+    if (ec.debitDiffere) mvt.dateDebit = dateDebitDiffere(mvt.date); // l'argent part en fin de mois (CB différée)
     mvtListe.push(mvt);
     window.financesEnregistrer("finances-mouvements", mvtListe);
     return mvt;
@@ -367,6 +382,7 @@
     document.getElementById("ec-categorie").value = e.categorie || "";
     document.getElementById("ec-compte").value = e.compte || "";
     document.getElementById("ec-cible").value = e.compteCible || "";
+    document.getElementById("ec-differe").checked = !!e.debitDiffere;
     majChampCible();
     document.getElementById("btn-annuler").hidden = false;
   }
@@ -434,6 +450,7 @@
     var fin = document.getElementById("ec-fin").value;
     if (fin && !/^\d{4}-\d{2}-\d{2}$/.test(fin)) { alert("La date de fin est invalide."); return; }
     var categorie = document.getElementById("ec-categorie").value.trim();
+    var differe = document.getElementById("ec-differe").checked;
     var compte = document.getElementById("ec-compte").value;
     var cible = document.getElementById("ec-cible").value;
     if (!libelle || montant == null || montant <= 0) { alert("Libellé et montant (positif) sont obligatoires."); return; }
@@ -453,6 +470,7 @@
       debut: debut,
       dateFin: fin || "",
       categorie: categorie, // y compris pour les virements (ex. Epargne)
+      debitDiffere: differe, // CB à paiement différé : débit en fin de mois
       compte: compte,
       compteCible: type === "virement" ? cible : ""
     };
@@ -640,7 +658,7 @@
         (joursRestants === 0 ? " <strong>(aujourd'hui)</strong>" : ' <span style="font-size:.68rem;color:#8296aa">dans ' + joursRestants + ' j</span>');
       var mentionFin = e.dateFin ? '<br><span style="font-size:.68rem;color:#8296aa">jusqu\'au ' + fDate(e.dateFin) + '</span>' : "";
       var cycle = cycleAValider(e, auj, faites);
-      var periodeSousNom = '<br><span style="font-size:.68rem;color:#8296aa">' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' · le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + '</span>';
+      var periodeSousNom = '<br><span style="font-size:.68rem;color:#8296aa">' + (LIBELLE_PERIODE[e.periodicite] || e.periodicite) + ' · le ' + (e.periodicite === "hebdomadaire" ? (LIBELLES_JOURS[Number(e.jourSemaine)] || "?") : e.jour) + (e.debitDiffere ? ' · CB différé' : '') + '</span>';
       if (x.terminee) {
         return '<tr data-ec="' + esc(e.id) + '" class="ligne-type ligne-' + esc(e.type) + '" title="' + esc(badge[0]) + ' · cliquez pour modifier" style="cursor:pointer;opacity:.55">' +
           '<td><strong>' + esc(e.libelle) + '</strong>' + infosLibelle + periodeSousNom + '</td>' +

@@ -104,6 +104,10 @@
           <label for="ec-cible">Vers le compte</label>
           <select id="ec-cible"><option value="">— Choisir —</option></select>
         </div>
+        <div class="champ champ-case">
+          <input type="checkbox" id="ec-differe">
+          <label for="ec-differe" title="CB à paiement différé : l'argent ne quitte le compte que le dernier jour ouvré du mois (du mois en cours si l'opération est avant le 20, du mois suivant sinon). La date d'achat reste celle du mercredi.">CB à débit différé (argent débité en fin de mois)</label>
+        </div>
         <div class="champ-ligne">
           <button type="submit" class="btn-primaire">Enregistrer</button>
           <button type="button" id="btn-annuler" class="btn btn-secondaire" hidden>Annuler</button>
@@ -151,6 +155,6 @@
   <script src="assets/commun.js?v=16"></script>
   <script src="assets/auto-publie.js?v=2"></script>
   <script src="assets/nav.js?v=12"></script>
-  <script src="assets/echeancier.js?v=19"></script>
+  <script src="assets/echeancier.js?v=20"></script>
 </body>
 </html>

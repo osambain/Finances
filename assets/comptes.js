@@ -58,6 +58,8 @@
     var type = document.getElementById("mv-type").value;
     document.getElementById("ligne-cible").hidden = type !== "virement";
     document.getElementById("ligne-date-cible").hidden = type !== "virement";
+    var ld = document.getElementById("ligne-date-debit");
+    if (ld) ld.hidden = type === "revenu";
     if (type === "virement") {
       document.getElementById("libelle-libelle").textContent = "Motif";
     } else {
@@ -70,6 +72,7 @@
     document.getElementById("mv-id").value = "";
     document.getElementById("mv-date").value = window.financesAujourdhui();
     document.getElementById("mv-date-cible").value = "";
+    document.getElementById("mv-date-debit").value = "";
     document.getElementById("btn-annuler").hidden = true;
     document.getElementById("ligne-pointe-creation").hidden = false;
     document.getElementById("mv-pointe").checked = false;
@@ -91,6 +94,7 @@
     document.getElementById("mv-compte").value = m.compte || "";
     document.getElementById("mv-cible").value = m.compteCible || "";
     document.getElementById("mv-date-cible").value = m.dateDst || "";
+    document.getElementById("mv-date-debit").value = m.dateDebit || "";
     remplirCategories(); // garantit que la catégorie de la fiche existe dans la liste
     document.getElementById("mv-categorie").value = m.categorie || "";
     document.getElementById("mv-libelle").value = m.libelle || "";
@@ -114,6 +118,7 @@
     var montant = window.financesParserMontant(document.getElementById("mv-montant").value);
     if (!date || !compte || montant == null || montant <= 0) { alert("Date, compte et montant (positif) sont obligatoires."); return; }
     var dateCible = type === "virement" ? (document.getElementById("mv-date-cible").value || "") : "";
+    var dateDebit = document.getElementById("mv-date-debit").value || "";
     if (type === "virement" && !cible) { alert("Choisissez le compte de destination du virement."); return; }
     if (type === "virement" && cible === compte) { alert("Le compte de départ et d'arrivée doivent être différents."); return; }
     if (type === "virement" && dateCible && dateCible < date) { alert("La date d'arrivée ne peut pas être antérieure à la date du virement."); return; }
@@ -126,7 +131,8 @@
       libelle: libelle, montant: montant,
       par: (window.financesNomConnecte && window.financesNomConnecte()) || "",
       compteCible: type === "virement" ? cible : "",
-      dateDst: (type === "virement" && dateCible && dateCible !== date) ? dateCible : ""
+      dateDst: (type === "virement" && dateCible && dateCible !== date) ? dateCible : "",
+      dateDebit: (dateDebit && dateDebit !== date) ? dateDebit : "" // CB différée : l'argent part ce jour-là
     };
     if (pointerCreation) mv.pointe = true; // les deux côtés pour un virement
     var listeLoc = liste();
@@ -240,6 +246,8 @@
   // côté arrivée d'un virement différé, c'est la date d'arrivée (dateDst).
   function datePour(m, idCompte) {
     if (m.type === "virement" && m.compteCible === idCompte && m.dateDst) return m.dateDst;
+    // CB à débit différé : côté départ, l'argent quitte le compte à la date de débit
+    if (m.dateDebit && m.compte === idCompte) return m.dateDebit;
     return m.date;
   }
 
@@ -470,6 +478,7 @@
         if (m.dateDst && m.compte === compteOuvert) direction += ' <span style="opacity:.65;font-size:.78rem">(arrive le ' + fDateCourt(m.dateDst) + ')</span>';
         else if (m.dateDst && m.compteCible === compteOuvert) direction += ' <span style="opacity:.65;font-size:.78rem">(parti le ' + fDateCourt(m.date) + ')</span>';
       }
+      if (m.dateDebit && m.compte === compteOuvert) direction += ' <span style="opacity:.65;font-size:.78rem">(débité le ' + fDateCourt(m.dateDebit) + ')</span>';
       var stylePointe = cotePointee(m, compteOuvert) ? 'opacity:.55;' : '';
       // le type n'a plus de colonne : la couleur de la ligne l'indique
       // sous-libellé discret : catégorie et/ou « par Prénom » (qui a créé l'opération)

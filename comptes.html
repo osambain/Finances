@@ -66,6 +66,10 @@
           <label for="mv-date-cible">Date d'arrivée (si différente)</label>
           <input type="date" id="mv-date-cible" title="Virement différé : date à laquelle l'argent arrive sur le compte de destination">
         </div>
+        <div class="champ" id="ligne-date-debit">
+          <label for="mv-date-debit">Date de débit (CB différé)</label>
+          <input type="date" id="mv-date-debit" title="CB à paiement différé : date à laquelle l'argent quitte réellement le compte (laisser vide = même jour que la date de l'opération)">
+        </div>
         <div class="champ" id="ligne-categorie">
           <label for="mv-categorie">Catégorie</label>
           <select id="mv-categorie"></select>
@@ -176,6 +180,6 @@
   <script src="assets/commun.js?v=16"></script>
   <script src="assets/auto-publie.js?v=2"></script>
   <script src="assets/nav.js?v=12"></script>
-  <script src="assets/comptes.js?v=32"></script>
+  <script src="assets/comptes.js?v=33"></script>
 </body>
 </html>
