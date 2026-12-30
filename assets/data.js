@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T15:28:29.799Z",
+  "dateMaj": "2026-12-30T18:12:13.801Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1143,8 +1143,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 37,
       "pru": 129.37,
-      "cours": 169.94,
-      "dateCours": "2026-12-29"
+      "cours": 170.58,
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxx5ppyq69pyab",
@@ -1155,8 +1155,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 8,
       "pru": 575.92,
-      "cours": 719.96,
-      "dateCours": "2026-12-29"
+      "cours": 719.69,
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxx5u98eylebls",
@@ -1168,7 +1168,7 @@ window.FINANCES = {
       "quantite": 136.5075,
       "pru": 110.2,
       "cours": 123.27,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxx679yl2jv4r6",
@@ -1180,7 +1180,7 @@ window.FINANCES = {
       "quantite": 13.829,
       "pru": 219.13,
       "cours": 232.58,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxx68kmixoqzdi",
@@ -1192,7 +1192,7 @@ window.FINANCES = {
       "quantite": 9.631,
       "pru": 232.76,
       "cours": 264.99,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxcqyb6nlu4w6",
@@ -1204,7 +1204,7 @@ window.FINANCES = {
       "quantite": 19.196,
       "pru": 224.79,
       "cours": 139.21,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxcsa6f6zse9s",
@@ -1228,7 +1228,7 @@ window.FINANCES = {
       "quantite": 17.47,
       "pru": 144.55,
       "cours": 110.04,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxcy3qfekpyso",
@@ -1240,7 +1240,7 @@ window.FINANCES = {
       "quantite": 1.271,
       "pru": 1192.41,
       "cours": 1461.43,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxcz3h9c0k692",
@@ -1252,7 +1252,7 @@ window.FINANCES = {
       "quantite": 5.113,
       "pru": 329.28,
       "cours": 375.24,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxd07ziwvohns",
@@ -1264,7 +1264,7 @@ window.FINANCES = {
       "quantite": 10.543,
       "pru": 207.59,
       "cours": 175.87,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxd1e2gonpsh6",
@@ -1276,7 +1276,7 @@ window.FINANCES = {
       "quantite": 51.855,
       "pru": 29.22,
       "cours": 34.82,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxd2d92xl78jt",
@@ -1288,7 +1288,7 @@ window.FINANCES = {
       "quantite": 6.573,
       "pru": 179.29,
       "cours": 194.35,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxd42bpuqzvg9",
@@ -1300,7 +1300,7 @@ window.FINANCES = {
       "quantite": 8.11,
       "pru": 91.96,
       "cours": 121.16,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxd4vxw1d76v1",
@@ -1312,7 +1312,7 @@ window.FINANCES = {
       "quantite": 9.854,
       "pru": 75.68,
       "cours": 93.32,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxd5mb1jtgzsv",
@@ -1324,7 +1324,7 @@ window.FINANCES = {
       "quantite": 9.053,
       "pru": 92.98,
       "cours": 88.83,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxd6jvysaxjv2",
@@ -1336,7 +1336,7 @@ window.FINANCES = {
       "quantite": 0.111,
       "pru": 3706.33,
       "cours": 4385.21,
-      "dateCours": "2026-12-29"
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxehrl7kvicpx",
@@ -1347,8 +1347,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 0.0788,
       "pru": 76670.17,
-      "cours": 45196,
-      "dateCours": "2026-12-29",
+      "cours": 45599,
+      "dateCours": "2026-12-30",
       "achats": [
         {
           "date": "2026-12-23",
@@ -1368,7 +1368,7 @@ window.FINANCES = {
       "quantite": 51.8414,
       "pru": 135.18,
       "cours": 166.37,
-      "dateCours": "2026-12-29",
+      "dateCours": "2026-12-30",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1387,7 +1387,7 @@ window.FINANCES = {
       "quantite": 10.2457,
       "pru": 45.3,
       "cours": 92.51,
-      "dateCours": "2026-12-29",
+      "dateCours": "2026-12-30",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1406,7 +1406,7 @@ window.FINANCES = {
       "quantite": 32.2735,
       "pru": 102.05,
       "cours": 111.67,
-      "dateCours": "2026-12-29",
+      "dateCours": "2026-12-30",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1425,7 +1425,7 @@ window.FINANCES = {
       "quantite": 19.3569,
       "pru": 108.07,
       "cours": 122.45,
-      "dateCours": "2026-12-29",
+      "dateCours": "2026-12-30",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1443,8 +1443,8 @@ window.FINANCES = {
       "versement": 22.5,
       "quantite": 5.5956,
       "pru": 626.04,
-      "cours": 655.45,
-      "dateCours": "2026-12-29",
+      "cours": 655.24,
+      "dateCours": "2026-12-30",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1463,7 +1463,7 @@ window.FINANCES = {
       "quantite": 21.1682,
       "pru": 107.01,
       "cours": 108.93,
-      "dateCours": "2026-12-29",
+      "dateCours": "2026-12-30",
       "achats": [
         {
           "date": "2027-01-10",
@@ -1921,6 +1921,17 @@ window.FINANCES = {
         "Assurance vie": 24781.34,
         "BTC": 3561.44,
         "PER": 23812.4
+      },
+      "source": "robot"
+    },
+    {
+      "date": "2026-12-30",
+      "valeur": 81082.01,
+      "repartition": {
+        "PEA": 28896.26,
+        "Assurance vie": 24781.34,
+        "BTC": 3593.2,
+        "PER": 23811.22
       },
       "source": "robot"
     }
