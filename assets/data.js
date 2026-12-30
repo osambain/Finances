@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T10:05:50.079Z",
+  "dateMaj": "2026-12-30T10:17:11.335Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -566,17 +566,6 @@ window.FINANCES = {
       "pointe": true
     },
     {
-      "id": "fmy1q5pfq5km29l",
-      "date": "2027-01-29",
-      "compte": "fmxx5ambw71oqd2",
-      "type": "virement",
-      "categorie": "",
-      "libelle": "BTC",
-      "montant": 22.83,
-      "compteCible": "fmy0pfg4yv5ruuv",
-      "pointe": false
-    },
-    {
       "id": "fmy1q6f8uoffysy",
       "date": "2027-01-29",
       "compte": "fmxx5ambw71oqd2",
@@ -723,7 +712,11 @@ window.FINANCES = {
       "categorie": "",
       "libelle": "Virement programmé — Btc",
       "montant": 20,
-      "compteCible": "fmy0pfg4yv5ruuv"
+      "compteCible": "fmy0pfg4yv5ruuv",
+      "pointeSrc": false,
+      "pointeDst": true,
+      "pointe": false,
+      "maj": "2026-12-30T10:16:51.333Z"
     },
     {
       "id": "fmy5rg6k07pl3b6",
@@ -1850,6 +1843,7 @@ window.FINANCES = {
     "fmy76ltfsbnao22",
     "fmy76m7bt0zakb6",
     "ec-fmy1hbjdlzjo8tg-202701",
-    "fmy8xoymlvr7ngn"
+    "fmy8xoymlvr7ngn",
+    "fmy1q5pfq5km29l"
   ]
 };
