@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T08:08:06.906Z",
+  "dateMaj": "2026-12-30T08:08:54.067Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -987,6 +987,19 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "maj": "2026-12-30T08:07:46.903Z"
+    },
+    {
+      "id": "fmy9usavk5vbo8h",
+      "date": "2027-01-01",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "depense",
+      "categorie": "Enfant",
+      "libelle": "Thib",
+      "montant": 20,
+      "par": "Marie",
+      "compteCible": "",
+      "dateDst": "",
+      "maj": "2026-12-30T08:08:34.064Z"
     }
   ],
   "valeurs": [],
