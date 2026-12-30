@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Finances">
-  <link rel="stylesheet" href="assets/styles.css?v=19">
+  <link rel="stylesheet" href="assets/styles.css?v=20">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -77,6 +77,10 @@
         <div class="champ">
           <label for="mv-montant">Montant (€)</label>
           <input type="text" id="mv-montant" inputmode="decimal" placeholder="0,00" required>
+        </div>
+        <div class="champ champ-case" id="ligne-pointe-creation">
+          <input type="checkbox" id="mv-pointe">
+          <label for="mv-pointe">Pointer l'opération dès sa création</label>
         </div>
         <div class="champ-ligne">
           <button type="submit" class="btn-primaire">Enregistrer</button>
@@ -172,6 +176,6 @@
   <script src="assets/commun.js?v=16"></script>
   <script src="assets/auto-publie.js?v=2"></script>
   <script src="assets/nav.js?v=12"></script>
-  <script src="assets/comptes.js?v=31"></script>
+  <script src="assets/comptes.js?v=32"></script>
 </body>
 </html>

@@ -71,6 +71,8 @@
     document.getElementById("mv-date").value = window.financesAujourdhui();
     document.getElementById("mv-date-cible").value = "";
     document.getElementById("btn-annuler").hidden = true;
+    document.getElementById("ligne-pointe-creation").hidden = false;
+    document.getElementById("mv-pointe").checked = false;
     document.getElementById("titre-formulaire").textContent = "Nouveau mouvement";
     majChampCible();
     if (compteOuvert) {
@@ -94,6 +96,7 @@
     document.getElementById("mv-libelle").value = m.libelle || "";
     document.getElementById("mv-montant").value = String(m.montant || "").replace(".", ",");
     document.getElementById("btn-annuler").hidden = false;
+    document.getElementById("ligne-pointe-creation").hidden = true;
     document.getElementById("titre-formulaire").textContent = "Modifier le mouvement";
     majChampCible();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -114,6 +117,8 @@
     if (type === "virement" && !cible) { alert("Choisissez le compte de destination du virement."); return; }
     if (type === "virement" && cible === compte) { alert("Le compte de départ et d'arrivée doivent être différents."); return; }
     if (type === "virement" && dateCible && dateCible < date) { alert("La date d'arrivée ne peut pas être antérieure à la date du virement."); return; }
+    // case « Pointer dès sa création » : seulement pour une nouvelle opération
+    var pointerCreation = !idEnCours() && document.getElementById("mv-pointe").checked;
     var mv = {
       id: idEnCours() || window.financesNouvelId(),
       date: date, compte: compte, type: type,
@@ -123,6 +128,7 @@
       compteCible: type === "virement" ? cible : "",
       dateDst: (type === "virement" && dateCible && dateCible !== date) ? dateCible : ""
     };
+    if (pointerCreation) mv.pointe = true; // les deux côtés pour un virement
     var listeLoc = liste();
     var remplace = false;
     for (var i = 0; i < listeLoc.length; i++) {

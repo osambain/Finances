@@ -23,6 +23,9 @@ a:focus-visible, button:focus-visible, .btn:focus-visible {
   outline: 2px solid var(--vert);
   outline-offset: 2px;
 }
+.champ-case { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.champ-case input { width: 22px; height: 22px; min-width: 22px; accent-color: var(--vert); cursor: pointer; }
+.champ-case label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: .92rem; }
 .case-pointe {
   width: 22px;
   height: 22px;
