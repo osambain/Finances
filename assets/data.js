@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T08:03:57.780Z",
+  "dateMaj": "2026-12-30T08:04:22.354Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -299,19 +299,19 @@ window.FINANCES = {
     },
     {
       "id": "ec-fmy0par0ae7kvv7-202701",
-      "date": "2027-01-10",
+      "date": "2027-01-28",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
       "categorie": "Épargne",
       "libelle": "Virement programmé — Livret A",
       "montant": 50,
-      "par": "Sambain",
+      "par": "Marie",
       "compteCible": "fmy0ofuwsjp1tqf",
       "dateDst": "",
       "pointe": false,
       "pointeSrc": false,
       "pointeDst": false,
-      "maj": "2026-12-29T14:15:05.528Z"
+      "maj": "2026-12-30T08:04:02.285Z"
     },
     {
       "id": "ec-fmy0p87otl30n4u-202701",
