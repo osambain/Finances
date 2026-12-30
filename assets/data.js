@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T11:15:40.143Z",
+  "dateMaj": "2026-12-30T11:50:32.665Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1843,9 +1843,10 @@ window.FINANCES = {
       "debut": "2027-12",
       "dateFin": "",
       "categorie": "Épargne",
+      "debitDiffere": true,
       "compte": "fmxx5ambw71oqd2",
       "compteCible": "fmy0pfg4yv5ruuv",
-      "maj": "2026-12-29T14:06:02.345Z"
+      "maj": "2026-12-30T11:50:12.662Z"
     }
   ],
   "historique": [
