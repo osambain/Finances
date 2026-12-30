@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T15:25:55.669Z",
+  "dateMaj": "2026-12-30T15:26:17.268Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1100,6 +1100,20 @@ window.FINANCES = {
       "dateDst": "",
       "dateDebit": "",
       "maj": "2026-12-30T15:25:35.664Z"
+    },
+    {
+      "id": "fmyaaes9eax0px6",
+      "date": "2026-12-30",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "depense",
+      "categorie": "Enfant",
+      "libelle": "Mamie",
+      "montant": 10,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "",
+      "maj": "2026-12-30T15:25:57.266Z"
     }
   ],
   "valeurs": [],
