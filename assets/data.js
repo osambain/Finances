@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T10:17:40.610Z",
+  "dateMaj": "2026-12-30T10:45:02.062Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -214,30 +214,39 @@ window.FINANCES = {
       "date": "2027-01-05",
       "compte": "fmy0lus9pnofdqt",
       "type": "depense",
-      "categorie": "",
+      "categorie": "Assurance",
       "libelle": "Récurrent — Assurance Pret",
       "montant": 32.8,
-      "compteCible": ""
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "maj": "2026-12-29T14:32:20.119Z"
     },
     {
       "id": "ec-fmy0m29p3tupgt3-202701",
       "date": "2027-01-05",
       "compte": "fmy0lus9pnofdqt",
       "type": "depense",
-      "categorie": "",
+      "categorie": "Assurance",
       "libelle": "Récurrent — Assurance Pret",
       "montant": 32.8,
-      "compteCible": ""
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "maj": "2026-12-29T14:32:15.641Z"
     },
     {
       "id": "ec-fmy0m3fnofgknjk-202701",
       "date": "2027-01-05",
       "compte": "fmy0lus9pnofdqt",
       "type": "depense",
-      "categorie": "",
+      "categorie": "Logement",
       "libelle": "Récurrent — Pret Immo",
       "montant": 737.82,
-      "compteCible": ""
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "maj": "2026-12-29T14:32:10.872Z"
     },
     {
       "id": "ec-fmy0m6ryhqx24fp-202701",
@@ -276,10 +285,13 @@ window.FINANCES = {
       "date": "2027-01-01",
       "compte": "fmxx5ambw71oqd2",
       "type": "virement",
-      "categorie": "",
+      "categorie": "Logement",
       "libelle": "Virement programmé — Crédit Immo",
       "montant": 450,
-      "compteCible": "fmy0lus9pnofdqt"
+      "par": "Sambain",
+      "compteCible": "fmy0lus9pnofdqt",
+      "dateDst": "",
+      "maj": "2026-12-29T14:32:27.318Z"
     },
     {
       "id": "ec-fmy0p4zxfqzvbt6-202701",
@@ -422,15 +434,16 @@ window.FINANCES = {
       "date": "2026-12-27",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
-      "categorie": "",
+      "categorie": "Alimentation",
       "libelle": "Virement programmé — Compte Commun",
       "montant": 1300,
       "par": "Sambain",
       "compteCible": "fmxx5kvxjhiffy1",
       "dateDst": "",
+      "pointe": true,
       "pointeSrc": true,
       "pointeDst": true,
-      "pointe": true
+      "maj": "2026-12-29T14:17:17.229Z"
     },
     {
       "id": "fmy1lq97un6nhfs",
@@ -580,12 +593,13 @@ window.FINANCES = {
       "date": "2027-01-09",
       "compte": "fmy0lw34z30qdyg",
       "type": "virement",
-      "categorie": "",
+      "categorie": "Alimentation",
       "libelle": "Janvier",
       "montant": 1100,
       "par": "Sambain",
       "compteCible": "fmxx5kvxjhiffy1",
-      "dateDst": ""
+      "dateDst": "",
+      "maj": "2026-12-29T14:30:50.131Z"
     },
     {
       "id": "fmy1qbm2l82i70c",
@@ -662,11 +676,14 @@ window.FINANCES = {
       "date": "2026-12-25",
       "compte": "fmy0p23e2vw6sa1",
       "type": "virement",
-      "categorie": "",
+      "categorie": "Alimentation",
       "libelle": "Virement",
       "montant": 50,
+      "par": "Sambain",
       "compteCible": "fmxx5kvxjhiffy1",
-      "pointe": true
+      "dateDst": "",
+      "pointe": true,
+      "maj": "2026-12-29T14:17:03.362Z"
     },
     {
       "id": "fmy4mb6orjm32wh",
@@ -1035,6 +1052,20 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "maj": "2026-12-30T10:05:30.076Z"
+    },
+    {
+      "id": "fmya0d39hbabhpe",
+      "date": "2026-12-30",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "depense",
+      "categorie": "Autre",
+      "libelle": "DD Externe",
+      "montant": 179.99,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "pointe": true,
+      "maj": "2026-12-30T10:44:42.054Z"
     }
   ],
   "valeurs": [],
