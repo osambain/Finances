@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T10:17:11.335Z",
+  "dateMaj": "2026-12-30T10:17:40.610Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -709,14 +709,16 @@ window.FINANCES = {
       "date": "2026-12-23",
       "compte": "fmxx5ambw71oqd2",
       "type": "virement",
-      "categorie": "",
+      "categorie": "Investissement",
       "libelle": "Virement programmé — Btc",
       "montant": 20,
+      "par": "Sambain",
       "compteCible": "fmy0pfg4yv5ruuv",
+      "dateDst": "2027-01-29",
+      "pointe": false,
       "pointeSrc": false,
       "pointeDst": true,
-      "pointe": false,
-      "maj": "2026-12-30T10:16:51.333Z"
+      "maj": "2026-12-30T10:17:20.608Z"
     },
     {
       "id": "fmy5rg6k07pl3b6",
