@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T08:04:22.354Z",
+  "dateMaj": "2026-12-30T08:04:57.106Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -413,7 +413,9 @@ window.FINANCES = {
       "categorie": "Abonnements",
       "libelle": "Récurrent — Free",
       "montant": 2,
-      "compteCible": ""
+      "compteCible": "",
+      "pointe": true,
+      "maj": "2026-12-30T08:04:37.092Z"
     },
     {
       "id": "ec-fmy1lmdr02obd35-202701",
