@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-30T10:00:08.595Z",
+  "dateMaj": "2026-12-30T10:05:50.079Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1033,13 +1033,13 @@ window.FINANCES = {
       "date": "2026-12-30",
       "compte": "fmxx5kvxjhiffy1",
       "type": "depense",
-      "categorie": "Alimentation",
+      "categorie": "Espèce",
       "libelle": "Espece",
       "montant": 20,
       "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
-      "maj": "2026-12-30T09:59:48.592Z"
+      "maj": "2026-12-30T10:05:30.076Z"
     }
   ],
   "valeurs": [],
