@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-31T13:28:12.088Z",
+  "dateMaj": "2026-12-31T13:40:45.591Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1162,6 +1162,20 @@ window.FINANCES = {
       "dateDebit": "",
       "pointe": true,
       "maj": "2026-12-31T13:27:52.078Z"
+    },
+    {
+      "id": "fmybm2xd2ulf5gj",
+      "date": "2026-12-31",
+      "compte": "fmy0obav8mgikkl",
+      "type": "revenu",
+      "categorie": "Épargne",
+      "libelle": "interets 2026",
+      "montant": 113.22,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "",
+      "maj": "2026-12-31T13:40:25.575Z"
     }
   ],
   "valeurs": [],
