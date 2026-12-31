@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-31T18:12:10.243Z",
+  "dateMaj": "2026-12-31T21:54:00.237Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -144,7 +144,8 @@ window.FINANCES = {
       "libelle": "Paiements CB Décembre",
       "montant": 565.23,
       "compteCible": "",
-      "pointe": false
+      "pointe": true,
+      "maj": "2026-12-31T21:53:24.564Z"
     },
     {
       "id": "fmy0lwocgu7dm43",
