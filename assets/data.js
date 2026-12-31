@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2026-12-31T13:26:35.572Z",
+  "dateMaj": "2026-12-31T13:28:12.088Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1147,6 +1147,21 @@ window.FINANCES = {
       "dateDebit": "",
       "pointe": true,
       "maj": "2026-12-31T13:26:15.555Z"
+    },
+    {
+      "id": "fmyblmrylwc0i0v",
+      "date": "2026-12-31",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "revenu",
+      "categorie": "Épargne",
+      "libelle": "intérêt Livret A Thibault",
+      "montant": 47.52,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "",
+      "pointe": true,
+      "maj": "2026-12-31T13:27:52.078Z"
     }
   ],
   "valeurs": [],
