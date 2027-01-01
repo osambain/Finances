@@ -35,8 +35,12 @@
     var selCible = document.getElementById("mv-cible");
     // comptes groupés par type puis classés alphabétiquement
     var options = window.financesOptionsComptes ? window.financesOptionsComptes("", true) : "";
+    // conserver la sélection en cours : indispensable pour la saisie enchaînée
+    // (le champ Compte reste sur le compte ouvert après chaque enregistrement)
+    var compteChoisi = selCompte.value || compteOuvert || "";
     selCompte.innerHTML = '<option value="">— Choisir —</option>' + options;
     selCible.innerHTML = '<option value="">— Choisir —</option>' + options;
+    if (compteChoisi) selCompte.value = compteChoisi;
     remplirCategories();
   }
 
