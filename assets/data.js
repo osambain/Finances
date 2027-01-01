@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-01T11:20:21.968Z",
+  "dateMaj": "2027-01-01T11:27:16.570Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1061,21 +1061,6 @@ window.FINANCES = {
       "maj": "2026-12-30T12:30:51.166Z"
     },
     {
-      "id": "fmya0ntzzjw675d",
-      "date": "2026-12-30",
-      "compte": "fmxx5ambw71oqd2",
-      "type": "virement",
-      "categorie": "Investissement",
-      "libelle": "BTC",
-      "montant": 20.48,
-      "par": "Sambain",
-      "compteCible": "fmy0pfg4yv5ruuv",
-      "dateDst": "",
-      "dateDebit": "2027-01-29",
-      "pointe": true,
-      "maj": "2026-12-30T11:14:56.605Z"
-    },
-    {
       "id": "fmya66jeij4ouxv",
       "date": "2026-12-30",
       "compte": "fmxx5kvxjhiffy1",
@@ -2024,6 +2009,7 @@ window.FINANCES = {
     "ec-fmy1hbjdlzjo8tg-202701",
     "fmy8xoymlvr7ngn",
     "fmy1q5pfq5km29l",
-    "fmy9usavk5vbo8h"
+    "fmy9usavk5vbo8h",
+    "fmya0ntzzjw675d"
   ]
 };
