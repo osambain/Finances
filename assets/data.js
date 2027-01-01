@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-01T14:30:54.351Z",
+  "dateMaj": "2027-01-01T17:35:53.148Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1189,6 +1189,37 @@ window.FINANCES = {
       "pointeSrc": false,
       "pointeDst": true,
       "pointe": false
+    },
+    {
+      "id": "fmyd3c3igejufwd",
+      "date": "2026-12-30",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "virement",
+      "categorie": "Investissement",
+      "libelle": "btc",
+      "montant": 20.48,
+      "par": "Sambain",
+      "compteCible": "fmy0pfg4yv5ruuv",
+      "dateDst": "",
+      "dateDebit": "2027-01-29",
+      "maj": "2027-01-01T14:31:23.542Z",
+      "pointeSrc": false,
+      "pointeDst": true,
+      "pointe": false
+    },
+    {
+      "id": "fmyd9x5amp9rvkv",
+      "date": "2027-02-03",
+      "compte": "fmy0lw34z30qdyg",
+      "type": "depense",
+      "categorie": "Impôts",
+      "libelle": "Urssaf T4 2026",
+      "montant": 2681,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "",
+      "maj": "2027-01-01T17:35:32.879Z"
     }
   ],
   "valeurs": [],
