@@ -194,6 +194,57 @@
   }
   window.financesEnregistrer = enregistrerCollection;
 
+  // Investit le montant d'un virement sur les titres du portefeuille rattachés
+  // au compte de destination : répartition au prorata des versements mensuels
+  // déclarés, sinon à parts égales (ex. virement hebdo vers le compte Bitcoin :
+  // 100 % sur le titre Bitcoin). Achat au cours du jour, PRU recalculé.
+  // Anti-doublon : un seul achat par titre et par jour.
+  // Retourne le nombre de supports sur lesquels un achat a été enregistré.
+  window.financesInvestirVirement = function (compteCibleId, montant, dateISO) {
+    if (!compteCibleId || !(montant > 0) || !dateISO) return 0;
+    var cibles = [];
+    var totalRep = 0;
+    titresBruts().forEach(function (t) {
+      var v = Number(t.versement || 0);
+      if (t.compte === compteCibleId && v > 0) { cibles.push({ t: t, v: v }); totalRep += v; }
+    });
+    if (!cibles.length) {
+      titresBruts().forEach(function (t) {
+        if (t.compte === compteCibleId) { cibles.push({ t: t, v: 1 }); totalRep += 1; }
+      });
+    }
+    if (!cibles.length) return 0;
+    var titres = titresBruts().slice();
+    var nb = 0;
+    cibles.forEach(function (c) {
+      var part = totalRep > 0 ? Math.round(montant * (c.v / totalRep) * 100) / 100 : 0;
+      if (part <= 0) return;
+      titres.forEach(function (t) {
+        if (t.id !== c.t.id) return;
+        if ((t.achats || []).some(function (a) { return a.date === dateISO; })) return; // déjà investi ce jour
+        var q = Number(t.quantite || 0), pru = Number(t.pru || 0), cours = Number(t.cours || 0);
+        if (!t.achats) t.achats = [];
+        var fonds = t.categorie === "fonds-euros";
+        var prixAchat = cours > 0 ? cours : pru;
+        if (fonds || prixAchat <= 0) {
+          t.pru = Math.round((pru + part) * 100) / 100;
+          t.cours = Math.round((cours + part) * 100) / 100;
+          if (fonds) t.quantite = 1;
+          t.achats.push({ date: dateISO, quantite: 1, prix: part });
+        } else {
+          var qNew = Math.round((q + part / prixAchat) * 10000) / 10000;
+          t.quantite = qNew;
+          t.pru = qNew > 0 ? Math.round(((q * pru + part) / qNew) * 100) / 100 : pru;
+          t.achats.push({ date: dateISO, quantite: Math.round((part / prixAchat) * 10000) / 10000, prix: prixAchat });
+        }
+        t.dateCours = dateISO;
+        nb++;
+      });
+    });
+    if (nb) enregistrerCollection(CLE_TITRES, titres);
+    return nb;
+  };
+
   // ----- Rôles -----
   function adminOk() {
     var h = codeAdminValeur();

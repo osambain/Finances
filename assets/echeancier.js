@@ -134,51 +134,12 @@
   }
 
   // Répartit le montant d'un virement « Fait » sur les supports du portefeuille
-  // rattachés au compte de destination, au prorata de leur versement mensuel.
+  // rattachés au compte de destination (fonction partagée, voir commun.js) :
+  // prorata des versements mensuels, sinon parts égales — ex. virement hebdo
+  // vers le compte Bitcoin : 100 % du montant investi sur le titre Bitcoin.
   function repartirVirement(ec, cycle) {
-    if (!window.financesTitres) return 0;
-    var cibles = [];
-    var totalRep = 0;
-    (window.financesTitres() || []).forEach(function (t) {
-      var v = Number(t.versement || 0);
-      if (t.compte === ec.compteCible && v > 0) { cibles.push({ t: t, v: v }); totalRep += v; }
-    });
-    if (!cibles.length) {
-      // Repli : aucun versement mensuel déclaré → répartition à parts égales
-      // sur les supports simplement rattachés au compte de destination
-      // (ex. virement hebdo vers le compte Bitcoin : 100 % sur le titre Bitcoin).
-      (window.financesTitres() || []).forEach(function (t) {
-        if (t.compte === ec.compteCible) { cibles.push({ t: t, v: 1 }); totalRep += 1; }
-      });
-    }
-    if (!cibles.length) return 0;
-    var dateS = dateDuCycle(cycle, ec.jour);
-    var titres = window.financesTitres().slice();
-    cibles.forEach(function (c) {
-      var part = totalRep > 0 ? Math.round(Number(ec.montant || 0) * (c.v / totalRep) * 100) / 100 : 0;
-      if (part <= 0) return;
-      titres.forEach(function (t) {
-        if (t.id !== c.t.id) return;
-        var q = Number(t.quantite || 0), pru = Number(t.pru || 0), cours = Number(t.cours || 0);
-        if (!t.achats) t.achats = [];
-        var fonds = t.categorie === "fonds-euros";
-        var prixAchat = cours > 0 ? cours : pru;
-        if (fonds || prixAchat <= 0) {
-          t.pru = Math.round((pru + part) * 100) / 100;
-          t.cours = Math.round((cours + part) * 100) / 100;
-          if (fonds) t.quantite = 1;
-          t.achats.push({ date: dateS, quantite: 1, prix: part });
-        } else {
-          var qNew = Math.round((q + part / prixAchat) * 10000) / 10000;
-          t.quantite = qNew;
-          t.pru = qNew > 0 ? Math.round(((q * pru + part) / qNew) * 100) / 100 : pru;
-          t.achats.push({ date: dateS, quantite: Math.round((part / prixAchat) * 10000) / 10000, prix: prixAchat });
-        }
-        t.dateCours = dateS;
-      });
-    });
-    window.financesEnregistrer("finances-titres", titres);
-    return cibles.length;
+    if (!window.financesInvestirVirement) return 0;
+    return window.financesInvestirVirement(ec.compteCible, Number(ec.montant || 0), dateDuCycle(cycle, ec.jour));
   }
 
   // Annule la répartition d'un virement validé par erreur : retire l'achat du
@@ -188,7 +149,7 @@
     var titres = window.financesTitres().slice();
     var touche = false;
     titres.forEach(function (t) {
-      if (t.compte !== ec.compteCible || Number(t.versement || 0) <= 0) return;
+      if (t.compte !== ec.compteCible) return;
       var achats = t.achats || [];
       var idx = -1;
       achats.forEach(function (a, i) { if (a.date === dateCycle) idx = i; });
@@ -527,12 +488,12 @@
       var nbCibles = 0;
       if (ec.type === "virement" && window.financesTitres) {
         (window.financesTitres() || []).forEach(function (t) {
-          if (t.compte === ec.compteCible && Number(t.versement || 0) > 0) nbCibles++;
+          if (t.compte === ec.compteCible) nbCibles++;
         });
       }
       var mot = ec.type === "virement" ? "le virement" : (ec.type === "revenu" ? "le revenu" : "la dépense");
       var msg = "« " + ec.libelle + " » — " + fEuro(ec.montant);
-      if (nbCibles > 0) msg += "\n\nLa répartition mensuelle sera versée automatiquement sur " + nbCibles + " support(s) du portefeuille rattaché(s) au compte de destination.";
+      if (nbCibles > 0) msg += "\n\nLe montant sera automatiquement investi sur " + nbCibles + " support(s) du portefeuille rattaché(s) au compte de destination (au cours du jour).";
       msg += "\n\nOK = cocher Fait ET enregistrer " + mot + " dans les Mouvements";
       if (nbCibles > 0) msg += " + répartir le versement";
       msg += "\nAnnuler = cocher Fait uniquement";
@@ -558,7 +519,7 @@
       var nbRep = 0;
       if (ec.type === "virement" && window.financesTitres) {
         (window.financesTitres() || []).forEach(function (t) {
-          if (t.compte === ec.compteCible && Number(t.versement || 0) > 0) nbRep++;
+          if (t.compte === ec.compteCible) nbRep++;
         });
       }
       var msgA = "Annuler la validation de « " + ec.libelle + " » du " + fDate(dateF) + " ?\n\nL'échéance redevient « À venir » à cette date.";
@@ -612,7 +573,7 @@
         if (mvt && x.ec.type === "virement" && window.financesTitres) {
           var nbCibles = 0;
           (window.financesTitres() || []).forEach(function (t) {
-            if (t.compte === x.ec.compteCible && Number(t.versement || 0) > 0) nbCibles++;
+            if (t.compte === x.ec.compteCible) nbCibles++;
           });
           if (nbCibles > 0) repartirVirement(x.ec, x.cycle);
         }

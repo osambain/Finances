@@ -155,6 +155,26 @@
     }
     if (!remplace) listeLoc.push(mv);
     window.financesEnregistrer(CLE, listeLoc);
+    // Virement vers un compte d'investissement : proposer d'investir le montant
+    // sur les titres du portefeuille rattachés (achat au cours du jour), sinon
+    // l'argent « disparaît » du patrimoine investi (le virement seul ne suffit pas).
+    var cpteCible = compteParId(cible);
+    if (type === "virement" && cpteCible && cpteCible.type === "investissement" && window.financesInvestirVirement) {
+      var titresCibles = (window.financesTitres ? window.financesTitres() : []).filter(function (t) { return t.compte === cible; });
+      if (titresCibles.length) {
+        var qApprox = 0;
+        titresCibles.forEach(function (t) {
+          var pa = Number(t.cours || 0) > 0 ? Number(t.cours) : Number(t.pru || 0);
+          if (pa > 0) qApprox += (montant / titresCibles.length) / pa;
+        });
+        var msgA = "Virement de " + fEuro(montant) + " vers " + cpteCible.nom + ".\n\nEnregistrer aussi l\'achat sur le portefeuille (au cours du jour) ?";
+        if (qApprox > 0) msgA += "\nQuantit\u00e9 ajout\u00e9e \u2248 " + String(Math.round(qApprox * 10000) / 10000).replace(".", ",");
+        if (confirm(msgA)) {
+          var nbAchats = window.financesInvestirVirement(cible, montant, date);
+          if (nbAchats > 0 && window.financesToast) window.financesToast("Achat enregistr\u00e9 sur le portefeuille \u2713");
+        }
+      }
+    }
     viderFormulaire();
     rendreTable();
     if (window.financesToast) window.financesToast(remplace ? "Mouvement modifi\u00e9 \u2713" : "Mouvement enregistr\u00e9 \u2713");
