@@ -736,6 +736,7 @@ main > .panneau { margin-bottom: 16px; }
   .form-grille { grid-template-columns: repeat(2, 1fr); }
 }
 .table-evenements tr:hover td { background: #161e27; }
+.table-evenements tr.ligne-selectionnee td { background: rgba(73, 255, 165, .10); }
 
 /* Échéancier : rebond visuel quand on touche une ligne (retour tactile) */
 @keyframes clic-rebond {

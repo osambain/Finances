@@ -13,6 +13,9 @@
   var tri = { cle: "date", sens: -1 };
   var filtre = { texte: "", type: "", pointe: "" };
   var triCompte = { cle: "nom", sens: 1 };
+  // Sélection manuelle d'opérations (pour calculer une somme, ex. vérifier
+  // un paiement différé). Mémorisée tant que le compte est ouvert, vidée au changement.
+  var selection = {};
   var LIBELLES_TYPE = { depense: "Dépense", revenu: "Revenu", virement: "Virement" };
 
   var form = document.getElementById("form-mouvement");
@@ -180,6 +183,16 @@
     var tr = e.target.closest ? e.target.closest("tr[data-id]") : null;
     if (!tr) return;
     var id = tr.getAttribute("data-id");
+    if (e.target.closest && e.target.closest("input.case-selection")) {
+      var caseSel = e.target.closest("input.case-selection");
+      if (caseSel.checked) selection[id] = true;
+      else delete selection[id];
+      tr.classList.toggle("ligne-selectionnee", !!caseSel.checked);
+      var caseTout2 = document.getElementById("case-tout-selectionner");
+      if (caseTout2) caseTout2.checked = false; // état réévalué au prochain rendu
+      majSelection();
+      return;
+    }
     if (e.target.closest && e.target.closest("input.case-pointe")) {
       basculerPointe(id);
       return;
@@ -368,6 +381,7 @@
   function ouvrirCompte(id) {
     if (!compteParId(id)) return;
     compteOuvert = id;
+    viderSelection();
     var sectionC = document.getElementById("section-comptes");
     var sectionO = document.getElementById("section-operations");
     if (sectionC) sectionC.hidden = true;
@@ -381,6 +395,7 @@
 
   function fermerCompte() {
     compteOuvert = null;
+    viderSelection();
     var sectionC = document.getElementById("section-comptes");
     var sectionO = document.getElementById("section-operations");
     if (sectionC) sectionC.hidden = false;
@@ -403,18 +418,20 @@
 
   // Filtre (recherche / type / pointage) puis tri (colonne cliquée)
   // items = [{ m: mouvement, effet: nombre, solde: solde après l'opération }]
+  // Un mouvement passe-t-il les filtres actifs (recherche / type / pointage) ?
+  function passeFiltres(m) {
+    if (filtre.type && m.type !== filtre.type) return false;
+    if (filtre.pointe === "pointe" && !cotePointee(m, compteOuvert)) return false;
+    if (filtre.pointe === "non" && cotePointee(m, compteOuvert)) return false;
+    if (filtre.texte) {
+      var texte = ((m.libelle || "") + " " + (m.categorie || "")).toLowerCase();
+      if (texte.indexOf(filtre.texte.toLowerCase()) === -1) return false;
+    }
+    return true;
+  }
+
   function trierFiltrer(items, etatTri, filtres) {
-    var res = items.filter(function (it) {
-      var m = it.m;
-      if (filtres.type && m.type !== filtres.type) return false;
-      if (filtres.pointe === "pointe" && !cotePointee(m, compteOuvert)) return false;
-      if (filtres.pointe === "non" && cotePointee(m, compteOuvert)) return false;
-      if (filtres.texte) {
-        var texte = ((m.libelle || "") + " " + (m.categorie || "")).toLowerCase();
-        if (texte.indexOf(filtres.texte.toLowerCase()) === -1) return false;
-      }
-      return true;
-    });
+    var res = items.filter(function (it) { return passeFiltres(it.m); });
     var cle = etatTri.cle, sens = etatTri.sens;
     res.sort(function (a, b) {
       var ma = a.m, mb = b.m, va, vb;
@@ -485,7 +502,8 @@
       var sous = "";
       if (m.categorie) sous += esc(m.categorie);
       if (m.par) sous += (sous ? " · " : "") + "par " + esc(m.par);
-      return '<tr data-id="' + esc(m.id) + '" class="ligne-type ligne-' + esc(m.type) + '" title="' + esc(badge[0]) + (m.par ? ' · par ' + esc(m.par) : '') + '" style="cursor:pointer;">' +
+      return '<tr data-id="' + esc(m.id) + '" class="ligne-type ligne-' + esc(m.type) + (selection[m.id] ? " ligne-selectionnee" : "") + '" title="' + esc(badge[0]) + (m.par ? ' · par ' + esc(m.par) : '') + '" style="cursor:pointer;">' +
+        '<td style="text-align:center"><input type="checkbox" class="case-selection" data-id="' + esc(m.id) + '"' + (selection[m.id] ? ' checked' : '') + ' title="Sélectionner pour le calcul"></td>' +
         '<td style="text-align:center"><input type="checkbox" class="case-pointe" title="Pointer cette opération côté ' + esc((compteParId(compteOuvert) || {}).nom || "") + '"' + (cotePointee(m, compteOuvert) ? ' checked' : '') + '></td>' +
         '<td style="' + stylePointe + '">' + fDateCourt(datePour(m, compteOuvert)) + '</td>' +
         '<td style="' + stylePointe + '">' + esc(m.libelle || "—") + direction + (sous ? '<br><span style="opacity:.6;font-size:.8rem">' + sous + '</span>' : "") + '</td>' +
@@ -493,11 +511,33 @@
         '<td class="num" style="color:' + (solde < 0 ? "#f87171" : "#49FFA5") + '"><strong>' + fEuro(solde) + '</strong></td>' +
         '<td class="actions"><button type="button" class="btn-danger" data-action="supprimer" data-id="' + esc(m.id) + '">🗑</button></td>' +
         '</tr>';
-    }).join("") || '<tr><td colspan="6" class="vide">' + (filtre.texte || filtre.type || filtre.pointe ? "Aucune opération ne correspond aux filtres." : "Aucune opération sur ce compte.") + '</td></tr>';
+    }).join("") || '<tr><td colspan="7" class="vide">' + (filtre.texte || filtre.type || filtre.pointe ? "Aucune opération ne correspond aux filtres." : "Aucune opération sur ce compte.") + '</td></tr>';
     var compteur = document.getElementById("compteur-operations");
     if (compteur) compteur.textContent = items.length + (items.length > 1 ? " op\u00e9rations affich\u00e9es" : " op\u00e9ration affich\u00e9e");
+    var caseTout = document.getElementById("case-tout-selectionner");
+    if (caseTout) caseTout.checked = items.length > 0 && items.every(function (it) { return !!selection[it.m.id]; });
+    majSelection();
     majEntetes("data-tri", tri, { libelle: "Libellé", montant: "Montant", solde: "Solde après" });
   }
+
+  // Barre de synthèse : nombre d'opérations sélectionnées et somme (avec le signe)
+  function majSelection() {
+    var zone = document.getElementById("selection-total");
+    if (!zone) return;
+    var nb = 0, somme = 0;
+    liste().forEach(function (m) {
+      if (!selection[m.id]) return;
+      var e = compteOuvert ? effetCompte(m, compteOuvert) : null;
+      if (e == null) return;
+      nb++; somme += e;
+    });
+    somme = Math.round(somme * 100) / 100;
+    if (!nb) { zone.hidden = true; zone.textContent = ""; return; }
+    zone.innerHTML = "🧮 <strong>" + nb + (nb > 1 ? " opérations sélectionnées" : " opération sélectionnée") +
+      "</strong> · Somme : <strong style=\"color:" + (somme < 0 ? "#f87171" : "#49FFA5") + "\">" + fEuro(somme) + "</strong>";
+    zone.hidden = false;
+  }
+  function viderSelection() { selection = {}; majSelection(); }
 
   function rendreTable() {
     remplirComptes();
@@ -544,6 +584,20 @@
   });
 
   // Tri : clic sur les en-têtes de colonnes
+  // Case "tout sélectionner" de l'en-tête : appliquee aux opérations affichées (après filtres)
+  var caseToutSel = document.getElementById("case-tout-selectionner");
+  if (caseToutSel) caseToutSel.addEventListener("change", function () {
+    if (!compteOuvert) return;
+    var cocher = caseToutSel.checked;
+    liste().forEach(function (m) {
+      if (effetCompte(m, compteOuvert) == null) return;
+      if (!passeFiltres(m)) return;
+      if (cocher) selection[m.id] = true;
+      else delete selection[m.id];
+    });
+    rendreTable();
+  });
+
   var tableOps = document.getElementById("table-operations");
   if (tableOps) tableOps.addEventListener("click", function (e) {
     var th = e.target.closest ? e.target.closest("th[data-tri]") : null;

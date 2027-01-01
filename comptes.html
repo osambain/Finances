@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Finances">
-  <link rel="stylesheet" href="assets/styles.css?v=20">
+  <link rel="stylesheet" href="assets/styles.css?v=21">
 </head>
 <body>
   <div id="verrou" class="verrou" hidden>
@@ -136,9 +136,10 @@
         </select>
         <span class="compteur-filtre" id="compteur-operations" aria-live="polite"></span>
       </div>
+      <p class="aide" id="selection-total" hidden aria-live="polite" style="margin:.2rem 0 .4rem"></p>
       <div style="overflow-x:auto">
         <table class="table-evenements" id="table-operations">
-          <thead><tr><th title="Pointer">✓</th><th>Date</th><th data-tri="libelle">Libellé</th><th class="num" data-tri="montant">Montant</th><th class="num" data-tri="solde" title="Solde du compte une fois l'opération passée">Solde après</th><th></th></tr></thead>
+          <thead><tr><th style="width:2.4rem"><input type="checkbox" id="case-tout-selectionner" title="Sélectionner / désélectionner toutes les opérations affichées"></th><th title="Pointer">✓</th><th>Date</th><th data-tri="libelle">Libellé</th><th class="num" data-tri="montant">Montant</th><th class="num" data-tri="solde" title="Solde du compte une fois l'opération passée">Solde après</th><th></th></tr></thead>
           <tbody id="tbody-mouvements"></tbody>
         </table>
       </div>
@@ -180,6 +181,6 @@
   <script src="assets/commun.js?v=16"></script>
   <script src="assets/auto-publie.js?v=2"></script>
   <script src="assets/nav.js?v=12"></script>
-  <script src="assets/comptes.js?v=33"></script>
+  <script src="assets/comptes.js?v=34"></script>
 </body>
 </html>
