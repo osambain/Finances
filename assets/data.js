@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-01T10:16:43.903Z",
+  "dateMaj": "2027-01-01T11:20:21.968Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -283,7 +283,7 @@ window.FINANCES = {
     },
     {
       "id": "ec-fmy0ozyqehr6cyl-202701",
-      "date": "2027-01-01",
+      "date": "2027-01-04",
       "compte": "fmxx5ambw71oqd2",
       "type": "virement",
       "categorie": "Logement",
@@ -292,7 +292,8 @@ window.FINANCES = {
       "par": "Sambain",
       "compteCible": "fmy0lus9pnofdqt",
       "dateDst": "",
-      "maj": "2026-12-29T14:32:27.318Z"
+      "dateDebit": "",
+      "maj": "2027-01-01T11:20:01.957Z"
     },
     {
       "id": "ec-fmy0p4zxfqzvbt6-202701",
