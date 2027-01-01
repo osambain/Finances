@@ -99,6 +99,46 @@ async function coursDuSymbole(symbole) {
   return { prix: Math.round(prix * 100) / 100, devise, date };
 }
 
+// ----- Taux de change vers l'euro (taux BCE via frankfurter.app, sans clé) -----
+// Un même taux est demandé une seule fois par exécution (cache par devise).
+const cacheTaux = {};
+async function tauxVersEur(devise) {
+  const d = String(devise || "").trim().toUpperCase();
+  if (!d || d === "EUR") return 1;
+  if (cacheTaux[d] !== undefined) return cacheTaux[d];
+  try {
+    const url = "https://api.frankfurter.app/latest?from=" + encodeURIComponent(d) + "&to=EUR";
+    const r = await avecReessai(url);
+    if (!r.ok) { console.log("  taux " + d + " → EUR : HTTP " + r.status); return null; }
+    const j = await r.json();
+    const taux = j && j.rates && j.rates.EUR;
+    if (!(taux > 0)) { console.log("  taux " + d + " → EUR : taux indisponible"); return null; }
+    cacheTaux[d] = taux;
+    return taux;
+  } catch (e) {
+    console.log("  taux " + d + " → EUR : " + (e && e.message ? e.message : e));
+    return null;
+  }
+}
+
+// Convertit une cotation exprimée en devise étrangère en euros.
+// Renvoie null si le taux n'est pas disponible (dans ce cas la valeur
+// manuelle du titre est conservée, comme avant).
+async function convertirVersEur(cotation) {
+  if (!cotation) return null;
+  if (cotation.devise === "EUR") return cotation;
+  const taux = await tauxVersEur(cotation.devise);
+  if (!taux) return null;
+  return {
+    prix: Math.round(cotation.prix * taux * 100) / 100,
+    devise: "EUR",
+    date: cotation.date,
+    prixCible: cotation.prix,
+    deviseOrigine: cotation.devise,
+    taux
+  };
+}
+
 // Boursorama : source principale pour les OPCVM/ETF.
 // Yahoo Finance bloque les IP des serveurs GitHub Actions (HTTP 429 systématique),
 // Boursorama répond et couvre bien les fonds français/luxembourgeois par ISIN.
@@ -178,16 +218,23 @@ async function coursBoursorama(isin) {
       const cb = await coursBoursorama(t.isin);
       await sleep(DELAI_MS);
       if (cb) {
+        // Fonds coté dans une autre devise (ex. SEK) : conversion en € au taux BCE.
+        let cote = cb;
         if (cb.devise !== "EUR" && cb.devise !== "GBp") {
-          console.log("  ~ " + t.nom + " : coté en " + cb.devise + " sur Boursorama (pas en €) — valeur manuelle conservée");
-          tauxChange++; continue;
+          const conv = await convertirVersEur(cb);
+          if (!conv) {
+            console.log("  ~ " + t.nom + " : coté en " + cb.devise + " sur Boursorama — taux de change indisponible, valeur manuelle conservée");
+            tauxChange++; continue;
+          }
+          cote = conv;
+          console.log("  € " + t.nom + " : " + cb.prix + " " + cb.devise + " × taux BCE " + conv.taux + " = " + conv.prix + " €");
         }
-        if (cb.prix === Number(t.cours) && cb.date === t.dateCours) {
-          console.log("  = " + t.nom + " : déjà à jour (" + cb.prix + " €, Boursorama)");
+        if (cote.prix === Number(t.cours) && cote.date === t.dateCours) {
+          console.log("  = " + t.nom + " : déjà à jour (" + cote.prix + " €, Boursorama)");
         } else {
-          console.log("  ✓ " + t.nom + " (Boursorama) : " + t.cours + " → " + cb.prix + " € (" + cb.date + ")");
-          t.cours = cb.prix;
-          t.dateCours = cb.date;
+          console.log("  ✓ " + t.nom + " (Boursorama" + (cote.deviseOrigine ? ", " + cote.prixCible + " " + cote.deviseOrigine + " convertis" : "") + ") : " + t.cours + " → " + cote.prix + " € (" + cote.date + ")");
+          t.cours = cote.prix;
+          t.dateCours = cote.date;
           maj++;
         }
         continue;
@@ -199,12 +246,19 @@ async function coursBoursorama(isin) {
         if (symbole) { t.symboleYahoo = symbole; console.log("  " + t.isin + " → symbole Yahoo : " + symbole); }
       }
       if (!symbole) { console.log("  ✗ " + t.nom + " (" + t.isin + ") : symbole introuvable — valeur manuelle conservée"); echecs++; continue; }
-      const c = await coursDuSymbole(symbole);
+      const brut = await coursDuSymbole(symbole);
       await sleep(DELAI_MS);
-      if (!c) { console.log("  ✗ " + t.nom + " : cours indisponible — valeur manuelle conservée"); echecs++; continue; }
-      if (c.devise !== "EUR" && c.devise !== "GBp") {
-        console.log("  ~ " + t.nom + " : coté en " + c.devise + " (pas en €) — valeur manuelle conservée pour éviter une erreur de conversion");
-        tauxChange++; continue;
+      if (!brut) { console.log("  ✗ " + t.nom + " : cours indisponible — valeur manuelle conservée"); echecs++; continue; }
+      // Devise étrangère (ex. SEK) : conversion en € au taux BCE, sinon on renonce.
+      let c = brut;
+      if (brut.devise !== "EUR" && brut.devise !== "GBp") {
+        const conv = await convertirVersEur(brut);
+        if (!conv) {
+          console.log("  ~ " + t.nom + " : coté en " + brut.devise + " (pas en €) — taux de change indisponible, valeur manuelle conservée");
+          tauxChange++; continue;
+        }
+        c = conv;
+        console.log("  € " + t.nom + " : " + brut.prix + " " + brut.devise + " × taux BCE " + conv.taux + " = " + conv.prix + " €");
       }
       if (c.prix === Number(t.cours) && c.date === t.dateCours) {
         console.log("  = " + t.nom + " : déjà à jour (" + c.prix + " €)");

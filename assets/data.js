@@ -1274,8 +1274,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 9.001,
       "pru": 265.86,
-      "cours": 279.05,
-      "dateCours": "2026-12-17"
+      "cours": 295.24,
+      "dateCours": "2026-12-30"
     },
     {
       "id": "fmxxcuwpt851r0h",
