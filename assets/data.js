@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-01T14:03:13.145Z",
+  "dateMaj": "2027-01-01T14:05:12.832Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1159,8 +1159,8 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "dateDebit": "2027-01-29",
-      "pointe": true,
-      "maj": "2027-01-01T14:02:52.436Z"
+      "pointe": false,
+      "maj": "2027-01-01T14:04:52.825Z"
     }
   ],
   "valeurs": [],
