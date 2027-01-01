@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-01T17:35:53.148Z",
+  "dateMaj": "2027-01-01T18:05:27.459Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1305,8 +1305,8 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 9.001,
       "pru": 265.86,
-      "cours": 295.24,
-      "dateCours": "2026-12-30"
+      "cours": 295.52,
+      "dateCours": "2027-01-01"
     },
     {
       "id": "fmxxcuwpt851r0h",
@@ -1401,7 +1401,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 9.854,
       "pru": 75.68,
-      "cours": 91.5,
+      "cours": 90.21,
       "dateCours": "2027-01-01"
     },
     {
@@ -1437,7 +1437,7 @@ window.FINANCES = {
       "versement": 0,
       "quantite": 0.0788112,
       "pru": 76665.62,
-      "cours": 46938,
+      "cours": 46613,
       "dateCours": "2027-01-01",
       "achats": [
         {
@@ -2038,11 +2038,11 @@ window.FINANCES = {
     },
     {
       "date": "2027-01-01",
-      "valeur": 80890.84,
+      "valeur": 81001.29,
       "repartition": {
         "PEA": 28845.52,
-        "Assurance vie": 24556.08,
-        "BTC": 3698.71,
+        "Assurance vie": 24691.62,
+        "BTC": 3673.63,
         "PER": 23790.54
       },
       "source": "robot"
