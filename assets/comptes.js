@@ -440,7 +440,10 @@
     res.sort(function (a, b) {
       var ma = a.m, mb = b.m, va, vb;
       if (cle === "date") {
-        if (ma.date !== mb.date) return ma.date < mb.date ? -sens : sens;
+        // ordre chronologique réel du compte : la date affichée est la date de
+        // débit (CB différé) ou d'arrivée (virement différé), comme la colonne Date
+        var da = datePour(ma, compteOuvert), db = datePour(mb, compteOuvert);
+        if (da !== db) return da < db ? -sens : sens;
         // même date : dernier mouvement saisi en premier en ordre décroissant,
         // pour que la ligne du haut montre le solde final après la dernière op du jour
         return ((a.idx || 0) - (b.idx || 0)) * sens;
@@ -452,8 +455,9 @@
       if (va < vb) return -sens;
       if (va > vb) return sens;
       // égalité sur la colonne : toujours le même ordre de secours,
-      // du plus récent au plus ancien, dernier mouvement du jour d'abord
-      if (ma.date !== mb.date) return ma.date < mb.date ? 1 : -1;
+      // du plus récent au plus ancien (dates réelles du compte), dernier d'abord
+      var fa = datePour(ma, compteOuvert), fb = datePour(mb, compteOuvert);
+      if (fa !== fb) return fa < fb ? 1 : -1;
       return (b.idx || 0) - (a.idx || 0);
     });
     return res;
@@ -480,6 +484,10 @@
       cumul = Math.round((cumul + it.effet) * 100) / 100;
       it.solde = cumul;
     });
+    // réindexation : idx suit désormais l'ordre chronologique réel du compte
+    // (dates de débit CB différé et d'arrivée des virements comprises),
+    // pour un tri et un solde toujours cohérents avec la colonne Date
+    items.forEach(function (it, i) { it.idx = i; });
     // rappel du solde du compte : à date (pointées) et prévu (tout compris)
     var infos = document.getElementById("infos-solde-compte");
     if (infos) {
@@ -499,7 +507,7 @@
         if (m.dateDst && m.compte === compteOuvert) direction += ' <span style="opacity:.65;font-size:.78rem">(arrive le ' + fDateCourt(m.dateDst) + ')</span>';
         else if (m.dateDst && m.compteCible === compteOuvert) direction += ' <span style="opacity:.65;font-size:.78rem">(parti le ' + fDateCourt(m.date) + ')</span>';
       }
-      if (m.dateDebit && m.compte === compteOuvert) direction += ' <span style="opacity:.65;font-size:.78rem">(débité le ' + fDateCourt(m.dateDebit) + ')</span>';
+      if (m.dateDebit && m.compte === compteOuvert) direction += ' <span style="opacity:.65;font-size:.78rem">(payé le ' + fDateCourt(m.date) + ')</span>';
       var stylePointe = cotePointee(m, compteOuvert) ? 'opacity:.55;' : '';
       // le type n'a plus de colonne : la couleur de la ligne l'indique
       // sous-libellé discret : catégorie et/ou « par Prénom » (qui a créé l'opération)
