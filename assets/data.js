@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-01T11:27:42.255Z",
+  "dateMaj": "2027-01-01T14:03:13.145Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1146,6 +1146,21 @@ window.FINANCES = {
       "dateDst": "",
       "dateDebit": "",
       "maj": "2026-12-31T13:40:25.575Z"
+    },
+    {
+      "id": "fmyd2bn9v2crh1l",
+      "date": "2026-12-29",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "depense",
+      "categorie": "Transport",
+      "libelle": "parking",
+      "montant": 1.2,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "2027-01-29",
+      "pointe": true,
+      "maj": "2027-01-01T14:02:52.436Z"
     }
   ],
   "valeurs": [],
