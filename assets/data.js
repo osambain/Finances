@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-01T14:29:46.181Z",
+  "dateMaj": "2027-01-01T14:30:54.351Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1172,6 +1172,23 @@ window.FINANCES = {
       "dateDebit": "2027-01-29",
       "pointe": false,
       "maj": "2027-01-01T14:04:52.825Z"
+    },
+    {
+      "id": "fmyd3b0u5pnc6qp",
+      "date": "2026-12-23",
+      "compte": "fmxx5ambw71oqd2",
+      "type": "virement",
+      "categorie": "Investissement",
+      "libelle": "btc",
+      "montant": 22.83,
+      "par": "Sambain",
+      "compteCible": "fmy0pfg4yv5ruuv",
+      "dateDst": "",
+      "dateDebit": "2027-01-29",
+      "maj": "2027-01-01T14:30:34.350Z",
+      "pointeSrc": false,
+      "pointeDst": true,
+      "pointe": false
     }
   ],
   "valeurs": [],
