@@ -1404,14 +1404,14 @@ window.FINANCES = {
       "categorie": "crypto",
       "compte": "fmy0pfg4yv5ruuv",
       "versement": 0,
-      "quantite": 0.0788,
-      "pru": 76670.17,
+      "quantite": 0.0788112,
+      "pru": 76665.62,
       "cours": 46938,
       "dateCours": "2027-01-01",
       "achats": [
         {
           "date": "2026-12-23",
-          "quantite": 0.00049988,
+          "quantite": 0.0005111,
           "prix": 44670.72
         }
       ],
