@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-02T07:55:08.734Z",
+  "dateMaj": "2027-01-02T07:55:40.448Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1234,6 +1234,20 @@ window.FINANCES = {
       "dateDst": "",
       "dateDebit": "",
       "maj": "2027-01-02T07:54:48.729Z"
+    },
+    {
+      "id": "fmye4muilk2zez2",
+      "date": "2027-01-02",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "revenu",
+      "categorie": "",
+      "libelle": "Courses",
+      "montant": 32,
+      "par": "Marie",
+      "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "",
+      "maj": "2027-01-02T07:55:20.445Z"
     }
   ],
   "valeurs": [],
