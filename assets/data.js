@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-02T07:58:11.228Z",
+  "dateMaj": "2027-01-02T07:58:40.419Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1290,6 +1290,20 @@ window.FINANCES = {
       "dateDst": "",
       "dateDebit": "",
       "maj": "2027-01-02T07:57:51.178Z"
+    },
+    {
+      "id": "fmye4qpdrhpxezx",
+      "date": "2027-01-02",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "depense",
+      "categorie": "Alimentation",
+      "libelle": "Picard",
+      "montant": 27.06,
+      "par": "Marie",
+      "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "",
+      "maj": "2027-01-02T07:58:20.416Z"
     }
   ],
   "valeurs": [],
