@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-02T07:58:40.419Z",
+  "dateMaj": "2027-01-02T07:59:43.659Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1009,7 +1009,8 @@ window.FINANCES = {
       "par": "Marie",
       "compteCible": "",
       "dateDst": "",
-      "maj": "2026-12-30T08:08:56.430Z"
+      "maj": "2027-01-02T07:59:09.358Z",
+      "pointe": false
     },
     {
       "id": "fmy9128nxg0adfq",
@@ -1233,7 +1234,8 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "dateDebit": "",
-      "maj": "2027-01-02T07:54:48.729Z"
+      "maj": "2027-01-02T07:59:11.392Z",
+      "pointe": true
     },
     {
       "id": "fmye4muilk2zez2",
@@ -1247,7 +1249,8 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "dateDebit": "",
-      "maj": "2027-01-02T07:55:20.445Z"
+      "maj": "2027-01-02T07:59:12.866Z",
+      "pointe": true
     },
     {
       "id": "fmye4nrhvvfu4av",
@@ -1261,7 +1264,8 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "dateDebit": "",
-      "maj": "2027-01-02T07:56:03.188Z"
+      "maj": "2027-01-02T07:59:15.407Z",
+      "pointe": true
     },
     {
       "id": "fmye4ou3dgmvnjd",
@@ -1275,7 +1279,8 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "dateDebit": "",
-      "maj": "2027-01-02T07:57:15.230Z"
+      "maj": "2027-01-02T07:59:19.833Z",
+      "pointe": true
     },
     {
       "id": "fmye4q2tlbmze53",
@@ -1289,7 +1294,8 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "dateDebit": "",
-      "maj": "2027-01-02T07:57:51.178Z"
+      "maj": "2027-01-02T07:59:21.457Z",
+      "pointe": true
     },
     {
       "id": "fmye4qpdrhpxezx",
@@ -1303,7 +1309,23 @@ window.FINANCES = {
       "compteCible": "",
       "dateDst": "",
       "dateDebit": "",
-      "maj": "2027-01-02T07:58:20.416Z"
+      "maj": "2027-01-02T07:59:22.107Z",
+      "pointe": true
+    },
+    {
+      "id": "fmye4rkounfh8no",
+      "date": "2027-01-02",
+      "compte": "fmy0p23e2vw6sa1",
+      "type": "depense",
+      "categorie": "Autre",
+      "libelle": "Cles velo",
+      "montant": 39.8,
+      "par": "Marie",
+      "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "",
+      "maj": "2027-01-02T07:59:23.657Z",
+      "pointe": true
     }
   ],
   "valeurs": [],
