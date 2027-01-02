@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-02T08:49:22.635Z",
+  "dateMaj": "2027-01-02T09:58:42.907Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -142,10 +142,13 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "Autre",
       "libelle": "Paiements CB Décembre",
-      "montant": 565.23,
+      "montant": 563.68,
+      "par": "Sambain",
       "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "",
       "pointe": true,
-      "maj": "2026-12-31T21:53:24.564Z"
+      "maj": "2026-12-31T21:54:25.009Z"
     },
     {
       "id": "fmy0lwocgu7dm43",
@@ -1356,6 +1359,20 @@ window.FINANCES = {
       "dateDebit": "",
       "maj": "2027-01-02T08:10:00.904Z",
       "pointe": true
+    },
+    {
+      "id": "fmye912uvsn7k96",
+      "date": "2027-01-02",
+      "compte": "fmxx5kvxjhiffy1",
+      "type": "depense",
+      "categorie": "Alimentation",
+      "libelle": "Drive",
+      "montant": 17.75,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "",
+      "maj": "2027-01-02T09:58:22.904Z"
     }
   ],
   "valeurs": [],
