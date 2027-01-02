@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-02T09:58:42.907Z",
+  "dateMaj": "2027-01-02T11:20:10.632Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -224,7 +224,8 @@ window.FINANCES = {
       "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
-      "maj": "2026-12-29T14:32:20.119Z"
+      "maj": "2027-01-02T11:19:50.348Z",
+      "pointe": true
     },
     {
       "id": "ec-fmy0m29p3tupgt3-202701",
@@ -237,7 +238,8 @@ window.FINANCES = {
       "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
-      "maj": "2026-12-29T14:32:15.641Z"
+      "maj": "2027-01-02T11:19:49.861Z",
+      "pointe": true
     },
     {
       "id": "ec-fmy0m3fnofgknjk-202701",
@@ -250,7 +252,8 @@ window.FINANCES = {
       "par": "Sambain",
       "compteCible": "",
       "dateDst": "",
-      "maj": "2026-12-29T14:32:10.872Z"
+      "maj": "2027-01-02T11:19:49.390Z",
+      "pointe": true
     },
     {
       "id": "ec-fmy0m6ryhqx24fp-202701",
@@ -296,7 +299,10 @@ window.FINANCES = {
       "compteCible": "fmy0lus9pnofdqt",
       "dateDst": "",
       "dateDebit": "",
-      "maj": "2027-01-01T11:20:01.957Z"
+      "maj": "2027-01-02T11:19:47.822Z",
+      "pointeSrc": false,
+      "pointeDst": true,
+      "pointe": false
     },
     {
       "id": "ec-fmy0p4zxfqzvbt6-202701",
@@ -309,10 +315,10 @@ window.FINANCES = {
       "par": "Sambain",
       "compteCible": "fmy0lus9pnofdqt",
       "dateDst": "",
-      "maj": "2026-12-30T08:03:37.773Z",
+      "maj": "2027-01-02T11:19:46.921Z",
       "pointeSrc": true,
-      "pointeDst": false,
-      "pointe": false
+      "pointeDst": true,
+      "pointe": true
     },
     {
       "id": "ec-fmy0par0ae7kvv7-202701",
@@ -524,8 +530,12 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "Assurance",
       "libelle": "Récurrent — Assurance Perte de salaire",
-      "montant": 85.24,
-      "compteCible": ""
+      "montant": 96.34,
+      "par": "Sambain",
+      "compteCible": "",
+      "dateDst": "",
+      "dateDebit": "",
+      "maj": "2027-01-02T08:53:03.229Z"
     },
     {
       "id": "fmy1m6goqn41gsk",
@@ -2101,14 +2111,17 @@ window.FINANCES = {
       "id": "fmy1m55jq5044h7",
       "libelle": "Assurance Perte de salaire",
       "type": "depense",
-      "montant": 85.24,
+      "montant": 96.34,
       "periodicite": "mensuel",
       "jour": 5,
       "jourSemaine": "",
       "debut": "2027-01",
+      "dateFin": "",
       "categorie": "Assurance",
+      "debitDiffere": false,
       "compte": "fmy0lw34z30qdyg",
-      "compteCible": ""
+      "compteCible": "",
+      "maj": "2027-01-02T08:53:33.408Z"
     },
     {
       "id": "fmy2sl7xcl875i9",
