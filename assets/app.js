@@ -269,13 +269,14 @@
       var total = 0;
       rep.forEach(function (x) { total = Math.round((total + x.v) * 100) / 100; });
       var b2 = [];
-      b2.push('<text x="' + cx + '" y="' + (cy - r - 14) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#e8eef4">' + esc(titre) + '</text>');
+      b2.push('<text x="' + cx + '" y="' + (cy - r - 34) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#e8eef4">' + esc(titre) + '</text>');
       if (!total) {
         b2.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#161e27" stroke="#223041"/>');
         b2.push('<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="11" fill="#8296aa">Aucune dépense</text>');
         return b2.join("");
       }
-      var a0 = -Math.PI / 2; // première part à 12 h
+      var a0 = -Math.PI / 2; // premiere part a 12 h
+      var etiquettes = { g: [], d: [] };
       rep.forEach(function (x) {
         var part = x.v / total;
         var a1 = a0 + part * 2 * Math.PI;
@@ -285,21 +286,43 @@
           var lx = cx + r * 0.62 * Math.cos(am), ly = cy + r * 0.62 * Math.sin(am);
           b2.push('<text x="' + lx.toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#05070a">' + pctTxt(part) + '</text>');
         }
+        if (part >= 0.03) {
+          var amm = a0 + (a1 - a0) / 2;
+          var cc = Math.cos(amm), ss = Math.sin(amm);
+          var nom = x.cat.length > 15 ? x.cat.slice(0, 14) + "\u2026" : x.cat;
+          (cc >= 0 ? etiquettes.d : etiquettes.g).push({ c: cc, s: ss, nom: nom, pct: pctTxt(part), col: couleurDe[x.cat] });
+        }
         a0 = a1;
       });
+      // Etiquettes autour du camembert (nom + pourcentage), a gauche ou a droite
+      // selon la place, sans chevauchement (repartition verticale par cote).
+      ["g", "d"].forEach(function (cote) {
+        var liste = etiquettes[cote].slice().sort(function (p, q) { return p.s - q.s; });
+        var dernierY = -1e9;
+        liste.forEach(function (e) {
+          var rr = r + 16;
+          var px = cx + rr * e.c;
+          var py = cy + rr * e.s;
+          if (py < dernierY + 27) py = dernierY + 27;
+          dernierY = py;
+          var tx = px + (cote === "d" ? 6 : -6);
+          var ancre = cote === "d" ? "start" : "end";
+          var x1 = cx + (r + 3) * e.c, y1 = cy + (r + 3) * e.s;
+          b2.push('<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y2="' + (py - 4).toFixed(1) + '" stroke="' + e.col + '" stroke-width="2"/>');
+          b2.push('<text x="' + tx.toFixed(1) + '" y="' + py.toFixed(1) + '" text-anchor="' + ancre + '" font-size="11" font-weight="600" fill="#e8eef4">' + esc(e.nom) + '</text>');
+          b2.push('<text x="' + tx.toFixed(1) + '" y="' + (py + 12).toFixed(1) + '" text-anchor="' + ancre + '" font-size="10.5" fill="#a9b8c6">' + e.pct + '</text>');
+        });
+      });
       return b2.join("");
+
     }
-    var W = 360, H = 540, R = 95, cy1 = 150, cy2 = 425; // empilés : 1 au-dessus de l’autre
+    var W = 470, H = 552, R = 92, cy1 = 150, cy2 = 425; // empilés : 1 au-dessus de l’autre
     var svg =
       '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto" role="img" aria-label="Dépenses par catégorie : mois choisi et 6 mois glissants">' +
-      dessinerCamembert(180, cy1, R, repMois, "Mois de " + MOIS_LONGS[finMois - 1] + " " + finAn) +
-      dessinerCamembert(180, cy2, R, rep6, "6 mois glissants") +
+      dessinerCamembert(235, cy1, R, repMois, "Mois de " + MOIS_LONGS[finMois - 1] + " " + finAn) +
+      dessinerCamembert(235, cy2, R, rep6, "6 mois glissants") +
       '</svg>';
-    var legende = cats.map(function (cat) {
-      return '<span style="display:inline-flex;align-items:center;gap:5px"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:' + couleurDe[cat] + '"></span>' + esc(cat) + '</span>';
-    }).join("");
     el.innerHTML = svg +
-      '<div class="legende-courbes" style="margin-top:6px">' + legende + '</div>' +
       '<p class="aide" style="margin-top:4px">Dépenses ' + (compteChoisi ? "du compte choisi" : "des comptes courants") + ' · en haut : ' + MOIS_LONGS[finMois - 1] + " " + finAn + ' · en bas : 6 mois jusqu\u2019à ' + MOIS_LONGS[finMois - 1] + " " + finAn + ' · pourcentages affichés sur les parts · survolez une part pour le détail.</p>';
   }
 
