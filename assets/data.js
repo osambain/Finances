@@ -4,7 +4,7 @@
 
 window.FINANCES = {
   "version": 1,
-  "dateMaj": "2027-01-02T07:57:13.212Z",
+  "dateMaj": "2027-01-02T07:57:35.231Z",
   "codeAdminHash": "0ece12ed7288d60fe6e3ac8317fee1519cc19d75965d77cf5423a072f6287db4",
   "visiteurs": [
     {
@@ -1270,12 +1270,12 @@ window.FINANCES = {
       "type": "depense",
       "categorie": "Transport",
       "libelle": "Parking",
-      "montant": 4.4,
+      "montant": 4.2,
       "par": "Marie",
       "compteCible": "",
       "dateDst": "",
       "dateDebit": "",
-      "maj": "2027-01-02T07:56:53.210Z"
+      "maj": "2027-01-02T07:57:15.230Z"
     }
   ],
   "valeurs": [],
